@@ -311,7 +311,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
                         onClick={() => onOpen(item.id)}
                       >
                         <span>{item.name.en}</span>
-                        <span className="mono muted">{hit ? hit.score.toFixed(3) : ''}</span>
+                        <span className="mono muted" title="How closely it matches muscles, movement and equipment">{hit ? `${Math.round(hit.score * 100)}% match` : ''}</span>
                       </button>
                     </li>
                   )

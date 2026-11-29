@@ -2282,3 +2282,48 @@ body.workout-open .app-shell { visibility: hidden; }
   width: 100%; height: 100%; aspect-ratio: 1; overflow: hidden; align-self: stretch; justify-self: stretch;
 }
 .similar-demo > .real-media { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Video wrapper fills its media box (the detail view overrides this below). */
+.real-media .media-video { display: block; width: 100%; height: 100%; }
+.real-media .media-video video { display: block; width: 100%; height: 100%; }
+
+/* Videos fit their frame:
+ * - detail view and workout screen: the box takes the clip's own 16:9 shape (no black bars);
+ * - cards, plan rows and thumbnails: the clip fills the square frame, centred. */
+.drawer-media:has(.media-video),
+.workout-media:has(.media-video) {
+  aspect-ratio: auto;
+  display: block;
+  height: auto;
+  background: #000;
+}
+.drawer-media .real-media:has(.media-video),
+.workout-media .real-media:has(.media-video) {
+  height: auto;
+}
+.drawer-media .real-media .media-video,
+.workout-media .real-media .media-video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.drawer-media .real-media .media-video video,
+.workout-media .real-media .media-video video {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: auto 16 / 9;
+  max-height: 70vh;
+  object-fit: contain !important;
+}
+.card-media .real-media video,
+.ios-card-media .real-media video,
+.ios-plan-item .real-media video,
+.table-thumb.real-media video,
+.table-thumb .real-media video,
+.similar-demo .real-media video {
+  object-fit: cover !important;
+  object-position: 50% 40%;
+}
+.drawer-media .similar-demo:has(.media-video) { aspect-ratio: auto; height: auto; }
+.drawer-media .similar-demo:has(.media-video) > .real-media { position: relative; inset: auto; height: auto; }
