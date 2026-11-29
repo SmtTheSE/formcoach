@@ -96,6 +96,7 @@ export function VirtualTable({
                       playOnHover={false}
                       className="table-thumb"
                       sizes="44px"
+                      priority={v.index < 8}
                     />
                     <div>
                       <div style={{ fontWeight: 600 }}>{e.name.en}</div>
@@ -173,8 +174,8 @@ export function VirtualMobileGrid({
             className="ios-grid-row"
             style={{ transform: `translateY(${v.start}px)` }}
           >
-            {left && <MobileCard e={left} data={data} character={character} onOpen={onOpen} />}
-            {right && <MobileCard e={right} data={data} character={character} onOpen={onOpen} />}
+            {left && <MobileCard e={left} data={data} character={character} onOpen={onOpen} priority={i < 8} />}
+            {right && <MobileCard e={right} data={data} character={character} onOpen={onOpen} priority={i + 1 < 8} />}
           </div>
         )
       })}
@@ -187,11 +188,13 @@ function MobileCard({
   data,
   character,
   onOpen,
+  priority = false,
 }: {
   e: Exercise
   data: AppData
   character: Character
   onOpen: (id: string) => void
+  priority?: boolean
 }) {
   const Body = bodyIcon(e.bodyPart)
   const Equip = equipmentIcon(e.equipment)
@@ -199,7 +202,7 @@ function MobileCard({
     <button type="button" className="ios-card" onClick={() => onOpen(e.id)}>
       <div className="ios-card-media">
         {hasShowcase(e) ? (
-          <ExerciseMedia exercise={e} character={character} sizes="50vw" />
+          <ExerciseMedia exercise={e} character={character} sizes="50vw" priority={priority} />
         ) : (
           <span
             className="media-placeholder"

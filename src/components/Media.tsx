@@ -8,6 +8,7 @@ import {
   stillSrcSet,
 } from '../lib/assets'
 import { useAppContext } from '../lib/context'
+import { loopCanAnimate } from '../lib/media-motion'
 import type { Character, Exercise } from '../lib/types'
 
 type Props = {
@@ -19,13 +20,12 @@ type Props = {
   alt?: string
   sizes?: string
   detail?: boolean
+  priority?: boolean
 }
 
-function useInView(active: boolean) {
+function useInView(active: boolean, assumeVisible: boolean) {
   const [node, setNode] = useState<HTMLElement | null>(null)
-  // Assume visible until the observer reports otherwise so iOS / virtualized
-  // rows start animating immediately instead of waiting on a missed callback.
-  const [inView, setInView] = useState(true)
+  const [inView, setInView] = useState(assumeVisible)
   useEffect(() => {
     if (!active || !node) return
     const io = new IntersectionObserver(
@@ -61,6 +61,7 @@ function SafeImg({
   width,
   height,
   srcSet,
+  onReady,
 }: {
   src?: string | null
   alt: string
@@ -71,25 +72,34 @@ function SafeImg({
   width: number
   height: number
   srcSet?: string
+  onReady?: () => void
 }) {
   const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   if (!src || failed) {
     return <span className={`media-placeholder ${className ?? ''}`} aria-hidden />
   }
   return (
     <img
-      className={className}
+      className={`${className ?? ''}${loaded ? '' : ' is-loading'}`}
       src={src}
       srcSet={srcSet}
       alt={alt}
-      loading={eager ? 'eager' : 'lazy'}
+      loading={eager || priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
       referrerPolicy="no-referrer"
       sizes={sizes}
       width={width}
       height={height}
-      onError={() => setFailed(true)}
+      onLoad={() => {
+        setLoaded(true)
+        onReady?.()
+      }}
+      onError={() => {
+        setFailed(true)
+        onReady?.()
+      }}
     />
   )
 }
@@ -115,13 +125,14 @@ function ImageLoop({
   eager?: boolean
   priority?: boolean
 }) {
-  const { setNode, inView } = useInView(animate && frames.length > 1)
-  const [loaded, setLoaded] = useState(() => !animate || frames.length < 2)
+  const { setNode, inView } = useInView(animate && frames.length > 1, Boolean(priority || eager))
+  const [loadedCount, setLoadedCount] = useState(() => (!animate || frames.length < 2 ? frames.length : 0))
 
   useEffect(() => {
     if (!animate || frames.length < 2) return
     let cancelled = false
-    const pending = frames.slice(0, 3).map(
+    let count = 0
+    const marks = frames.slice(0, 3).map(
       (src) =>
         new Promise<void>((resolve) => {
           const img = new Image()
@@ -130,21 +141,24 @@ function ImageLoop({
           img.onload = () => resolve()
           img.onerror = () => resolve()
           img.src = src
+        }).then(() => {
+          if (cancelled) return
+          count += 1
+          setLoadedCount(count)
         }),
     )
-    void Promise.all(pending).then(() => {
-      if (!cancelled) setLoaded(true)
-    })
+    void Promise.all(marks)
     return () => {
       cancelled = true
     }
   }, [animate, frames])
 
-  const running = animate && frames.length > 1 && loaded && inView
+  const running = animate && loopCanAnimate(loadedCount, frames.length) && inView
+  const pending = animate && inView && !running
   if (frames.length === 1 || !animate) {
     return (
       <SafeImg
-        className={className}
+        className={`${className ?? ''}${pending ? ' is-pending-motion' : ''}`}
         src={frames[0]}
         alt={alt}
         eager={eager}
@@ -158,7 +172,7 @@ function ImageLoop({
   return (
     <span
       ref={setNode}
-      className={`media-loop ${running ? 'is-running' : ''} ${className ?? ''}`}
+      className={`media-loop ${running ? 'is-running' : ''} ${pending ? 'is-pending' : ''} ${className ?? ''}`}
     >
       {frames.slice(0, 3).map((src, i) => (
         <SafeImg
@@ -184,6 +198,7 @@ function AutoVideo({
   height,
   motion,
   eager,
+  priority,
 }: {
   url: string
   poster?: string | null
@@ -193,49 +208,75 @@ function AutoVideo({
   height: number
   motion: boolean
   eager?: boolean
+  priority?: boolean
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const { setNode, inView } = useInView(motion)
+  const { setNode, inView } = useInView(motion, Boolean(priority || eager))
   const [blocked, setBlocked] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const active = inView || Boolean(priority || eager)
+
+  function tryPlay(el: HTMLVideoElement) {
+    bindVideoEl(el)
+    const run = el.play()
+    if (run) {
+      void run.then(() => {
+        setBlocked(false)
+        setPlaying(true)
+      }).catch(() => {
+        setBlocked(true)
+        setPlaying(false)
+      })
+    }
+  }
 
   useEffect(() => {
     const el = videoRef.current
     if (!el) return
     bindVideoEl(el)
-    if (!motion || !inView) {
+    if (!motion || !active) {
       el.pause()
       return
     }
-    const run = el.play()
-    if (run) {
-      void run.then(() => setBlocked(false)).catch(() => setBlocked(true))
-    }
-  }, [url, motion, inView])
+    if (el.readyState >= 2) tryPlay(el)
+  }, [url, motion, active])
 
   function retry() {
     const el = videoRef.current
     if (!el) return
-    bindVideoEl(el)
-    void el.play().then(() => setBlocked(false)).catch(() => setBlocked(true))
+    tryPlay(el)
   }
 
+  const waiting = motion && active && !playing
+
   return (
-    <span ref={setNode} className={`media-video ${className ?? ''}`}>
+    <span ref={setNode} className={`media-video ${waiting ? 'is-waiting' : ''} ${className ?? ''}`}>
       <video
         ref={videoRef}
-        src={url}
+        src={active ? url : undefined}
         poster={poster ?? undefined}
         muted
         loop
         playsInline
         autoPlay
-        preload={eager ? 'auto' : 'metadata'}
+        preload={priority || eager ? 'metadata' : active ? 'metadata' : 'none'}
         width={width}
         height={height}
         aria-label={alt}
-        onPlay={() => setBlocked(false)}
+        onCanPlay={(e) => {
+          if (motion && active) tryPlay(e.currentTarget)
+        }}
+        onPlaying={() => {
+          setBlocked(false)
+          setPlaying(true)
+        }}
+        onPause={(e) => {
+          if (e.currentTarget.ended) return
+          setPlaying(false)
+        }}
         onClick={retry}
       />
+      {waiting && <span className="media-shimmer" aria-hidden />}
       {blocked && (
         <button type="button" className="media-play-badge" onClick={retry} aria-label={`Play ${alt}`}>
           <Play size={22} strokeWidth={1.75} fill="currentColor" />
@@ -253,6 +294,7 @@ export function ExerciseMedia({
   alt,
   sizes = '44px',
   detail = false,
+  priority = false,
 }: Props) {
   const { motion: motionOn } = useAppContext()
   const motion = motionOn && !forceStill
@@ -260,7 +302,7 @@ export function ExerciseMedia({
   const poster = mediaPoster(exercise, character, detail)
   const frames = mediaFrames(exercise, character)
   const label = alt ?? `${exercise.name.en} demonstration`
-  const eager = detail
+  const eager = detail || priority
   const width = detail ? 1024 : 256
   const height = detail ? 1024 : 256
   const isStill = exercise.mediaKind === 'image' || (!videoUrl && (exercise.media?.kind === 'image' || (frames.length <= 1 && exercise.mediaKind !== 'video')))
@@ -287,6 +329,7 @@ export function ExerciseMedia({
         height={detail ? 960 : 256}
         motion={motion}
         eager={eager}
+        priority={priority}
       />
     )
   } else if (frames.length > 0) {
@@ -300,7 +343,7 @@ export function ExerciseMedia({
         width={width}
         height={height}
         eager={eager}
-        priority={eager}
+        priority={priority}
       />
     )
   } else {
@@ -312,7 +355,7 @@ export function ExerciseMedia({
         sizes={sizes}
         alt={label}
         eager={eager}
-        priority={eager}
+        priority={priority}
         width={width}
         height={height}
       />
@@ -346,6 +389,7 @@ export function LoopingClip({
       className={className}
       playOnHover={false}
       detail
+      priority
       sizes="100vw"
     />
   )

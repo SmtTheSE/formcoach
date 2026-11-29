@@ -3,15 +3,16 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "FormCoach — exercise library and rule-based workout planner over the RepDB preview pack.",
+  "description": "FormCoach \u2014 exercise library and rule-based workout planner over the RepDB preview pack.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "python3 scripts/build-preview.py && tsc -b && vite build",
     "lint": "oxlint src",
     "preview": "vite preview --base /formcoach/",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check-media": "python3 scripts/check-media.py"
+    "check-media": "python3 scripts/check-media.py",
+    "preview-data": "python3 scripts/build-preview.py"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.28",

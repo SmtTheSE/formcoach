@@ -74,6 +74,7 @@ The site is fully static. `HashRouter` keeps client routes working on GitHub Pag
 ```bash
 python3 scripts/prepare-data.py   # original RepDB pack → scripts/cache/repdb-app-data.json (first import)
 python3 scripts/merge-catalog.py  # merge open sources into public/data/app-data.json
+python3 scripts/build-preview.py  # first-paint slice → public/data/app-data-preview.json
 python3 scripts/check-media.py    # HEAD/GET every remote URL; repair or drop failures
 ```
 

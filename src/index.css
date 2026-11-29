@@ -723,6 +723,75 @@ html[data-motion="off"] .media-video video {
 html[data-motion="off"] .media-loop img:first-child { opacity: 1; }
 html[data-motion="off"] .media-loop img:not(:first-child) { opacity: 0; }
 
+
+.media-shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: formcoach-shimmer 1.15s ease-in-out infinite;
+}
+@keyframes formcoach-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@keyframes formcoach-ken-poster {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+html[data-motion="on"] .media-loop.is-pending img:first-child,
+html[data-motion="on"] img.is-pending-motion,
+html[data-motion="on"] .media-video.is-waiting video {
+  animation: formcoach-ken-poster 3.6s ease-in-out infinite alternate;
+}
+html[data-motion="off"] .media-loop.is-pending img,
+html[data-motion="off"] img.is-pending-motion,
+html[data-motion="off"] .media-video.is-waiting video,
+html[data-motion="off"] .media-shimmer,
+html[data-motion="off"] .skel-media,
+html[data-motion="off"] .skel-chip,
+html[data-motion="off"] .skel-search,
+html[data-motion="off"] .skel-name {
+  animation: none !important;
+  transform: none !important;
+}
+
+.skel-search {
+  height: 36px;
+  border-radius: 10px;
+  margin: 0 0 12px;
+  background: var(--bg-3, #1c1c1e);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.skel-chip {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--bg-3, #1c1c1e);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.skel-media {
+  background: var(--bg-3, #1c1c1e);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.skel-name {
+  width: 70%;
+  height: 10px;
+  margin: 4px 0 0;
+  border-radius: 4px;
+  background: var(--bg-3, #1c1c1e);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.catalog-loading-hint {
+  color: var(--accent, #30d158);
+  font-size: 13px;
+}
+img.is-loading {
+  background: var(--bg-2, #1c1c1e);
+}
+
+
 .media-video {
   position: relative;
   display: block;

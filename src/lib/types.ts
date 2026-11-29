@@ -217,6 +217,9 @@ export type AppData = {
       showcase: number
       plannerReady: number
     }
+    /** True when this payload is the first-paint slice, not the full catalog. */
+    partial?: boolean
+    partialCount?: number
   }
   enumLabels: Record<string, Record<string, string>>
   muscles: Record<string, Muscle>

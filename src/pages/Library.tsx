@@ -16,6 +16,7 @@ import {
   showFromSearchParams,
   type ShowFilter,
 } from '../lib/library'
+import { isPartialData } from '../lib/media-motion'
 import type { AppData, Exercise, LibraryView } from '../lib/types'
 
 function formatCount(n: number): string {
@@ -161,7 +162,15 @@ export function LibraryPage({ data }: { data: AppData }) {
         </button>
       </div>
 
-      <ShowAllBar show={show} shown={rows.length} visualCount={visualCount} totalCount={totalCount} onChange={setShow} mobile />
+      <ShowAllBar
+        show={show}
+        shown={rows.length}
+        visualCount={visualCount}
+        totalCount={totalCount}
+        onChange={setShow}
+        mobile
+        partial={isPartialData(data)}
+      />
 
       {!wide && rows.length > 0 && (
         <VirtualMobileGrid rows={rows} data={data} character={character} onOpen={openExercise} />
@@ -313,7 +322,7 @@ export function LibraryPage({ data }: { data: AppData }) {
       </div>
 
       <div className="desktop-only">
-        <ShowAllBar show={show} shown={rows.length} visualCount={visualCount} totalCount={totalCount} onChange={setShow} />
+        <ShowAllBar show={show} shown={rows.length} visualCount={visualCount} totalCount={totalCount} onChange={setShow} partial={isPartialData(data)} />
       </div>
 
       {rows.length === 0 && (
@@ -385,6 +394,7 @@ function ShowAllBar({
   totalCount,
   onChange,
   mobile,
+  partial = false,
 }: {
   show: ShowFilter
   shown: number
@@ -392,17 +402,22 @@ function ShowAllBar({
   totalCount: number
   onChange: (show: ShowFilter) => void
   mobile?: boolean
+  partial?: boolean
 }) {
   return (
     <p className={`show-all-bar${mobile ? ' ios-only' : ''}`}>
       <span>
-        {show === 'visual'
-          ? `${formatCount(shown)} with a visual`
-          : show === 'none'
-            ? `${formatCount(shown)} without a visual`
-            : `${formatCount(shown)} exercises`}
+        {partial
+          ? 'Loading the full catalog…'
+          : show === 'visual'
+            ? `${formatCount(shown)} with a visual`
+            : show === 'none'
+              ? `${formatCount(shown)} without a visual`
+              : `${formatCount(shown)} exercises`}
       </span>
-      {show === 'visual' ? (
+      {partial ? (
+        <span className="catalog-loading-hint">First visuals</span>
+      ) : show === 'visual' ? (
         <button type="button" onClick={() => onChange('all')}>
           Show all ({formatCount(totalCount)})
         </button>

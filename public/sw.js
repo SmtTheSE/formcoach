@@ -1,5 +1,5 @@
 /* FormCoach app-shell service worker. Media from CDNs is not precached. */
-const CACHE = 'formcoach-shell-v4'
+const CACHE = 'formcoach-shell-v5'
 const SHELL = ['./', './index.html', './manifest.webmanifest']
 
 self.addEventListener('install', (event) => {
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.includes('/assets/video/')
   if (isVideo) return
 
-  const isData = url.pathname.endsWith('app-data.json')
+  const isData = /app-data(?:-preview)?\.json$/.test(url.pathname)
   if (isData) {
     event.respondWith(
       fetch(req)

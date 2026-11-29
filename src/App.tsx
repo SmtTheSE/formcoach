@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Shell } from './components/Shell'
-import { loadAppData } from './lib/data'
+import { loadAppDataProgressive } from './lib/data'
+import { isPartialData } from './lib/media-motion'
 import type { AppData } from './lib/types'
 import { AboutPage } from './pages/About'
 import { CreditsPage } from './pages/Credits'
@@ -16,12 +17,21 @@ const InsightsPage = lazy(async () => {
   return { default: m.InsightsPage }
 })
 
-function Skeleton() {
+export function LibrarySkeleton() {
   return (
-    <div className="content">
-      <div className="skeleton" aria-busy="true" aria-label="Loading FormCoach">
+    <div className="content library-skel" aria-busy="true" aria-label="Loading FormCoach">
+      <div className="ios-search skel-search" aria-hidden />
+      <div className="ios-chips" aria-hidden>
+        {Array.from({ length: 6 }, (_, i) => (
+          <span key={i} className="skel-chip" />
+        ))}
+      </div>
+      <div className="ios-grid">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="skel-line" style={{ width: `${70 - i * 4}%` }} />
+          <div key={i} className="ios-card" aria-hidden>
+            <div className="ios-card-media skel-media" />
+            <div className="skel-line skel-name" />
+          </div>
         ))}
       </div>
     </div>
@@ -33,12 +43,13 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    loadAppData()
-      .then(setData)
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Failed to load data')
-      })
+    void loadAppDataProgressive((next) => setData(next)).catch((err: unknown) => {
+      setError(err instanceof Error ? err.message : 'Failed to load data')
+    })
   }, [])
+
+  const ready = Boolean(data)
+  const complete = Boolean(data && !isPartialData(data))
 
   if (error) {
     return (
@@ -49,26 +60,28 @@ export default function App() {
     )
   }
 
-  if (!data) return <Skeleton />
-
   return (
     <Routes>
       <Route element={<Shell data={data} />}>
-        <Route index element={<LibraryPage data={data} />} />
+        <Route index element={ready ? <LibraryPage data={data!} /> : <LibrarySkeleton />} />
         <Route path="library" element={<Navigate to="/" replace />} />
-        <Route path="planner" element={<PlannerPage data={data} />} />
-        <Route path="dataset" element={<DatasetPage data={data} />} />
-        <Route path="more" element={<MorePage data={data} />} />
+        <Route path="planner" element={complete ? <PlannerPage data={data!} /> : <LibrarySkeleton />} />
+        <Route path="dataset" element={complete ? <DatasetPage data={data!} /> : <LibrarySkeleton />} />
+        <Route path="more" element={complete ? <MorePage data={data!} /> : <LibrarySkeleton />} />
         <Route
           path="insights"
           element={
-            <Suspense fallback={<Skeleton />}>
-              <InsightsPage data={data} />
-            </Suspense>
+            complete ? (
+              <Suspense fallback={<LibrarySkeleton />}>
+                <InsightsPage data={data!} />
+              </Suspense>
+            ) : (
+              <LibrarySkeleton />
+            )
           }
         />
-        <Route path="about" element={<AboutPage data={data} />} />
-        <Route path="credits" element={<CreditsPage data={data} />} />
+        <Route path="about" element={complete ? <AboutPage data={data!} /> : <LibrarySkeleton />} />
+        <Route path="credits" element={complete ? <CreditsPage data={data!} /> : <LibrarySkeleton />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

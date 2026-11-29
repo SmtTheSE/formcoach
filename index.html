@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-motion="on">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -27,9 +27,72 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>FormCoach</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://wger.de" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+    <link rel="dns-prefetch" href="https://wger.de" />
+    <link rel="preload" href="./data/app-data-preview.json" as="fetch" crossorigin />
+    <link rel="preload" as="image" type="image/webp" href="./assets/thumb/256/male/ab-wheel-rollout-start.webp" />
+    <link rel="preload" as="image" type="image/webp" href="./assets/thumb/256/male/balance-dome-crunch-start.webp" />
+    <link rel="preload" as="image" type="image/webp" href="./assets/thumb/256/male/banded-lateral-walk-start.webp" />
+    <link rel="preload" as="image" type="image/webp" href="./assets/thumb/256/male/barbell-reverse-lunge-start.webp" />
+    <link rel="preload" as="image" type="image/webp" href="./assets/thumb/256/male/bench-leg-pull-in-start.webp" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('formcoach-motion')
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          var on = saved === 'on' ? true : saved === 'off' ? false : !reduce
+          document.documentElement.dataset.motion = on ? 'on' : 'off'
+        } catch (e) {
+          document.documentElement.dataset.motion = 'on'
+        }
+      })()
+    </script>
+    <style>
+      html, body { margin: 0; background: #000; color: #fff; min-height: 100%; }
+      #boot-shell { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; padding: 8px 16px 80px; }
+      #boot-shell .boot-nav { height: 44px; }
+      #boot-shell h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.04em; margin: 4px 0 16px; }
+      #boot-shell .boot-search { height: 36px; border-radius: 10px; background: #1c1c1e; margin-bottom: 14px; }
+      #boot-shell .boot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      #boot-shell .boot-card { min-width: 0; }
+      #boot-shell .boot-media {
+        aspect-ratio: 1;
+        border-radius: 16px;
+        background: #1c1c1e;
+        animation: boot-pulse 1.2s ease-in-out infinite;
+      }
+      #boot-shell .boot-name { width: 70%; height: 10px; border-radius: 4px; background: #1c1c1e; margin-top: 8px; animation: boot-pulse 1.2s ease-in-out infinite; }
+      #boot-shell .boot-tabs {
+        position: fixed; left: 0; right: 0; bottom: 0; height: 50px;
+        border-top: 1px solid #222; background: #000;
+      }
+      @keyframes boot-pulse { 50% { opacity: 0.55; } }
+      html[data-motion="off"] #boot-shell .boot-media,
+      html[data-motion="off"] #boot-shell .boot-name { animation: none; }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-shell .boot-media, #boot-shell .boot-name { animation: none; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-shell" aria-busy="true" aria-label="Loading FormCoach">
+        <div class="boot-nav"></div>
+        <h1>Library</h1>
+        <div class="boot-search"></div>
+        <div class="boot-grid">
+          <div class="boot-card"><div class="boot-media"></div><div class="boot-name"></div></div>
+          <div class="boot-card"><div class="boot-media"></div><div class="boot-name"></div></div>
+          <div class="boot-card"><div class="boot-media"></div><div class="boot-name"></div></div>
+          <div class="boot-card"><div class="boot-media"></div><div class="boot-name"></div></div>
+          <div class="boot-card"><div class="boot-media"></div><div class="boot-name"></div></div>
+          <div class="boot-card"><div class="boot-media"></div><div class="boot-name"></div></div>
+        </div>
+        <div class="boot-tabs"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

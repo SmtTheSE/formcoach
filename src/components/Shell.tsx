@@ -77,7 +77,7 @@ function pathOf(pathname: string): string {
   return pathname.replace(/\/$/, '') || '/'
 }
 
-export function Shell({ data }: { data: AppData }) {
+export function Shell({ data }: { data: AppData | null }) {
   const location = useLocation()
   const navigate = useNavigate()
   const mainRef = useRef<HTMLDivElement>(null)
@@ -299,7 +299,9 @@ export function Shell({ data }: { data: AppData }) {
         ))}
       </nav>
 
-      <CommandPalette key={searchOpen ? 'open' : 'closed'} data={data} open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {data ? (
+        <CommandPalette key={searchOpen ? 'open' : 'closed'} data={data} open={searchOpen} onClose={() => setSearchOpen(false)} />
+      ) : null}
     </div>
   )
 }

@@ -1,15 +1,60 @@
 import type { AnimationFilter, AppData, Exercise } from './types'
 import { BASE } from './assets'
 import { hasShowcase, isFull } from './assets'
+import { isPartialData } from './media-motion'
 
 let cache: AppData | null = null
 
-export async function loadAppData(): Promise<AppData> {
-  if (cache) return cache
-  const res = await fetch(`${BASE}data/app-data.json`)
+export type DataPhase = 'preview' | 'full'
+
+export function resetAppDataCache(): void {
+  cache = null
+}
+
+async function fetchJson(url: string): Promise<AppData> {
+  const res = await fetch(url, { priority: 'high' } as RequestInit & { priority: 'high' })
   if (!res.ok) throw new Error(`Failed to load app data (${res.status})`)
-  cache = (await res.json()) as AppData
-  return cache
+  return (await res.json()) as AppData
+}
+
+export async function loadAppData(): Promise<AppData> {
+  if (cache && !isPartialData(cache)) return cache
+  const data = await fetchJson(`${BASE}data/app-data.json`)
+  cache = data
+  return data
+}
+
+/** Yield the first-paint slice as soon as it arrives, then the full catalog. */
+export async function loadAppDataProgressive(
+  onData: (data: AppData, phase: DataPhase) => void,
+): Promise<AppData> {
+  if (cache && !isPartialData(cache)) {
+    onData(cache, 'full')
+    return cache
+  }
+  if (cache && isPartialData(cache)) onData(cache, 'preview')
+
+  let settled: DataPhase | null = cache && isPartialData(cache) ? 'preview' : null
+  const previewUrl = `${BASE}data/app-data-preview.json`
+  const fullUrl = `${BASE}data/app-data.json`
+
+  const previewP = fetchJson(previewUrl)
+    .then((data) => {
+      if (settled === 'full') return
+      cache = cache && !isPartialData(cache) ? cache : data
+      settled = 'preview'
+      onData(data, 'preview')
+    })
+    .catch(() => undefined)
+
+  const full = await fetchJson(fullUrl).then((data) => {
+    cache = data
+    settled = 'full'
+    onData(data, 'full')
+    return data
+  })
+  await previewP
+  return full
 }
 
 export function byId(data: AppData, id: string): Exercise | undefined {
