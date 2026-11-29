@@ -5,11 +5,16 @@ import { describe, expect, it } from 'vitest'
 import type { AppData, Exercise } from './types'
 import {
   allowedPatterns,
+  applyAdd,
+  applyRemove,
   applySwap,
   buildPlan,
   exercisesForMinutes,
   inPreset,
   parsePlannerInput,
+  planToIcs,
+  planToText,
+  restSeconds,
   serializePlannerInput,
   splitForDays,
   swapOptions,
@@ -163,12 +168,18 @@ describe('shareable URL state', () => {
   it('round-trips planner inputs and rejects unknown values', () => {
     const raw = { goal: 'strength' as const, preset: 'home_dumbbells' as const, days: 3, minutes: 40 }
     const parsed = parsePlannerInput(serializePlannerInput(raw))
-    expect(parsed).toEqual(raw)
+    expect(parsed).toEqual({ ...raw, level: 'any', seed: 0 })
     expect(parsePlannerInput('goal=laser&preset=cannon&days=99&mins=5')).toEqual({
       goal: 'hypertrophy',
       preset: 'full_gym',
       days: 6,
       minutes: 20,
+      level: 'any',
+      seed: 0,
+    })
+    expect(parsePlannerInput('goal=strength&preset=full_gym&days=4&mins=45&level=beginner&seed=42')).toMatchObject({
+      level: 'beginner',
+      seed: 42,
     })
   })
 })
@@ -187,5 +198,63 @@ describe('applySwap', () => {
     expect(updated.week[0]!.exercises[0]!.exerciseId).toBe(next.id)
     expect(updated.week[0]!.exercises[1]!.exerciseId).toBe(plan.week[0]!.exercises[1]!.exerciseId)
     expect(updated.week[1]!.exercises[0]!.exerciseId).toBe(plan.week[1]!.exercises[0]!.exerciseId)
+  })
+})
+
+
+describe('restSeconds', () => {
+  it('parses rest ranges into a countdown length', () => {
+    expect(restSeconds('60–90 sec')).toBe(75)
+    expect(restSeconds('2–3 min on compounds')).toBe(150)
+    expect(restSeconds('45–60 sec')).toBe(53)
+    expect(restSeconds('as needed')).toBe(60)
+  })
+})
+
+describe('seeded plans', () => {
+  it('stays stable for the same seed and changes when the seed changes', () => {
+    const input = { goal: 'hypertrophy' as const, preset: 'full_gym' as const, days: 4, minutes: 45, seed: 7 }
+    const a = buildPlan(exercises, input)
+    const b = buildPlan(exercises, input)
+    const c = buildPlan(exercises, { ...input, seed: 99 })
+    expect(a.week.flatMap((d) => d.exercises.map((s) => s.exerciseId))).toEqual(
+      b.week.flatMap((d) => d.exercises.map((s) => s.exerciseId)),
+    )
+    expect(a.week.flatMap((d) => d.exercises.map((s) => s.exerciseId))).not.toEqual(
+      c.week.flatMap((d) => d.exercises.map((s) => s.exerciseId)),
+    )
+    expect(a.prescription.restSeconds).toBe(75)
+  })
+})
+
+describe('applyAdd and applyRemove', () => {
+  it('adds a catalog exercise and removes a slot without inventing rows', () => {
+    const plan = buildPlan(exercises, { goal: 'hypertrophy', preset: 'full_gym', days: 4, minutes: 45, seed: 1 })
+    const firstDay = plan.week[0]!
+    const used = new Set(firstDay.exercises.map((s) => s.exerciseId))
+    const extra = exercises.find((e) => e.coverage === 'full' && !used.has(e.id))!
+    const added = applyAdd(plan, exercises, 1, extra.id)
+    expect(added.week[0]!.exercises.at(-1)?.exerciseId).toBe(extra.id)
+    expect(added.week[0]!.exercises).toHaveLength(firstDay.exercises.length + 1)
+    const removed = applyRemove(added, 1, added.week[0]!.exercises[0]!.slot)
+    expect(removed.week[0]!.exercises).toHaveLength(firstDay.exercises.length)
+    expect(removed.week[0]!.exercises.map((s) => s.slot)).toEqual(
+      removed.week[0]!.exercises.map((_, i) => i + 1),
+    )
+  })
+})
+
+describe('exports', () => {
+  it('writes a text plan and an all-day ICS from real slot names', () => {
+    const plan = buildPlan(exercises, { goal: 'strength', preset: 'bodyweight', days: 3, minutes: 30, seed: 3 })
+    const lookup = (id: string) => exercises.find((e) => e.id === id)
+    const first = lookup(plan.week[0]!.exercises[0]!.exerciseId)!
+    const text = planToText(plan, lookup)
+    expect(text).toContain('FormCoach 3-day Strength plan')
+    expect(text).toContain(first.name.en)
+    const ics = planToIcs(plan, lookup, new Date(2026, 10, 30))
+    expect(ics).toContain('BEGIN:VCALENDAR')
+    expect(ics).toContain('SUMMARY:FormCoach Day 1')
+    expect(ics).toContain('DTSTART;VALUE=DATE:20261130')
   })
 })

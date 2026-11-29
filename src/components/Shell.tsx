@@ -86,7 +86,11 @@ export function Shell({ data }: { data: AppData | null }) {
     if (typeof window === 'undefined') return 'male'
     return localStorage.getItem('formcoach-character') === 'female' ? 'female' : 'male'
   })
-  const [motion, setMotionState] = useState<boolean>(() => readMotionEnabled())
+  const [motion, setMotionState] = useState<boolean>(() => {
+    const on = readMotionEnabled()
+    applyMotionAttr(on)
+    return on
+  })
   const [searchOpen, setSearchOpen] = useState(false)
   const [compact, setCompact] = useState(false)
 
@@ -262,12 +266,13 @@ export function Shell({ data }: { data: AppData | null }) {
             </button>
             <button
               type="button"
-              className={`ios-icon-btn${motion ? ' active' : ''}`}
+              className={`ios-icon-btn motion-chip${motion ? ' active' : ''}`}
               onClick={toggleMotion}
               aria-pressed={motion}
               aria-label={`Motion: ${motion ? 'on' : 'off'}. ${motion ? 'Turn off' : 'Turn on'} animations.`}
             >
-              <Activity size={22} strokeWidth={1.75} />
+              <Activity size={18} strokeWidth={1.75} />
+              {motion ? 'On' : 'Off'}
             </button>
             <button
               type="button"

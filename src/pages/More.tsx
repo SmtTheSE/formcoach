@@ -10,10 +10,16 @@ export function MorePage({ data }: { data: AppData }) {
     <div className="content">
       <p className="ios-section-label">Preferences</p>
       <div className="ios-group">
-        <button type="button" className="ios-row" onClick={() => setMotion(!motion)} aria-pressed={motion}>
+        <button
+          type="button"
+          className="ios-row"
+          onClick={() => setMotion(!motion)}
+          aria-pressed={motion}
+          aria-label={`Motion ${motion ? 'on' : 'off'}. ${motion ? 'Turn off' : 'Turn on'} animations.`}
+        >
           <Activity size={22} strokeWidth={1.75} aria-hidden />
           Motion
-          <span className="ios-row-meta">{motion ? 'On' : 'Off'}</span>
+          <span className="ios-switch" aria-hidden />
         </button>
       </div>
       <p className="ios-section-label">Catalog</p>

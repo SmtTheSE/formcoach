@@ -252,14 +252,28 @@ export type WorkoutPlan = {
   minutes: number
   perDay: number
   poolSize: number
-  prescription: { sets: number; reps: string; rest: string }
+  prescription: { sets: number; reps: string; rest: string; restSeconds: number }
   notes: string[]
   week: PlannedDay[]
+  level: ExperienceLevel
+  seed: number
 }
+
+export type ExperienceLevel = 'any' | 'beginner' | 'intermediate' | 'advanced'
 
 export type PlannerInput = {
   goal: Goal
   preset: EquipmentPreset
   days: number
   minutes: number
+  level?: ExperienceLevel
+  seed?: number
+}
+
+export type SavedPlan = {
+  id: string
+  name: string
+  savedAt: string
+  input: PlannerInput
+  plan: WorkoutPlan
 }

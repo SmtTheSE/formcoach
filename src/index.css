@@ -542,6 +542,93 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
 }
 .plan-slot:last-child { border-bottom: 0; }
 
+.motion-chip {
+  width: auto !important;
+  min-width: 44px;
+  padding: 0 8px !important;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ios-switch {
+  width: 51px;
+  height: 31px;
+  border-radius: 16px;
+  border: 0;
+  padding: 2px;
+  background: var(--line);
+  position: relative;
+  flex-shrink: 0;
+}
+.ios-switch[aria-pressed="true"],
+.ios-row[aria-pressed="true"] .ios-switch { background: #34c759; }
+.ios-switch::after {
+  content: "";
+  display: block;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translateX(0);
+  transition: transform 0.2s ease;
+}
+.ios-switch[aria-pressed="true"]::after,
+.ios-row[aria-pressed="true"] .ios-switch::after { transform: translateX(20px); }
+html[data-motion="off"] .ios-switch::after { transition: none; }
+
+.plan-empty, .plan-error {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  background: var(--bg-1);
+}
+.plan-error { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.plan-actions, .plan-slot-actions, .ios-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.plan-slot { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.plan-slot-actions { justify-content: flex-end; }
+.workout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--bg-0);
+  overflow: auto;
+  padding: 20px 16px 96px;
+}
+.workout-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 56px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+}
+.workout-progress {
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.saved-plan-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.ios-plan-item-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+@media print {
+  .workout-overlay, .plan-actions, .plan-slot-actions, .ios-plan-actions, .saved-plans { display: none !important; }
+}
+
 .form-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
 .form-grid label {
   display: flex;
@@ -649,11 +736,19 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  html:not([data-motion="on"]) *,
+  html:not([data-motion="on"]) *::before,
+  html:not([data-motion="on"]) *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
 }
 
 @media print {
@@ -1557,7 +1652,9 @@ img.is-loading {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ios-nav-title, .ios-large-title, .ios-nav { transition: none; }
+    html:not([data-motion="on"]) .ios-nav-title,
+    html:not([data-motion="on"]) .ios-large-title,
+    html:not([data-motion="on"]) .ios-nav { transition: none; }
   }
 }
 

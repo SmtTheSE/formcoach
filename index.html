@@ -72,7 +72,8 @@
       html[data-motion="off"] #boot-shell .boot-media,
       html[data-motion="off"] #boot-shell .boot-name { animation: none; }
       @media (prefers-reduced-motion: reduce) {
-        #boot-shell .boot-media, #boot-shell .boot-name { animation: none; }
+        html:not([data-motion="on"]) #boot-shell .boot-media,
+        html:not([data-motion="on"]) #boot-shell .boot-name { animation: none; }
       }
     </style>
   </head>
