@@ -26,3 +26,5 @@ dist-ssr
 # Local scratch
 /screenshots/
 *.tsbuildinfo
+
+__pycache__/

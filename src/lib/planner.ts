@@ -60,9 +60,11 @@ export function exercisesForMinutes(minutes: number): number {
 }
 
 export function inPreset(exercise: Exercise, preset: EquipmentPreset): boolean {
+  // Manifest-only rows lack equipment and programming fields. Do not invent them.
+  if (exercise.coverage !== 'full') return false
   const allowed = PRESET_EQUIPMENT[preset]
   if (allowed == null) return true
-  const key = exercise.isBodyweight || exercise.equipmentRaw == null ? 'bodyweight' : exercise.equipment
+  const key = exercise.isBodyweight || exercise.equipmentRaw == null ? 'bodyweight' : (exercise.equipment ?? 'bodyweight')
   return allowed.has(key)
 }
 
@@ -91,13 +93,13 @@ function scoreExercise(
 ): number {
   if (usedIds.has(row.id)) return -1e9
   let score = 0
-  if (needed.has(row.pattern)) score += 3
+  if (row.pattern && needed.has(row.pattern)) score += 3
   const prefer = new Set(GOAL_RX[goal].preferGoals)
-  score += 1.5 * row.goals.filter((g) => prefer.has(g)).length
+  score += 1.5 * (row.goals ?? []).filter((g) => prefer.has(g)).length
   if (goal === 'fat_loss' && row.category === 'cardio') score += 2
   if (goal === 'mobility' && row.category === 'stretching') score += 3
   if (row.mechanic === 'compound') score += 0.6
-  if (row.primaryMuscles.some((m) => prevPrimaries.has(m))) score -= 2.5
+  if ((row.primaryMuscles ?? []).some((m) => prevPrimaries.has(m))) score -= 2.5
   return score
 }
 
@@ -120,7 +122,7 @@ export function buildPlan(exercises: Exercise[], input: PlannerInput): WorkoutPl
   if (goal === 'fat_loss' && !pool.some((e) => e.category === 'cardio')) {
     notes.push('No cardio row is available in this equipment pool, so the fat-loss plan leans on higher-rep strength work only.')
   }
-  if (goal === 'mobility' && !pool.some((e) => e.category === 'stretching' || e.goals.includes('mobility'))) {
+  if (goal === 'mobility' && !pool.some((e) => e.category === 'stretching' || (e.goals ?? []).includes('mobility'))) {
     notes.push('This preview has a single mobility/stretching movement (Cat-Cow). The plan fills remaining slots with light accessories from the same pool.')
   }
 
@@ -134,7 +136,7 @@ export function buildPlan(exercises: Exercise[], input: PlannerInput): WorkoutPl
     for (let slot = 0; slot < perDay; slot += 1) {
       const needed = remaining.size > 0 ? remaining : patterns
       const usedIds = new Set<string>([...used, ...dayIds])
-      let eligible = pool.filter((e) => !usedIds.has(e.id) && patterns.has(e.pattern))
+      let eligible = pool.filter((e) => !usedIds.has(e.id) && e.pattern && patterns.has(e.pattern))
       if (eligible.length === 0) {
         eligible = pool.filter((e) => !usedIds.has(e.id))
       }
@@ -152,8 +154,8 @@ export function buildPlan(exercises: Exercise[], input: PlannerInput): WorkoutPl
       if (bestScore <= -1e8) break
       chosen.push(best)
       dayIds.add(best.id)
-      best.primaryMuscles.forEach((m) => primariesToday.add(m))
-      remaining.delete(best.pattern)
+      for (const m of best.primaryMuscles ?? []) primariesToday.add(m)
+      if (best.pattern) remaining.delete(best.pattern)
       if (pool.length > perDay * 1.2) used.add(best.id)
     }
 
@@ -165,7 +167,7 @@ export function buildPlan(exercises: Exercise[], input: PlannerInput): WorkoutPl
       exercises: chosen.map((e, i) => ({
         slot: i + 1,
         exerciseId: e.id,
-        pattern: e.pattern,
+        pattern: e.pattern ?? 'core',
         sets: rx.sets,
         reps: rx.reps,
       })),
@@ -199,12 +201,13 @@ export function swapOptions(
   const current = exercises.find((e) => e.id === exerciseId)
   if (!current) return []
   const scoreById = new Map(similar.map((s) => [s.id, s.score]))
+  const currentPrimaries = current.primaryMuscles ?? []
   return exercises
     .filter((e) => e.id !== exerciseId && inPreset(e, preset))
-    .filter((e) => e.pattern === current.pattern || e.primaryMuscles.some((m) => current.primaryMuscles.includes(m)))
+    .filter((e) => e.pattern === current.pattern || (e.primaryMuscles ?? []).some((m) => currentPrimaries.includes(m)))
     .sort((a, b) => {
-      const sharedA = a.primaryMuscles.filter((m) => current.primaryMuscles.includes(m)).length
-      const sharedB = b.primaryMuscles.filter((m) => current.primaryMuscles.includes(m)).length
+      const sharedA = (a.primaryMuscles ?? []).filter((m) => currentPrimaries.includes(m)).length
+      const sharedB = (b.primaryMuscles ?? []).filter((m) => currentPrimaries.includes(m)).length
       if (sharedB !== sharedA) return sharedB - sharedA
       if (Number(b.pattern === current.pattern) !== Number(a.pattern === current.pattern)) {
         return Number(b.pattern === current.pattern) - Number(a.pattern === current.pattern)

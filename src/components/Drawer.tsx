@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listMuscles, labelOf, muscleName } from '../lib/format'
-import { equipmentSrc, muscleSrc } from '../lib/assets'
+import { equipmentSrc, isFull, muscleSrc } from '../lib/assets'
 import type { AppData, Character, Exercise, Locale } from '../lib/types'
 import { LoopingClip } from './Media'
 
@@ -28,10 +28,17 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
     }
   }, [onClose])
 
+  const full = isFull(exercise)
   const similar = (data.similar[exercise.id] ?? [])
     .map((s) => data.exercises.find((e) => e.id === s.id))
     .filter((e): e is Exercise => Boolean(e))
-  const equip = exercise.equipment !== 'bodyweight' ? data.equipment[exercise.equipment] : null
+  const equip = full && exercise.equipment && exercise.equipment !== 'bodyweight'
+    ? data.equipment[exercise.equipment]
+    : null
+  const instructions = exercise.instructions?.[locale]?.length
+    ? exercise.instructions[locale]
+    : exercise.instructions?.en ?? []
+  const tips = exercise.tips?.[locale]?.length ? exercise.tips[locale] : exercise.tips?.en ?? []
 
   return (
     <>
@@ -39,24 +46,33 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
       <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <div className="drawer-body">
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
-            <p className="page-kicker" style={{ margin: 0 }}>
-              {exercise.id}
-            </p>
+            <p className="mono muted" style={{ margin: 0 }}>{exercise.id}</p>
             <button type="button" className="btn btn-ghost" onClick={onClose}>
               Close
             </button>
           </div>
-          <div className="drawer-media">
-            <LoopingClip exercise={exercise} character={character} />
-          </div>
-          <h2 id="drawer-title" style={{ margin: '0 0 6px', fontSize: 22, letterSpacing: '-0.03em' }}>
+
+          {full ? (
+            <div className="drawer-media">
+              <LoopingClip exercise={exercise} character={character} />
+            </div>
+          ) : (
+            <div className="empty" style={{ marginBottom: 12 }}>
+              <strong>Preview not included</strong>
+              This row is in the 708-exercise catalog manifest (name and category only). Form footage and programming fields were not shipped in this download.
+            </div>
+          )}
+
+          <h2 id="drawer-title" style={{ margin: '0 0 6px', fontSize: 18, letterSpacing: '-0.02em' }}>
             {exercise.name[locale] || exercise.name.en}
           </h2>
-          <p className="muted" style={{ marginTop: 0 }}>
-            {exercise.description[locale] || exercise.description.en}
-          </p>
+          {full && (
+            <p className="muted" style={{ marginTop: 0 }}>
+              {exercise.description?.[locale] || exercise.description?.en}
+            </p>
+          )}
 
-          <div className="seg no-print" style={{ marginBottom: 14 }} role="tablist" aria-label="Language">
+          <div className="seg no-print" style={{ marginBottom: 12 }} role="tablist" aria-label="Language">
             {(['en', 'de', 'es', 'fr'] as const).map((loc) => (
               <button
                 key={loc}
@@ -69,109 +85,140 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
             ))}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
-            <span className="pill pill-accent">{labelOf(data, 'category', exercise.category)}</span>
-            <span className="pill">{labelOf(data, 'body_part', exercise.bodyPart)}</span>
-            <span className="pill">{labelOf(data, 'difficulty', exercise.difficulty)}</span>
-            <span className="pill">{labelOf(data, 'equipment', exercise.equipment)}</span>
-            <span className="pill">{labelOf(data, 'mechanic', exercise.mechanic)}</span>
-            <span className="pill">{labelOf(data, 'force_type', exercise.forceType)}</span>
-            <span className="pill mono">MET {exercise.met}</span>
-            {exercise.isUnilateral && <span className="pill">Unilateral</span>}
-          </div>
-
-          <section style={{ marginBottom: 16 }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: 14 }}>Muscles worked</h3>
-            <p style={{ margin: '0 0 8px' }}>
-              <strong>Primary:</strong> {listMuscles(data, exercise.primaryMuscles)}
-            </p>
-            {exercise.secondaryMuscles.length > 0 && (
-              <p className="muted" style={{ margin: 0 }}>
-                <strong style={{ color: 'var(--text)' }}>Secondary:</strong>{' '}
-                {listMuscles(data, exercise.secondaryMuscles)}
-              </p>
+          <dl style={{ margin: '0 0 16px' }}>
+            <div className="meta-row">
+              <dt>Category</dt>
+              <dd>{labelOf(data, 'category', exercise.category)}</dd>
+            </div>
+            {full && (
+              <>
+                <div className="meta-row">
+                  <dt>Body part</dt>
+                  <dd>{labelOf(data, 'body_part', exercise.bodyPart)}</dd>
+                </div>
+                <div className="meta-row">
+                  <dt>Equipment</dt>
+                  <dd>{labelOf(data, 'equipment', exercise.equipment)}</dd>
+                </div>
+                <div className="meta-row">
+                  <dt>Level</dt>
+                  <dd>{labelOf(data, 'difficulty', exercise.difficulty)}</dd>
+                </div>
+                <div className="meta-row">
+                  <dt>Mechanic</dt>
+                  <dd>{labelOf(data, 'mechanic', exercise.mechanic)}</dd>
+                </div>
+                <div className="meta-row">
+                  <dt>Force</dt>
+                  <dd>{labelOf(data, 'force_type', exercise.forceType)}</dd>
+                </div>
+                <div className="meta-row">
+                  <dt>MET</dt>
+                  <dd className="mono">{exercise.met}</dd>
+                </div>
+                {exercise.isUnilateral && (
+                  <div className="meta-row">
+                    <dt>Laterality</dt>
+                    <dd>Unilateral</dd>
+                  </div>
+                )}
+              </>
             )}
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-              {exercise.primaryMuscles.map((id) => {
-                const img = data.muscles[id]?.image
-                return (
-                  <figure key={id} style={{ margin: 0, width: 72, textAlign: 'center' }}>
-                    {img && (
-                      <img
-                        src={muscleSrc(img)}
-                        alt={muscleName(data, id)}
-                        width={72}
-                        height={72}
-                        style={{ width: 72, height: 72, objectFit: 'contain' }}
-                      />
-                    )}
+            <div className="meta-row">
+              <dt>Coverage</dt>
+              <dd>{full ? 'Full preview (footage + instructions)' : 'Manifest only'}</dd>
+            </div>
+          </dl>
+
+          {full && (
+            <section style={{ marginBottom: 16 }}>
+              <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Muscles worked</h3>
+              <p style={{ margin: '0 0 8px' }}>
+                <strong>Primary:</strong> {listMuscles(data, exercise.primaryMuscles ?? [])}
+              </p>
+              {(exercise.secondaryMuscles?.length ?? 0) > 0 && (
+                <p className="muted" style={{ margin: 0 }}>
+                  <strong style={{ color: 'var(--text)' }}>Secondary:</strong>{' '}
+                  {listMuscles(data, exercise.secondaryMuscles ?? [])}
+                </p>
+              )}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                {(exercise.primaryMuscles ?? []).map((id) => {
+                  const img = data.muscles[id]?.image
+                  return (
+                    <figure key={id} style={{ margin: 0, width: 64, textAlign: 'center' }}>
+                      {img && (
+                        <img
+                          src={muscleSrc(img)}
+                          alt={muscleName(data, id)}
+                          width={64}
+                          height={64}
+                          style={{ width: 64, height: 64, objectFit: 'contain' }}
+                        />
+                      )}
+                      <figcaption className="muted" style={{ fontSize: 10 }}>
+                        {muscleName(data, id)}
+                      </figcaption>
+                    </figure>
+                  )
+                })}
+                {equip?.image && (
+                  <figure style={{ margin: 0, width: 64, textAlign: 'center' }}>
+                    <img
+                      src={equipmentSrc(equip.image)}
+                      alt={equip.name_en}
+                      width={64}
+                      height={64}
+                      style={{ width: 64, height: 64, objectFit: 'contain' }}
+                    />
                     <figcaption className="muted" style={{ fontSize: 10 }}>
-                      {muscleName(data, id)}
+                      {equip.name_en}
                     </figcaption>
                   </figure>
-                )
-              })}
-              {equip?.image && (
-                <figure style={{ margin: 0, width: 72, textAlign: 'center' }}>
-                  <img
-                    src={equipmentSrc(equip.image)}
-                    alt={equip.name_en}
-                    width={72}
-                    height={72}
-                    style={{ width: 72, height: 72, objectFit: 'contain' }}
-                  />
-                  <figcaption className="muted" style={{ fontSize: 10 }}>
-                    {equip.name_en}
-                  </figcaption>
-                </figure>
-              )}
-            </div>
-          </section>
+                )}
+              </div>
+            </section>
+          )}
 
-          <section style={{ marginBottom: 16 }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: 14 }}>Instructions</h3>
-            <ol style={{ margin: 0, paddingLeft: 18 }}>
-              {(exercise.instructions[locale].length
-                ? exercise.instructions[locale]
-                : exercise.instructions.en
-              ).map((step) => (
-                <li key={step} style={{ marginBottom: 6 }}>
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {(exercise.tips[locale].length || exercise.tips.en.length) > 0 && (
+          {instructions.length > 0 && (
             <section style={{ marginBottom: 16 }}>
-              <h3 style={{ margin: '0 0 8px', fontSize: 14 }}>Tips</h3>
+              <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Instructions</h3>
+              <ol style={{ margin: 0, paddingLeft: 18 }}>
+                {instructions.map((step) => (
+                  <li key={step} style={{ marginBottom: 6 }}>{step}</li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {tips.length > 0 && (
+            <section style={{ marginBottom: 16 }}>
+              <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Tips</h3>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
-                {(exercise.tips[locale].length ? exercise.tips[locale] : exercise.tips.en).map((tip) => (
-                  <li key={tip} style={{ marginBottom: 6 }}>
-                    {tip}
-                  </li>
+                {tips.map((tip) => (
+                  <li key={tip} style={{ marginBottom: 6 }}>{tip}</li>
                 ))}
               </ul>
             </section>
           )}
 
-          {exercise.relations.length > 0 && (
+          {(exercise.relations?.length ?? 0) > 0 && (
             <section style={{ marginBottom: 16 }}>
-              <h3 style={{ margin: '0 0 8px', fontSize: 14 }}>Official relations</h3>
+              <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Official relations</h3>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
-                {exercise.relations.map((rel) => {
+                {exercise.relations!.map((rel) => {
                   const inside = data.exercises.find((e) => e.id === rel.to)
                   return (
                     <li key={`${rel.type}-${rel.to}`}>
                       <span className="mono">{rel.type}</span> →{' '}
                       {inside ? (
-                        <button type="button" className="btn-ghost" style={{ padding: 0, border: 0, color: 'var(--accent)', cursor: 'pointer' }} onClick={() => onOpen(inside.id)}>
+                        <button type="button" className="btn-ghost" style={{ padding: 0, border: 0, color: 'var(--accent)', cursor: 'pointer', height: 'auto' }} onClick={() => onOpen(inside.id)}>
                           {inside.name.en}
                         </button>
                       ) : (
                         <>
-                          <span className="mono">{rel.to}</span>{' '}
-                          <span className="muted">(outside this 30-exercise preview)</span>
+                          <span>{typeof data.relationTargets?.[rel.to] === 'string' ? String(data.relationTargets[rel.to]) : (data.relationTargets?.[rel.to] as { name_en?: string } | undefined)?.name_en ?? rel.to}</span>
+                          {!inside && <span className="muted"> (in catalog, no footage here)</span>}
                         </>
                       )}
                     </li>
@@ -183,9 +230,9 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
 
           {similar.length > 0 && (
             <section>
-              <h3 style={{ margin: '0 0 8px', fontSize: 14 }}>Similar in this preview</h3>
+              <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Similar in this preview</h3>
               <p className="muted" style={{ marginTop: 0, fontSize: 12 }}>
-                Precomputed TF-IDF neighbours from the English text fields. Scores are a convenience ranking on 30 documents, not a deep model.
+                TF-IDF neighbours from the 30 fully described English text fields.
               </p>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                 {similar.map((item, i) => {

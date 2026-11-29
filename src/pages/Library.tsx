@@ -1,12 +1,15 @@
-import { LayoutGrid, Table2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, LayoutGrid, Table2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ExerciseDrawer } from '../components/Drawer'
 import { ExerciseMedia } from '../components/Media'
 import { useAppContext } from '../lib/context'
 import { searchExercises } from '../lib/data'
 import { labelOf } from '../lib/format'
-import type { AppData, LibraryView } from '../lib/types'
+import { isFull } from '../lib/assets'
+import type { AnimationFilter, AppData, Exercise, LibraryView } from '../lib/types'
+
+type Col = 'name' | 'category' | 'bodyPart' | 'equipment' | 'difficulty' | 'met' | 'coverage'
 
 export function LibraryPage({ data }: { data: AppData }) {
   const { character } = useAppContext()
@@ -17,11 +20,21 @@ export function LibraryPage({ data }: { data: AppData }) {
   const [equipment, setEquipment] = useState('')
   const [category, setCategory] = useState('')
   const [difficulty, setDifficulty] = useState('')
+  const [animation, setAnimation] = useState<AnimationFilter>('all')
+  const [sort, setSort] = useState<{ col: Col; dir: 'asc' | 'desc' }> ({ col: 'name', dir: 'asc' })
 
-  const rows = useMemo(
-    () => searchExercises(data, query, { muscle, equipment, category, difficulty }),
-    [data, query, muscle, equipment, category, difficulty],
+  const filtered = useMemo(
+    () => searchExercises(data, query, { muscle, equipment, category, difficulty, animation }),
+    [data, query, muscle, equipment, category, difficulty, animation],
   )
+
+  const rows = useMemo(() => {
+    const copy = [...filtered]
+    const dir = sort.dir === 'asc' ? 1 : -1
+    copy.sort((a, b) => compare(a, b, sort.col) * dir)
+    return copy
+  }, [filtered, sort])
+
   const openId = params.get('e')
   const open = data.exercises.find((e) => e.id === openId)
 
@@ -35,6 +48,9 @@ export function LibraryPage({ data }: { data: AppData }) {
     next.delete('e')
     setParams(next, { replace: true })
   }
+  function toggleSort(col: Col) {
+    setSort((s) => (s.col === col ? { col, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { col, dir: 'asc' }))
+  }
 
   const muscles = Object.entries(data.muscles)
     .map(([id, m]) => ({ id, name: m.name_en }))
@@ -45,28 +61,33 @@ export function LibraryPage({ data }: { data: AppData }) {
       .map(([id, e]) => ({ id, name: e.name_en }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   ]
+  const categories = Object.keys(data.insights.catalogByCategory).sort()
 
   return (
     <div className="content">
-      <p className="page-kicker">Library</p>
-      <h1 className="page-title">Exercise library</h1>
-      <p className="page-lead">
-        All {data.meta.previewCount} exercises in this RepDB preview, with official stills and compressed WebP
-        animations. Hover a card (or open the drawer) to play the clip — stills only if you prefer reduced motion.
-      </p>
+      <div className="page-head">
+        <h1 className="page-title">Library</h1>
+        <p className="page-sub">
+          <span className="mono">{rows.length}</span> of <span className="mono">{data.exercises.length}</span>
+          {' · '}
+          {data.meta.previewCount} with form footage
+          {' · '}
+          <Link to="/dataset">Source counts</Link>
+        </p>
+      </div>
 
       <div className="toolbar no-print">
         <input
           className="input search"
           type="search"
-          placeholder="Search name, muscle, tag…"
+          placeholder="Filter by name, slug, or muscle"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search exercises"
+          aria-label="Filter exercises"
         />
         <select className="select" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">
           <option value="">All categories</option>
-          {Object.keys(data.insights.byCategory).map((id) => (
+          {categories.map((id) => (
             <option key={id} value={id}>
               {labelOf(data, 'category', id)}
             </option>
@@ -96,36 +117,65 @@ export function LibraryPage({ data }: { data: AppData }) {
             </option>
           ))}
         </select>
+        <div className="seg" role="group" aria-label="Has animation">
+          {([
+            ['all', 'All'],
+            ['yes', 'Has footage'],
+            ['no', 'Name only'],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={animation === id ? 'active' : undefined}
+              onClick={() => setAnimation(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="seg" role="group" aria-label="Library view">
           <button type="button" className={view === 'table' ? 'active' : undefined} onClick={() => setView('table')}>
-            <Table2 size={14} /> Table
+            <Table2 size={16} /> Table
           </button>
           <button type="button" className={view === 'grid' ? 'active' : undefined} onClick={() => setView('grid')}>
-            <LayoutGrid size={14} /> Cards
+            <LayoutGrid size={16} /> Cards
           </button>
         </div>
       </div>
-      <p className="muted" style={{ marginTop: -8, marginBottom: 12 }}>
-        Showing <span className="mono">{rows.length}</span> of <span className="mono">{data.exercises.length}</span>
-      </p>
 
-      {view === 'table' ? (
+      {rows.length === 0 && (
+        <div className="empty">
+          <strong>No exercises match these filters.</strong>
+          Level, equipment, and muscle only exist on the 30 fully described rows. Clear those filters to see the rest of the catalog.
+        </div>
+      )}
+
+      {view === 'table' && rows.length > 0 && (
         <div className="table-wrap">
           <table className="data">
             <thead>
               <tr>
-                <th>Exercise</th>
-                <th>Category</th>
-                <th>Body part</th>
-                <th>Equipment</th>
-                <th>Level</th>
-                <th>MET</th>
+                {([
+                  ['name', 'Exercise'],
+                  ['category', 'Category'],
+                  ['bodyPart', 'Body part'],
+                  ['equipment', 'Equipment'],
+                  ['difficulty', 'Level'],
+                  ['met', 'MET'],
+                  ['coverage', 'Footage'],
+                ] as const).map(([col, label]) => (
+                  <th key={col} className="sortable" onClick={() => toggleSort(col)} aria-sort={sort.col === col ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                    {label}
+                    {sort.col === col ? (sort.dir === 'asc' ? <ArrowUp size={12} style={{ marginLeft: 4 }} /> : <ArrowDown size={12} style={{ marginLeft: 4 }} />) : null}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {rows.map((e) => (
                 <tr
                   key={e.id}
+                  className="clickable"
                   tabIndex={0}
                   onClick={() => openExercise(e.id)}
                   onKeyDown={(ev) => {
@@ -136,13 +186,14 @@ export function LibraryPage({ data }: { data: AppData }) {
                   }}
                 >
                   <td>
-                    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                       <ExerciseMedia
                         exercise={e}
                         character={character}
                         playOnHover={false}
                         forceStill
                         className="table-thumb"
+                        sizes="44px"
                       />
                       <div>
                         <div style={{ fontWeight: 600 }}>{e.name.en}</div>
@@ -151,36 +202,47 @@ export function LibraryPage({ data }: { data: AppData }) {
                     </div>
                   </td>
                   <td>{labelOf(data, 'category', e.category)}</td>
-                  <td>{labelOf(data, 'body_part', e.bodyPart)}</td>
-                  <td>{labelOf(data, 'equipment', e.equipment)}</td>
-                  <td>{labelOf(data, 'difficulty', e.difficulty)}</td>
-                  <td className="mono">{e.met.toFixed(1)}</td>
+                  <td>{isFull(e) ? labelOf(data, 'body_part', e.bodyPart) : '—'}</td>
+                  <td>{isFull(e) ? labelOf(data, 'equipment', e.equipment) : '—'}</td>
+                  <td>{isFull(e) ? labelOf(data, 'difficulty', e.difficulty) : '—'}</td>
+                  <td className="mono">{e.met != null ? e.met.toFixed(1) : '—'}</td>
+                  <td>{e.animation ? 'Yes' : 'Preview not included'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      ) : (
+      )}
+
+      {view === 'grid' && rows.length > 0 && (
         <div className="grid-cards">
           {rows.map((e) => (
             <button key={e.id} type="button" className="card" onClick={() => openExercise(e.id)}>
               <div className="card-media">
-                <ExerciseMedia exercise={e} character={character} />
+                {isFull(e) ? (
+                  <ExerciseMedia exercise={e} character={character} sizes="(max-width: 600px) 50vw, 220px" />
+                ) : (
+                  <span className="media-placeholder" style={{ width: '100%', height: '100%', flex: 'auto', border: 0, borderRadius: 0 }}>
+                    Preview not included
+                  </span>
+                )}
               </div>
               <div className="card-body">
                 <h3>{e.name.en}</h3>
                 <div className="card-meta">
-                  <span>{labelOf(data, 'body_part', e.bodyPart)}</span>
-                  <span>·</span>
-                  <span>{labelOf(data, 'equipment', e.equipment)}</span>
+                  <span>{labelOf(data, 'category', e.category)}</span>
+                  {isFull(e) && (
+                    <>
+                      <span>·</span>
+                      <span>{labelOf(data, 'equipment', e.equipment)}</span>
+                    </>
+                  )}
                 </div>
               </div>
             </button>
           ))}
         </div>
       )}
-
-      {rows.length === 0 && <p className="muted">No exercises match those filters.</p>}
 
       {open && (
         <ExerciseDrawer
@@ -193,4 +255,22 @@ export function LibraryPage({ data }: { data: AppData }) {
       )}
     </div>
   )
+}
+
+function compare(a: Exercise, b: Exercise, col: Col): number {
+  const av = value(a, col)
+  const bv = value(b, col)
+  if (av === bv) return a.name.en.localeCompare(b.name.en)
+  if (typeof av === 'number' && typeof bv === 'number') return av - bv
+  return String(av).localeCompare(String(bv))
+}
+
+function value(e: Exercise, col: Col): string | number {
+  if (col === 'name') return e.name.en
+  if (col === 'category') return e.category
+  if (col === 'bodyPart') return e.bodyPart ?? '￿'
+  if (col === 'equipment') return e.equipment ?? '￿'
+  if (col === 'difficulty') return e.difficulty ?? '￿'
+  if (col === 'met') return e.met ?? -1
+  return e.animation ? '0' : '1'
 }

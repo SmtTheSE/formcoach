@@ -2,13 +2,32 @@ import type { Character, Exercise } from './types'
 
 export const BASE = import.meta.env.BASE_URL
 
-export function animSrc(id: string, character: Character): string {
-  return `${BASE}assets/anim/${character}/${id}.webp`
+export function isFull(exercise: Exercise): boolean {
+  return exercise.coverage === 'full'
 }
 
-export function stillSrc(exercise: Exercise, character: Character, variant?: string): string {
-  const chosen = variant ?? exercise.classicVariants[0] ?? 'start'
+export function videoSrc(id: string, character: Character): string {
+  return `${BASE}assets/video/${character}/${id}.mp4`
+}
+
+export function stillSrc(exercise: Exercise, character: Character, variant?: string): string | null {
+  if (!isFull(exercise)) return null
+  const chosen = variant ?? exercise.classicVariants?.[0] ?? 'start'
   return `${BASE}assets/still/${character}/${exercise.id}-${chosen}.webp`
+}
+
+export function thumbSrc(exercise: Exercise, character: Character, size: 128 | 256, variant?: string): string | null {
+  if (!isFull(exercise)) return null
+  const chosen = variant ?? exercise.classicVariants?.[0] ?? 'start'
+  return `${BASE}assets/thumb/${size}/${character}/${exercise.id}-${chosen}.webp`
+}
+
+export function stillSrcSet(exercise: Exercise, character: Character): string | undefined {
+  const a = thumbSrc(exercise, character, 128)
+  const b = thumbSrc(exercise, character, 256)
+  const full = stillSrc(exercise, character)
+  if (!a || !b || !full) return undefined
+  return `${a} 128w, ${b} 256w, ${full} 1024w`
 }
 
 export function muscleSrc(image: string): string {

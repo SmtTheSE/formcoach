@@ -6,6 +6,8 @@ export type Goal = 'strength' | 'hypertrophy' | 'fat_loss' | 'mobility'
 export type EquipmentPreset = 'full_gym' | 'home_dumbbells' | 'bodyweight'
 export type Pattern = 'push' | 'pull' | 'legs' | 'core' | 'conditioning'
 export type DayFocus = 'full_body' | 'upper' | 'lower' | 'push' | 'pull' | 'legs'
+export type Coverage = 'full' | 'manifest'
+export type AnimationFilter = 'all' | 'yes' | 'no'
 
 export type Localized<T> = Record<Locale, T>
 
@@ -17,31 +19,32 @@ export type Relation = {
 export type Exercise = {
   id: string
   name: Localized<string>
-  description: Localized<string>
-  instructions: Localized<string[]>
-  tips: Localized<string[]>
   category: string
-  forceType: string
-  mechanic: string
-  difficulty: string
-  bodyPart: string
-  equipment: string
-  equipmentRaw: string | null
-  equipmentAlternatives: string[]
-  additionalEquipment: string[]
-  isBodyweight: boolean
-  isUnilateral: boolean
-  goals: string[]
-  tags: string[]
-  primaryMuscles: string[]
-  secondaryMuscles: string[]
-  relations: Relation[]
-  met: number
+  coverage: Coverage
   animation: boolean
-  animationType: string | null
-  classicVariants: string[]
-  pattern: Pattern
-  synonyms: string[]
+  description?: Localized<string>
+  instructions?: Localized<string[]>
+  tips?: Localized<string[]>
+  forceType?: string
+  mechanic?: string
+  difficulty?: string
+  bodyPart?: string
+  equipment?: string
+  equipmentRaw?: string | null
+  equipmentAlternatives?: string[]
+  additionalEquipment?: string[]
+  isBodyweight?: boolean
+  isUnilateral?: boolean
+  goals?: string[]
+  tags?: string[]
+  primaryMuscles?: string[]
+  secondaryMuscles?: string[]
+  relations?: Relation[]
+  met?: number
+  animationType?: string | null
+  classicVariants?: string[]
+  pattern?: Pattern
+  synonyms?: string[]
 }
 
 export type Muscle = {
@@ -67,9 +70,58 @@ export type Equipment = {
 
 export type SimilarHit = { id: string; score: number }
 
+export type InventoryFile = {
+  path: string
+  kind: string
+  rows?: number
+  files?: number
+  inApp?: number
+  match?: boolean
+  shipped?: boolean
+  shippedAs?: string
+  note?: string
+  fields?: string[]
+  countField?: number
+  muscles?: number
+  equipment?: number
+  relationTargets?: number
+  resolution?: string
+  bytes?: number
+  lookups?: number
+}
+
+export type InventoryCheck = {
+  name: string
+  expected: unknown
+  actual: unknown
+  ok: boolean
+}
+
+export type Inventory = {
+  sourceRoot: string
+  sourceFiles: InventoryFile[]
+  checks: InventoryCheck[]
+  allChecksPassed: boolean
+  app: {
+    exercises: number
+    fullDetail: number
+    manifestOnly: number
+    muscles: number
+    equipment: number
+    relationTargets: number
+  }
+  video?: {
+    resolution: number
+    files: number
+    bytes: number
+    source: string
+  }
+}
+
 export type Insights = {
   previewCount: number
   catalogCount: number
+  manifestOnlyCount: number
   share: number
   bodyweight: number
   unilateral: number
@@ -84,6 +136,7 @@ export type Insights = {
   byGoal: Record<string, number>
   byTag: Record<string, number>
   catalogByCategory: Record<string, number>
+  previewByCategory: Record<string, number>
   muscleCoverage: {
     id: string
     name: string
@@ -92,7 +145,7 @@ export type Insights = {
     asSecondary: number
     image: string | null
   }[]
-  relations: { total: number; inside: number }
+  relations: { total: number; inside: number; targets: number; targetsInCatalog: number }
   qualityNotes: string[]
 }
 
@@ -110,13 +163,17 @@ export type AppData = {
     datasetUrl: string
     kaggleNotebook: string
     kaggleDataset: string
+    videoResolution?: number
+    videoSource?: string
   }
   enumLabels: Record<string, Record<string, string>>
   muscles: Record<string, Muscle>
   equipment: Record<string, Equipment>
+  relationTargets?: Record<string, { name_en?: string } | string>
   exercises: Exercise[]
   similar: Record<string, SimilarHit[]>
   insights: Insights
+  inventory: Inventory
 }
 
 export type PlannedSlot = {

@@ -4,12 +4,26 @@ import { Shell } from './components/Shell'
 import { loadAppData } from './lib/data'
 import type { AppData } from './lib/types'
 import { AboutPage } from './pages/About'
+import { DatasetPage } from './pages/Dataset'
+import { LibraryPage } from './pages/Library'
+import { PlannerPage } from './pages/Planner'
+
 const InsightsPage = lazy(async () => {
   const m = await import('./pages/Insights')
   return { default: m.InsightsPage }
 })
-import { LibraryPage } from './pages/Library'
-import { PlannerPage } from './pages/Planner'
+
+function Skeleton() {
+  return (
+    <div className="content">
+      <div className="skeleton" aria-busy="true" aria-label="Loading FormCoach">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="skel-line" style={{ width: `${70 - i * 4}%` }} />
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function App() {
   const [data, setData] = useState<AppData | null>(null)
@@ -32,25 +46,19 @@ export default function App() {
     )
   }
 
-  if (!data) {
-    return (
-      <div className="content">
-        <p className="page-kicker">FormCoach</p>
-        <p className="muted">Loading the RepDB preview pack…</p>
-      </div>
-    )
-  }
+  if (!data) return <Skeleton />
 
   return (
     <Routes>
-      <Route element={<Shell />}>
+      <Route element={<Shell data={data} />}>
         <Route index element={<LibraryPage data={data} />} />
         <Route path="library" element={<Navigate to="/" replace />} />
         <Route path="planner" element={<PlannerPage data={data} />} />
+        <Route path="dataset" element={<DatasetPage data={data} />} />
         <Route
           path="insights"
           element={
-            <Suspense fallback={<div className="content muted">Loading insights…</div>}>
+            <Suspense fallback={<Skeleton />}>
               <InsightsPage data={data} />
             </Suspense>
           }

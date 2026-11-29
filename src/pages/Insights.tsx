@@ -45,20 +45,20 @@ export function InsightsPage({ data }: { data: AppData }) {
 
   return (
     <div className="content">
-      <p className="page-kicker">Insights</p>
-      <h1 className="page-title">What the preview actually contains</h1>
-      <p className="page-lead">
-        Every figure on this page is computed from the shipped JSON. This archive is a curated sample, not the full
-        RepDB catalog.
-      </p>
+      <div className="page-head">
+        <h1 className="page-title">Insights</h1>
+        <p className="page-sub">
+          Figures are computed from the shipped JSON. Coverage charts compare the 30-row preview with all 708 catalog names.
+        </p>
+      </div>
 
       <div className="stat-grid">
         <div className="stat">
-          <div className="k">Preview</div>
+          <div className="k">With footage</div>
           <div className="v">{ins.previewCount}</div>
         </div>
         <div className="stat">
-          <div className="k">Catalog manifest</div>
+          <div className="k">Catalog names</div>
           <div className="v">{ins.catalogCount}</div>
         </div>
         <div className="stat">
