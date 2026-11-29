@@ -35,14 +35,15 @@ export function AboutPage({ data }: { data: AppData }) {
       <div className="panel">
         <h2>What is loaded</h2>
         <p>
-          The app reads the Kaggle dataset{' '}
+          The app merges several open catalogs: <strong>{meta.catalogCount}</strong> unique exercises, of which{' '}
+          <strong>{insights.showcaseCount ?? meta.previewCount}</strong> have a licensed showcase (
+          {((insights.share) * 100).toFixed(1)}%) and <strong>{insights.fullCount ?? meta.previewCount}</strong> are
+          planner-ready. See the <a href="#/credits">Credits</a> page for sources and licences. The original RepDB
+          Kaggle pack is still included:{' '}
           <a href={meta.datasetUrl} target="_blank" rel="noreferrer">
             {meta.kaggleDataset}
           </a>
-          : every <strong>{meta.catalogCount}</strong> named rows from the catalog manifest, plus the{' '}
-          <strong>{meta.previewCount}</strong> fully described exercises that ship stills, motion clips, and
-          instructions in English, German, Spanish, and French ({((insights.share) * 100).toFixed(1)}% of the catalog
-          has footage here).
+          .
         </p>
         <p>
           Exploratory analysis and the similarity ranking are documented in the public Kaggle notebook:{' '}
@@ -56,8 +57,7 @@ export function AboutPage({ data }: { data: AppData }) {
       <div className="panel">
         <h2>How the planner works</h2>
         <p>
-          The weekly planner is rule-based and only uses the {meta.previewCount} fully described exercises. Manifest-only
-          rows do not include equipment, muscles, or difficulty, so they are not programmed. Goal maps to a sets/reps
+          The weekly planner is rule-based and uses every planner-ready row in the merged catalog (equipment and muscles present). Rows that still lack those fields are not programmed. Goal maps to a sets/reps
           prescription. Equipment presets filter the pool. Session length decides how many movements to place (3–6).
           Two or three days are full-body; four days are an upper/lower split; five or six follow push/pull/legs. It is
           not personalised coaching.

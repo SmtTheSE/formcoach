@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  isFull,
+  hasShowcase,
+  mediaFrames,
+  mediaPoster,
+  mediaVideoUrl,
   prefersReducedMotion,
-  stillSrc,
   stillSrcSet,
-  thumbSrc,
-  videoSrc,
 } from '../lib/assets'
 import type { Character, Exercise } from '../lib/types'
 
@@ -17,7 +17,6 @@ type Props = {
   forceStill?: boolean
   alt?: string
   sizes?: string
-  /** Use native 1024 still / full video. Default thumbs for compact cells. */
   detail?: boolean
 }
 
@@ -36,6 +35,62 @@ function useInView(active: boolean) {
   return { setNode, inView }
 }
 
+function ImageLoop({
+  frames,
+  alt,
+  className,
+  animate,
+  sizes,
+  width,
+  height,
+}: {
+  frames: string[]
+  alt: string
+  className?: string
+  animate: boolean
+  sizes: string
+  width: number
+  height: number
+}) {
+  const { setNode, inView } = useInView(animate && frames.length > 1)
+  const running = animate && frames.length > 1 && inView
+  if (frames.length === 1 || !animate) {
+    return (
+      <img
+        className={className}
+        src={frames[0]}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        sizes={sizes}
+        width={width}
+        height={height}
+      />
+    )
+  }
+  return (
+    <span
+      ref={setNode}
+      className={`media-loop ${running ? 'is-running' : ''} ${className ?? ''}`}
+    >
+      {frames.slice(0, 3).map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={i === 0 ? alt : ''}
+          aria-hidden={i > 0}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          width={width}
+          height={height}
+        />
+      ))}
+    </span>
+  )
+}
+
 export function ExerciseMedia({
   exercise,
   character,
@@ -47,12 +102,16 @@ export function ExerciseMedia({
   detail = false,
 }: Props) {
   const reduced = prefersReducedMotion()
-  const canAnimate = isFull(exercise) && exercise.animation && !reduced && !forceStill
-  const { setNode, inView } = useInView(canAnimate && !playOnHover)
+  const videoUrl = mediaVideoUrl(exercise, character)
+  const localVideo = Boolean(exercise.media?.local || exercise.animation)
+  const canVideo = Boolean(videoUrl) && !reduced && !forceStill && (detail || localVideo)
+  const { setNode, inView } = useInView(canVideo && !playOnHover)
   const [hover, setHover] = useState(false)
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const poster = detail ? stillSrc(exercise, character) : thumbSrc(exercise, character, 256)
-  const playing = canAnimate && (playOnHover ? hover : inView)
+  const poster = mediaPoster(exercise, character, detail)
+  const frames = mediaFrames(exercise, character)
+  const playing = canVideo && (playOnHover ? hover : inView)
+  const label = alt ?? `${exercise.name.en} demonstration`
 
   useEffect(() => {
     const el = videoRef.current
@@ -65,17 +124,15 @@ export function ExerciseMedia({
     }
   }, [playing])
 
-  const label = alt ?? `${exercise.name.en} ${character} demonstration`
-
-  if (!isFull(exercise)) {
+  if (!hasShowcase(exercise) && !poster && frames.length === 0) {
     return (
       <span className={`media-placeholder ${className ?? ''}`} aria-hidden>
-        <span>No preview</span>
+        <span>No showcase</span>
       </span>
     )
   }
 
-  if (playing) {
+  if (playing && videoUrl) {
     return (
       <video
         ref={(node) => {
@@ -97,8 +154,45 @@ export function ExerciseMedia({
         onBlur={() => setHover(false)}
         aria-label={label}
       >
-        <source src={videoSrc(exercise.id, character)} type="video/mp4" />
+        <source src={videoUrl} type="video/mp4" />
       </video>
+    )
+  }
+
+  if (videoUrl && !poster && frames.length === 0) {
+    return (
+      <video
+        className={className}
+        src={videoUrl}
+        muted
+        playsInline
+        preload="metadata"
+        width={detail ? 960 : 256}
+        height={detail ? 960 : 256}
+        aria-label={label}
+      />
+    )
+  }
+
+  if (frames.length > 0) {
+    return (
+      <span
+        onMouseEnter={() => playOnHover && canVideo && setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        onFocus={() => playOnHover && canVideo && setHover(true)}
+        onBlur={() => setHover(false)}
+        style={{ display: 'contents' }}
+      >
+        <ImageLoop
+          frames={frames}
+          alt={label}
+          className={className}
+          animate={!reduced && !forceStill && exercise.media?.kind === 'image_loop'}
+          sizes={sizes}
+          width={detail ? 1024 : 256}
+          height={detail ? 1024 : 256}
+        />
+      </span>
     )
   }
 
@@ -107,16 +201,16 @@ export function ExerciseMedia({
       ref={setNode}
       className={className}
       src={poster ?? undefined}
-      srcSet={detail ? undefined : stillSrcSet(exercise, character)}
+      srcSet={exercise.animation && !detail ? stillSrcSet(exercise, character) : undefined}
       sizes={sizes}
       alt={label}
       loading="lazy"
       decoding="async"
       width={detail ? 1024 : 256}
       height={detail ? 1024 : 256}
-      onMouseEnter={() => playOnHover && canAnimate && setHover(true)}
+      onMouseEnter={() => playOnHover && canVideo && setHover(true)}
       onMouseLeave={() => setHover(false)}
-      onFocus={() => playOnHover && canAnimate && setHover(true)}
+      onFocus={() => playOnHover && canVideo && setHover(true)}
       onBlur={() => setHover(false)}
     />
   )
@@ -131,54 +225,14 @@ export function LoopingClip({
   character: Character
   className?: string
 }) {
-  const reduced = prefersReducedMotion()
-  const { setNode, inView } = useInView(Boolean(exercise.animation) && !reduced)
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-  const poster = stillSrc(exercise, character)
-
-  useEffect(() => {
-    const el = videoRef.current
-    if (!el) return
-    if (inView) {
-      const run = el.play()
-      if (run) void run.catch(() => undefined)
-    } else {
-      el.pause()
-    }
-  }, [inView])
-
-  if (!isFull(exercise)) return null
-
-  if (reduced || !exercise.animation) {
-    return (
-      <img
-        className={className}
-        src={poster ?? undefined}
-        alt={`${exercise.name.en} ${character} demonstration`}
-        width={1024}
-        height={1024}
-      />
-    )
-  }
-
   return (
-    <video
-      ref={(node) => {
-        videoRef.current = node
-        setNode(node)
-      }}
+    <ExerciseMedia
+      exercise={exercise}
+      character={character}
       className={className}
-      poster={poster ?? undefined}
-      muted
-      loop
-      playsInline
-      autoPlay
-      preload="metadata"
-      width={960}
-      height={960}
-      aria-label={`${exercise.name.en} ${character} demonstration`}
-    >
-      <source src={videoSrc(exercise.id, character)} type="video/mp4" />
-    </video>
+      playOnHover={false}
+      detail
+      sizes="100vw"
+    />
   )
 }

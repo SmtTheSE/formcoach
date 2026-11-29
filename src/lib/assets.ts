@@ -6,6 +6,34 @@ export function isFull(exercise: Exercise): boolean {
   return exercise.coverage === 'full'
 }
 
+export function hasShowcase(exercise: Exercise): boolean {
+  return Boolean(exercise.hasShowcase || exercise.media || exercise.animation)
+}
+
+export function mediaVideoUrl(exercise: Exercise, character: Character): string | null {
+  const media = exercise.media
+  if (!media || media.kind !== 'video') return null
+  if (media.local) return videoSrc(exercise.id, character)
+  return media.videoUrl ?? null
+}
+
+export function mediaPoster(exercise: Exercise, character: Character, detail = false): string | null {
+  const media = exercise.media
+  if (media?.poster) return media.poster
+  if (media?.frames?.[0]) return media.frames[0]
+  if (exercise.animation || media?.local) {
+    return detail ? stillSrc(exercise, character) : thumbSrc(exercise, character, 256)
+  }
+  return null
+}
+
+export function mediaFrames(exercise: Exercise, character: Character): string[] {
+  const media = exercise.media
+  if (media?.frames && media.frames.length > 0) return media.frames
+  const poster = mediaPoster(exercise, character, true)
+  return poster ? [poster] : []
+}
+
 export function videoSrc(id: string, character: Character): string {
   return `${BASE}assets/video/${character}/${id}.mp4`
 }

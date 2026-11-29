@@ -16,7 +16,7 @@ export function DatasetPage({ data }: { data: AppData }) {
       <div className="page-head">
         <h1 className="page-title">Dataset</h1>
         <p className="page-sub">
-          Loaded rows vs the raw Kaggle download. Nothing here is estimated.
+          Loaded rows vs each open source after merge. Licence and media coverage are listed per source.
         </p>
       </div>
 

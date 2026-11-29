@@ -4,6 +4,8 @@ import { Shell } from './components/Shell'
 import { loadAppData } from './lib/data'
 import type { AppData } from './lib/types'
 import { AboutPage } from './pages/About'
+import { CreditsPage } from './pages/Credits'
+import { NotFoundPage } from './pages/NotFound'
 import { MorePage } from './pages/More'
 import { DatasetPage } from './pages/Dataset'
 import { LibraryPage } from './pages/Library'
@@ -66,7 +68,8 @@ export default function App() {
           }
         />
         <Route path="about" element={<AboutPage data={data} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="credits" element={<CreditsPage data={data} />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )

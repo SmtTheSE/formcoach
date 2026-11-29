@@ -42,6 +42,7 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
     items: [
       { to: '/insights', label: 'Insights', icon: LineChart, end: false },
       { to: '/about', label: 'About', icon: Info, end: false },
+      { to: '/credits', label: 'Credits', icon: Info, end: false },
     ],
   },
 ]
@@ -53,6 +54,7 @@ const CRUMBS: Record<string, string> = {
   '/about': 'About',
   '/dataset': 'Dataset',
   '/more': 'More',
+  '/credits': 'Credits',
 }
 
 const TABS: NavItem[] = [
@@ -87,7 +89,7 @@ export function Shell({ data }: { data: AppData }) {
 
   const path = pathOf(location.pathname)
   const crumb = useMemo(() => CRUMBS[path] ?? 'Library', [path])
-  const showBack = path === '/about' || path === '/dataset'
+  const showBack = path === '/about' || path === '/dataset' || path === '/credits'
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -131,7 +133,7 @@ export function Shell({ data }: { data: AppData }) {
   }
 
   function tabActive(to: string, end: boolean): boolean {
-    if (to === '/more') return path === '/more' || path === '/about' || path === '/dataset'
+    if (to === '/more') return path === '/more' || path === '/about' || path === '/dataset' || path === '/credits'
     if (end) return path === '/'
     return path === to
   }

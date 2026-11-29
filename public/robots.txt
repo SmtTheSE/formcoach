@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://smtthese.github.io/formcoach/sitemap.xml

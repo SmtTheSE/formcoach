@@ -370,6 +370,8 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
 .table-thumb, .media-placeholder {
   width: 44px;
   height: 44px;
+  max-width: 44px;
+  max-height: 44px;
   object-fit: contain;
   border-radius: 6px;
   background: var(--bg-2);
@@ -666,6 +668,79 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
 
 
 /* -------------------------------------------------------------------------- */
+
+.media-loop {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+}
+.media-loop img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.media-loop img:first-child { opacity: 1; }
+.media-loop.is-running img:first-child {
+  animation: formcoach-fade-a 2.8s ease-in-out infinite;
+}
+.media-loop.is-running img:nth-child(2) {
+  animation: formcoach-fade-b 2.8s ease-in-out infinite;
+}
+.media-loop.is-running img:nth-child(3) {
+  animation: formcoach-fade-c 4.2s ease-in-out infinite;
+}
+@keyframes formcoach-fade-a {
+  0%, 40% { opacity: 1; }
+  50%, 90% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes formcoach-fade-b {
+  0%, 40% { opacity: 0; }
+  50%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes formcoach-fade-c {
+  0%, 30% { opacity: 0; }
+  40%, 60% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media-loop img { animation: none !important; }
+  .media-loop img:first-child { opacity: 1; }
+  .media-loop img:not(:first-child) { opacity: 0; }
+}
+
+
+.drawer-media img,
+.drawer-media video,
+.drawer-media .media-loop,
+.card-media img,
+.card-media video,
+.card-media .media-loop,
+.ios-card-media img,
+.ios-card-media video,
+.ios-card-media .media-loop {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.drawer-media img,
+.drawer-media video,
+.drawer-media .media-loop {
+  object-fit: contain;
+  background: var(--bg-2, #111);
+}
+.table-thumb.media-loop,
+.table-thumb img,
+.table-thumb video {
+  width: 44px;
+  height: 44px;
+  max-width: 44px;
+  max-height: 44px;
+  object-fit: cover;
+}
 /* iOS-style phone shell — 767px and below. Desktop styles above stay as-is. */
 /* -------------------------------------------------------------------------- */
 

@@ -64,7 +64,10 @@ export function inPreset(exercise: Exercise, preset: EquipmentPreset): boolean {
   if (exercise.coverage !== 'full') return false
   const allowed = PRESET_EQUIPMENT[preset]
   if (allowed == null) return true
-  const key = exercise.isBodyweight || exercise.equipmentRaw == null ? 'bodyweight' : (exercise.equipment ?? 'bodyweight')
+  const key =
+    exercise.equipment ??
+    (exercise.isBodyweight || exercise.equipmentRaw == null ? 'bodyweight' : undefined)
+  if (!key) return false
   return allowed.has(key)
 }
 
@@ -99,6 +102,7 @@ function scoreExercise(
   if (goal === 'fat_loss' && row.category === 'cardio') score += 2
   if (goal === 'mobility' && row.category === 'stretching') score += 3
   if (row.mechanic === 'compound') score += 0.6
+  if (row.hasShowcase) score += 0.4
   if ((row.primaryMuscles ?? []).some((m) => prevPrimaries.has(m))) score -= 2.5
   return score
 }
@@ -114,16 +118,16 @@ export function buildPlan(exercises: Exercise[], input: PlannerInput): WorkoutPl
   let prevPrimaries = new Set<string>()
   const notes: string[] = []
 
-  if (pool.length <= 6) {
+  if (pool.length <= 8) {
     notes.push(
-      `The ${preset.replaceAll('_', ' ')} pool only has ${pool.length} exercises in this 30-row preview. The week will repeat less variety than a full catalog would.`,
+      `The ${preset.replaceAll('_', ' ')} pool only has ${pool.length} exercises. The week will repeat less variety than a broader equipment setup would.`,
     )
   }
   if (goal === 'fat_loss' && !pool.some((e) => e.category === 'cardio')) {
     notes.push('No cardio row is available in this equipment pool, so the fat-loss plan leans on higher-rep strength work only.')
   }
   if (goal === 'mobility' && !pool.some((e) => e.category === 'stretching' || (e.goals ?? []).includes('mobility'))) {
-    notes.push('This preview has a single mobility/stretching movement (Cat-Cow). The plan fills remaining slots with light accessories from the same pool.')
+    notes.push('Few mobility or stretching rows are in this pool, so remaining slots are filled with light accessories.')
   }
 
   const week = weekFocus.map((focus, index) => {

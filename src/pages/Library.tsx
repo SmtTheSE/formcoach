@@ -6,7 +6,7 @@ import { ExerciseMedia } from '../components/Media'
 import { useAppContext } from '../lib/context'
 import { searchExercises } from '../lib/data'
 import { labelOf } from '../lib/format'
-import { isFull } from '../lib/assets'
+import { hasShowcase, isFull } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import { DESKTOP_MIN, useMinWidth } from '../lib/hooks'
 import type { AnimationFilter, AppData, Exercise, LibraryView } from '../lib/types'
@@ -34,11 +34,13 @@ export function LibraryPage({ data }: { data: AppData }) {
 
   const rows = useMemo(() => {
     const copy = [...filtered]
-    if (!wide) {
+    const rank = (e: Exercise) => (e.mediaKind === 'video' ? 3 : e.mediaKind === 'image_loop' ? 2 : e.hasShowcase ? 1 : 0)
+    if (!wide || sort.col === 'name') {
       copy.sort((a, b) => {
-        const cov = Number(Boolean(b.animation)) - Number(Boolean(a.animation))
+        const cov = rank(b) - rank(a)
         if (cov) return cov
-        return a.name.en.localeCompare(b.name.en)
+        const dir = sort.dir === 'asc' ? 1 : -1
+        return compare(a, b, 'name') * dir
       })
       return copy
     }
@@ -96,7 +98,7 @@ export function LibraryPage({ data }: { data: AppData }) {
         <button
           type="button"
           className={`ios-chip${animation === 'yes' ? ' active' : ''}`}
-          aria-label="Has footage"
+          aria-label="Has showcase"
           aria-pressed={animation === 'yes'}
           onClick={() => setAnimation((v) => (v === 'yes' ? 'all' : 'yes'))}
         >
@@ -151,10 +153,10 @@ export function LibraryPage({ data }: { data: AppData }) {
             return (
               <button key={e.id} type="button" className="ios-card" onClick={() => openExercise(e.id)}>
                 <div className="ios-card-media">
-                  {isFull(e) ? (
+                  {hasShowcase(e) ? (
                     <ExerciseMedia exercise={e} character={character} sizes="50vw" />
                   ) : (
-                    <span className="media-placeholder" style={{ width: '100%', height: '100%', flex: 'auto', border: 0, borderRadius: 0 }} aria-label="Name only" />
+                    <span className="media-placeholder" style={{ width: '100%', height: '100%', flex: 'auto', border: 0, borderRadius: 0 }} aria-label="No showcase" />
                   )}
                 </div>
                 <div className="ios-card-name">{e.name.en}</div>
@@ -164,7 +166,7 @@ export function LibraryPage({ data }: { data: AppData }) {
                     <Equip size={14} strokeWidth={1.75} aria-label={labelOf(data, 'equipment', e.equipment)} />
                   </div>
                 ) : (
-                  <div className="ios-card-note">Name only</div>
+                  <div className="ios-card-note">No showcase</div>
                 )}
               </button>
             )
@@ -180,7 +182,7 @@ export function LibraryPage({ data }: { data: AppData }) {
             <h2>Filters</h2>
             <p className="ios-section-label">Footage</p>
             <div className="ios-group">
-              {([['all', 'All'], ['yes', 'Has footage'], ['no', 'Name only']] as const).map(([id, label]) => (
+              {([['all', 'All'], ['yes', 'Has showcase'], ['no', 'Name only']] as const).map(([id, label]) => (
                 <button key={id} type="button" className="ios-row" onClick={() => setAnimation(id)}>
                   {label}
                   {animation === id && <span className="ios-row-meta">Selected</span>}
@@ -239,7 +241,7 @@ export function LibraryPage({ data }: { data: AppData }) {
         <p className="page-sub">
           <span className="mono">{rows.length}</span> of <span className="mono">{data.exercises.length}</span>
           {' · '}
-          {data.meta.previewCount} with form footage
+          {data.insights.showcaseCount ?? 0} with a showcase · {data.insights.fullCount ?? 0} planner-ready
           {' · '}
           <Link to="/dataset">Source counts</Link>
         </p>
@@ -289,7 +291,7 @@ export function LibraryPage({ data }: { data: AppData }) {
         <div className="seg" role="group" aria-label="Has animation">
           {([
             ['all', 'All'],
-            ['yes', 'Has footage'],
+            ['yes', 'Has showcase'],
             ['no', 'Name only'],
           ] as const).map(([id, label]) => (
             <button
@@ -315,7 +317,7 @@ export function LibraryPage({ data }: { data: AppData }) {
       {rows.length === 0 && (
         <div className="empty">
           <strong>No exercises match these filters.</strong>
-          Level, equipment, and muscle only exist on the 30 fully described rows. Clear those filters to see the rest of the catalog.
+          Try clearing muscle, equipment, or showcase filters. Some catalog rows still have no licensed media.
         </div>
       )}
 
@@ -375,7 +377,7 @@ export function LibraryPage({ data }: { data: AppData }) {
                   <td>{isFull(e) ? labelOf(data, 'equipment', e.equipment) : '—'}</td>
                   <td>{isFull(e) ? labelOf(data, 'difficulty', e.difficulty) : '—'}</td>
                   <td className="mono">{e.met != null ? e.met.toFixed(1) : '—'}</td>
-                  <td>{e.animation ? 'Yes' : 'Preview not included'}</td>
+                  <td>{e.mediaKind === 'video' ? 'Video' : e.mediaKind === 'image_loop' ? 'Loop' : e.hasShowcase ? 'Image' : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -388,11 +390,11 @@ export function LibraryPage({ data }: { data: AppData }) {
           {rows.map((e) => (
             <button key={e.id} type="button" className="card" onClick={() => openExercise(e.id)}>
               <div className="card-media">
-                {isFull(e) ? (
+                {hasShowcase(e) ? (
                   <ExerciseMedia exercise={e} character={character} sizes="(max-width: 600px) 50vw, 220px" />
                 ) : (
                   <span className="media-placeholder" style={{ width: '100%', height: '100%', flex: 'auto', border: 0, borderRadius: 0 }}>
-                    Preview not included
+                    No showcase
                   </span>
                 )}
               </div>

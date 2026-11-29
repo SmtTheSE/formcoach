@@ -43,6 +43,11 @@ export const EQUIPMENT_ICON: Record<string, LucideIcon> = {
   plyo_box: Box,
   plates: Circle,
   chest_fly_machine: StretchHorizontal,
+  machine: Columns3,
+  medicine_ball: Circle,
+  swiss_ball: Circle,
+  foam_roller: Box,
+  other: Dumbbell,
 }
 
 export const BODY_ICON: Record<string, LucideIcon> = {

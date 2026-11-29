@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Flame, Gauge, X } from 'lucide-react'
 import { listMuscles, labelOf, muscleName } from '../lib/format'
-import { equipmentSrc, isFull, muscleSrc } from '../lib/assets'
+import { equipmentSrc, hasShowcase, isFull, muscleSrc } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import type { AppData, Character, Exercise, Locale } from '../lib/types'
 import { LoopingClip } from './Media'
@@ -61,14 +61,27 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
             <X size={22} strokeWidth={1.75} />
           </button>
 
-          {full ? (
+          {hasShowcase(exercise) ? (
             <div className="drawer-media">
               <LoopingClip exercise={exercise} character={character} />
+              {exercise.media?.credit && (
+                <p className="muted" style={{ margin: '8px 16px 0', fontSize: 12 }}>
+                  {exercise.media.credit}
+                  {exercise.media.licenseUrl && (
+                    <>
+                      {' '}
+                      <a href={exercise.media.licenseUrl} target="_blank" rel="noreferrer">
+                        Licence
+                      </a>
+                    </>
+                  )}
+                </p>
+              )}
             </div>
           ) : (
             <div className="empty" style={{ marginBottom: 12 }}>
-              <strong>Preview not included</strong>
-              This row is in the 708-exercise catalog manifest (name and category only). Form footage and programming fields were not shipped in this download.
+              <strong>No licensed showcase</strong>
+              No openly licensed photo, illustration, or clip is linked for this row yet.
             </div>
           )}
 

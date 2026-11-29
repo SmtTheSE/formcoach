@@ -41,7 +41,7 @@ export function CommandPalette({ data, open, onClose }: Props) {
             setQ(e.target.value)
             setActive(0)
           }}
-          placeholder="Search 708 exercises"
+          placeholder="Search exercises"
           onKeyDown={(e) => {
             if (e.key === 'Escape') onClose()
             if (e.key === 'ArrowDown') {

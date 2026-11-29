@@ -8,6 +8,32 @@ export type Pattern = 'push' | 'pull' | 'legs' | 'core' | 'conditioning'
 export type DayFocus = 'full_body' | 'upper' | 'lower' | 'push' | 'pull' | 'legs'
 export type Coverage = 'full' | 'manifest'
 export type AnimationFilter = 'all' | 'yes' | 'no'
+export type MediaKind = 'video' | 'image_loop' | 'image' | 'none'
+
+export type SourceRef = {
+  id: string
+  label: string
+  url: string
+  license: string
+  licenseUrl: string
+  role: string
+  author?: string
+  attribution?: string
+  wgerId?: number
+}
+
+export type ShowcaseMedia = {
+  kind: 'video' | 'image_loop' | 'image'
+  source: string
+  license: string
+  licenseUrl: string
+  credit: string
+  author?: string
+  local?: boolean
+  videoUrl?: string
+  frames?: string[]
+  poster?: string
+}
 
 export type Localized<T> = Record<Locale, T>
 
@@ -22,6 +48,10 @@ export type Exercise = {
   category: string
   coverage: Coverage
   animation: boolean
+  hasShowcase?: boolean
+  mediaKind?: MediaKind
+  media?: ShowcaseMedia
+  sources?: SourceRef[]
   description?: Localized<string>
   instructions?: Localized<string[]>
   tips?: Localized<string[]>
@@ -109,6 +139,11 @@ export type Inventory = {
     muscles: number
     equipment: number
     relationTargets: number
+    showcase?: number
+    videos?: number
+    imageLoops?: number
+    stills?: number
+    noMedia?: number
   }
   video?: {
     resolution: number
@@ -126,6 +161,13 @@ export type Insights = {
   bodyweight: number
   unilateral: number
   animations: number
+  videos?: number
+  imageLoops?: number
+  stills?: number
+  noMedia?: number
+  showcaseCount?: number
+  fullCount?: number
+  byMediaKind?: Record<string, number>
   met: { min: number; max: number; mean: number }
   byCategory: Record<string, number>
   byBodyPart: Record<string, number>
@@ -165,6 +207,16 @@ export type AppData = {
     kaggleDataset: string
     videoResolution?: number
     videoSource?: string
+    sources?: Record<string, unknown>[]
+    coverage?: {
+      total: number
+      video: number
+      imageLoop: number
+      image: number
+      none: number
+      showcase: number
+      plannerReady: number
+    }
   }
   enumLabels: Record<string, Record<string, string>>
   muscles: Record<string, Muscle>

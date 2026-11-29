@@ -32,13 +32,15 @@ describe('exercisesForMinutes', () => {
 })
 
 describe('equipment presets', () => {
-  it('keeps the full preview in the full-gym pool', () => {
-    expect(exercises.filter((e) => inPreset(e, 'full_gym'))).toHaveLength(30)
+  it('uses the enriched catalog for the full-gym pool', () => {
+    const pool = exercises.filter((e) => inPreset(e, 'full_gym'))
+    expect(pool.length).toBeGreaterThan(200)
+    expect(pool.every((e) => e.coverage === 'full')).toBe(true)
   })
 
-  it('limits the bodyweight pool to the five bodyweight rows', () => {
+  it('limits the bodyweight pool to bodyweight rows', () => {
     const pool = exercises.filter((e) => inPreset(e, 'bodyweight'))
-    expect(pool).toHaveLength(5)
+    expect(pool.length).toBeGreaterThan(20)
     expect(pool.every((e) => e.isBodyweight)).toBe(true)
   })
 
@@ -68,7 +70,7 @@ describe('buildPlan', () => {
       days: 4,
       minutes: 45,
     })
-    expect(plan.poolSize).toBe(30)
+    expect(plan.poolSize).toBeGreaterThan(200)
     expect(plan.week).toHaveLength(4)
     expect(plan.prescription.sets).toBe(3)
     expect(plan.prescription.reps).toBe('8–12')
@@ -103,16 +105,15 @@ describe('buildPlan', () => {
     }
   })
 
-  it('notes the thin bodyweight pool and stays within those five rows', () => {
+  it('stays inside the bodyweight pool', () => {
     const plan = buildPlan(exercises, {
       goal: 'fat_loss',
       preset: 'bodyweight',
       days: 3,
       minutes: 30,
     })
-    expect(plan.poolSize).toBe(5)
-    expect(plan.notes.some((n) => n.includes('5 exercises'))).toBe(true)
-    const allowed = new Set(exercises.filter((e) => e.isBodyweight).map((e) => e.id))
+    expect(plan.poolSize).toBeGreaterThan(20)
+    const allowed = new Set(exercises.filter((e) => e.isBodyweight && e.coverage === 'full').map((e) => e.id))
     for (const day of plan.week) {
       for (const slot of day.exercises) {
         expect(allowed.has(slot.exerciseId)).toBe(true)

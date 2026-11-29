@@ -1,4 +1,4 @@
-import { ChevronRight, Info, TableProperties } from 'lucide-react'
+import { ChevronRight, Info, Scale, TableProperties } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { AppData } from '../lib/types'
 
@@ -18,6 +18,11 @@ export function MorePage({ data }: { data: AppData }) {
           About
           <ChevronRight size={18} className="ios-row-meta" aria-hidden />
         </Link>
+        <Link to="/credits" className="ios-row">
+          <Scale size={22} strokeWidth={1.75} aria-hidden />
+          Credits
+          <ChevronRight size={18} className="ios-row-meta" aria-hidden />
+        </Link>
       </div>
       <p className="ios-section-label">Counts</p>
       <div className="ios-group">
@@ -26,8 +31,12 @@ export function MorePage({ data }: { data: AppData }) {
           <span className="ios-row-meta mono">{inventory.app.exercises}</span>
         </div>
         <div className="ios-row">
-          With footage
+          Planner-ready
           <span className="ios-row-meta mono">{inventory.app.fullDetail}</span>
+        </div>
+        <div className="ios-row">
+          With showcase
+          <span className="ios-row-meta mono">{inventory.app.showcase ?? inventory.app.fullDetail}</span>
         </div>
         <div className="ios-row">
           Muscles

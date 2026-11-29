@@ -49,15 +49,15 @@ export function InsightsPage({ data }: { data: AppData }) {
       <div className="page-head">
         <h1 className="page-title">Insights</h1>
         <p className="page-sub">
-          Figures are computed from the shipped JSON. Coverage charts compare the 30-row preview with all 708 catalog names.
+          Figures are computed from the merged open catalog. Media counts are video, start/end loops, stills, and rows with no licensed visual.
         </p>
       </div>
 
       <div className="ios-stats">
         <div className="stat">
           <Play size={22} strokeWidth={1.75} aria-hidden />
-          <div className="v">{ins.previewCount}</div>
-          <div className="k">Footage</div>
+          <div className="v">{ins.showcaseCount ?? ins.animations}</div>
+          <div className="k">Showcase</div>
         </div>
         <div className="stat">
           <LayoutGrid size={22} strokeWidth={1.75} aria-hidden />
@@ -67,7 +67,7 @@ export function InsightsPage({ data }: { data: AppData }) {
         <div className="stat">
           <Percent size={22} strokeWidth={1.75} aria-hidden />
           <div className="v">{pct(ins.share)}</div>
-          <div className="k">Share</div>
+          <div className="k">With media</div>
         </div>
         <div className="stat">
           <PersonStanding size={22} strokeWidth={1.75} aria-hidden />
@@ -88,16 +88,24 @@ export function InsightsPage({ data }: { data: AppData }) {
 
       <div className="stat-grid desktop-only">
         <div className="stat">
-          <div className="k">With footage</div>
-          <div className="v">{ins.previewCount}</div>
+          <div className="k">With showcase</div>
+          <div className="v">{ins.showcaseCount ?? ins.animations}</div>
         </div>
         <div className="stat">
-          <div className="k">Catalog names</div>
+          <div className="k">Video / loop / still</div>
+          <div className="v">{ins.videos ?? 0}/{ins.imageLoops ?? 0}/{ins.stills ?? 0}</div>
+        </div>
+        <div className="stat">
+          <div className="k">Catalog</div>
           <div className="v">{ins.catalogCount}</div>
         </div>
         <div className="stat">
-          <div className="k">Share of catalog</div>
+          <div className="k">Share with media</div>
           <div className="v">{pct(ins.share)}</div>
+        </div>
+        <div className="stat">
+          <div className="k">Planner-ready</div>
+          <div className="v">{ins.fullCount ?? ins.previewCount}</div>
         </div>
         <div className="stat">
           <div className="k">Bodyweight</div>
@@ -134,8 +142,8 @@ export function InsightsPage({ data }: { data: AppData }) {
               <YAxis stroke="var(--muted)" fontSize={12} allowDecimals={false} />
               <Tooltip contentStyle={tooltipStyle} />
               <Legend />
-              <Bar dataKey="catalog" name="Full catalog (708)" fill="#3d7ea6" radius={3} />
-              <Bar dataKey="preview" name="This preview (30)" fill="#3ecf8e" radius={3} />
+              <Bar dataKey="catalog" name="Catalog" fill="#3d7ea6" radius={3} />
+              <Bar dataKey="preview" name="With official RepDB footage" fill="#3ecf8e" radius={3} />
             </BarChart>
           </ResponsiveContainer>
         </div>

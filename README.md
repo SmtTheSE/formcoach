@@ -2,7 +2,7 @@
 
 <img src="docs/logo-lockup.png" alt="FormCoach" width="400" />
 
-A static exercise library and **rule-based** workout planner built on the [RepDB](https://repdb.co) catalog. The app loads **every named row the dataset ships** (708), and the 30 fully described exercises that include official form footage.
+A static exercise library and **rule-based** workout planner. The catalog is a merge of openly licensed sources: [RepDB](https://repdb.co) (708 names and 30 official animated clips, CC BY-NC 4.0), [free-exercise-db](https://github.com/yuhonas/free-exercise-db) text (Unlicense), [Everkinetic](https://github.com/everkinetic/data) illustrations (CC BY-SA 4.0), [Open Exercise Illustrations](https://github.com/hitmanrepo/open-exercise-illustrations) (CC0), and [wger](https://wger.de) (per-item Creative Commons). ExerciseDB and paid APIs are not used.
 
 **Live site:** https://smtthese.github.io/formcoach/
 
@@ -10,25 +10,29 @@ A static exercise library and **rule-based** workout planner built on the [RepDB
 
 ## Features
 
-- **Library** — all 708 catalog rows in a sortable table or card grid. Search, category, and a “Has footage” filter. The 30 full records open a detail panel with instructions and motion; manifest-only rows show a “Preview not included” state (name and category only — no invented fields).
-- **Motion** — 960×960 H.264 clips transcoded from the official animated WebP (CRF 18), with 1024×1024 stills as posters. Clips lazy-load through IntersectionObserver and pause off-screen. Reduced-motion users get stills. Table cells use 2× WebP thumbs.
-- **Planner** — a form on the left and a weekly board on the right. It programs only the 30 fully described exercises. Swap a movement, share the plan as a URL, or print it.
-- **Dataset** — raw-file row counts vs what the app loaded, plus integrity checks that they match.
-- **Insights** — catalog-vs-preview coverage computed from the shipped JSON.
-- **About** — dataset credit, CC BY-NC 4.0 licence, and planner limits.
+- **Library** — the merged catalog in a sortable table or a 2-column mobile grid. Search is ranked (exact and prefix first). Filter by muscle, equipment, and whether a row has a showcase.
+- **Showcases** — official RepDB 960×960 H.264 clips where we have them; otherwise start/end illustration loops (CSS crossfade) or stills from Everkinetic, Open Exercise Illustrations, or wger, lazy-loaded from jsDelivr or wger. Reduced-motion users get the first frame.
+- **Planner** — programs every planner-ready row (equipment and muscles present), not only the original 30. Swap a movement, share the plan as a URL, or print it.
+- **Dataset & Credits** — source counts, licences, and the rows we refused to import (undocumented free-exercise-db photographs; ExerciseDB terms forbid redistribution).
+- **Insights** — coverage computed from the merged JSON (video, loop, still, none).
 
 ## What’s in the data
 
-| Source | Rows in the download | Rows in the app |
-| --- | ---: | ---: |
-| `exercise-list.json` catalog manifest | 708 | 708 |
-| `preview.json` fully described exercises | 30 | 30 |
-| Muscle lookups | 27 | 27 |
-| Equipment lookups | 20 | 20 |
+Coverage of the current merged build (also shown on the Credits page):
 
-The manifest lists slug, multilingual name, and category only. A Dataset page in the app repeats these counts and the checks.
+| | Count |
+| --- | ---: |
+| Unique exercises after name matching | 2,658 |
+| With a licensed showcase | 917 |
+| Video (30 local RepDB + linked wger clips) | 120 |
+| Start/end image loops | 575 |
+| Still image only | 222 |
+| No licensed visual | 1,741 |
+| Planner-ready (equipment + muscles) | 1,152 |
 
-Official 960×960 animated WebP sources are ~215 MB, so they are transcoded rather than copied. Official 512×512 GIFs (~171 MB) are duplicates of the MP4 exports and are not shipped. A muscle-heatmap demo and notebook screenshots in the download are inventory-listed, not packaged as exercise rows.
+All 708 original RepDB ids are kept. Media from Everkinetic, Open Exercise Illustrations, and wger is **linked** (jsDelivr or wger.de), not copied into the repo, so the repository stays well under 300 MB. Official RepDB 960×960 clips remain vendored.
+
+Rebuild the merge with `python3 scripts/merge-catalog.py` (expects cached source JSON under `/tmp/ex-sources` and the RepDB seed at `scripts/cache/repdb-app-data.json`).
 
 ## Architecture
 
@@ -68,10 +72,9 @@ The site is fully static. `HashRouter` keeps client routes working on GitHub Pag
 ## Data pipeline
 
 ```bash
-python3 scripts/prepare-data.py
+python3 scripts/prepare-data.py   # original RepDB pack → scripts/cache/repdb-app-data.json (first import)
+python3 scripts/merge-catalog.py  # merge open sources into public/data/app-data.json
 ```
-
-Writes `public/data/app-data.json` (708 exercises, lookups, insights, inventory, TF-IDF neighbours for the 30), copies 1024px stills and lookup art at native resolution, builds 2× thumbs, and encodes 960px H.264 clips when the set stays under the repository budget.
 
 ## How to run
 
@@ -88,10 +91,13 @@ Requires Node 22+. Everything used here is free: no paid APIs, no paid GitHub fe
 
 ## Licence and credit
 
-**Exercise data & images: RepDB (https://repdb.co)**
+See **Credits** on the site and `NOTICE.md` for the full list.
 
-The data and artwork are [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Non-commercial only. See `NOTICE.md`.
-
-The FormCoach source code is MIT-licensed (see `LICENSE`). The MIT grant does not apply to the RepDB material.
+- FormCoach source code: MIT (`LICENSE`). The MIT grant does not cover third-party exercise media.
+- RepDB footage and the original 30 detailed records: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), non-commercial.
+- free-exercise-db **text**: Unlicense. Its photographs are not used.
+- Everkinetic illustrations: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Attribution required; adaptations of the artwork must stay CC BY-SA.
+- Open Exercise Illustrations: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- wger: Creative Commons **per item** (usually CC BY-SA 4.0). Attribution and share-alike as marked on the row.
 
 This project is not affiliated with Supabase. The interface is only *inspired* by a compact product dashboard — no Supabase marks are used.

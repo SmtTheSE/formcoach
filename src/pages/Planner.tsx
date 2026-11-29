@@ -76,8 +76,8 @@ export function PlannerPage({ data }: { data: AppData }) {
       <div className="page-head">
         <h1 className="page-title">Planner</h1>
         <p className="page-sub">
-          Rule-based, not a trained model. Uses the {data.meta.previewCount} fully described exercises only — the other{' '}
-          {data.insights.manifestOnlyCount} catalog rows do not include equipment or programming fields.
+          Rule-based, not a trained model. Uses the {data.insights.fullCount ?? data.meta.previewCount} planner-ready
+          exercises in the merged catalog (equipment and muscles available).
         </p>
       </div>
 
