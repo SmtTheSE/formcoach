@@ -1,6 +1,5 @@
-The SokKyaMal source code, the SokKyaMal sketch animation engine and poses
-(src/lib/sketch.ts, src/components/Sketch.tsx), and the muscle map
-(src/components/MuscleMap.tsx) are licensed under the MIT License below.
+The SokKyaMal source code, including the muscle map
+(src/components/MuscleMap.tsx), is licensed under the MIT License below.
 
 Third-party exercise text and linked reference media keep their own licences
 (Unlicense, CC0 1.0, CC BY 4.0, CC BY-SA 3.0/4.0). All of them permit commercial

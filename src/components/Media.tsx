@@ -4,7 +4,8 @@ import { hasReferenceMedia, hasStudioRender, mediaFrames, mediaPoster, mediaVide
 import { useAppContext } from '../lib/context'
 import { loopCanAnimate } from '../lib/media-motion'
 import type { Character, Exercise } from '../lib/types'
-import { Human3D } from './Human3D'
+import { ImageOff } from 'lucide-react'
+import { MuscleMap } from './MuscleMap'
 
 type Props = {
   exercise: Exercise
@@ -297,7 +298,6 @@ function AutoVideo({
   )
 }
 
-/** Primary visual: the SokKyaMal 3D figure (SVG sketch while loading or without WebGL). */
 /** Licensed realistic photo / render / clip for this row, if any. */
 function RealMedia({ exercise, className, animate, detail, priority }: {
   exercise: Exercise
@@ -333,27 +333,41 @@ function RealMedia({ exercise, className, animate, detail, priority }: {
 }
 
 /**
- * Primary visual: a realistic CC0 studio render where the catalog has one,
- * otherwise the SokKyaMal 3D figure styled to match it.
+ * When there is no studio render: a dark studio card with the exercise's own
+ * muscles highlighted on an anatomical front/back map (or a placeholder).
  */
-export function ExerciseMedia({ exercise, character, className, forceStill, alt, detail = false, priority }: Props) {
+function MuscleCard({ exercise, className, detail, label }: { exercise: Exercise; className?: string; detail: boolean; label?: string }) {
+  const primary = exercise.primaryMuscles ?? []
+  const secondary = exercise.secondaryMuscles ?? []
+  const name = label ?? `${exercise.name.en}: muscles worked`
+  if (!primary.length) {
+    return (
+      <span className={`muscle-card is-empty ${className ?? ''}`} role="img" aria-label={`${exercise.name.en}: no demonstration yet`}>
+        <ImageOff size={detail ? 40 : 22} strokeWidth={1.5} aria-hidden />
+        {!className?.includes('table-thumb') && <span className="muscle-card-note">No demonstration yet</span>}
+      </span>
+    )
+  }
+  return (
+    <span className={`muscle-card ${detail ? 'is-detail' : ''} ${className ?? ''}`}>
+      <MuscleMap primary={primary} secondary={secondary} label={name} className="muscle-card-map" />
+      {!className?.includes('table-thumb') && <span className="muscle-card-note">Muscles worked</span>}
+    </span>
+  )
+}
+
+/**
+ * Primary visual: a realistic CC0 studio render where the catalog has one,
+ * otherwise a studio-style card with the working muscles highlighted.
+ */
+export function ExerciseMedia({ exercise, className, forceStill, alt, detail = false, priority }: Props) {
   const { motion } = useAppContext()
   const thumb = Boolean(className?.includes('table-thumb'))
   const animate = motion && !forceStill && !thumb
   if (hasStudioRender(exercise)) {
     return <RealMedia exercise={exercise} className={className} animate={animate} detail={detail} priority={priority} />
   }
-  return (
-    <Human3D
-      exercise={exercise}
-      character={character}
-      animate={animate}
-      className={className}
-      label={alt}
-      detail={detail}
-      resolution={thumb ? 128 : undefined}
-    />
-  )
+  return <MuscleCard exercise={exercise} className={className} detail={detail} label={alt} />
 }
 
 export function LoopingClip({
@@ -371,7 +385,7 @@ export function LoopingClip({
 /** Credit line for the primary media (required for CC BY / CC BY-SA items). */
 export function MediaCredit({ exercise }: { exercise: Exercise }) {
   if (!hasStudioRender(exercise)) {
-    return <>SokKyaMal 3D figure. Red areas show the muscles doing the work.</>
+    return <>No studio demonstration yet. The map shows the muscles this exercise works (strong red: primary).</>
   }
   const media = exercise.media!
   return (

@@ -12,7 +12,7 @@ import { ClipboardList, Image, LayoutGrid, PencilLine, Percent, PersonStanding }
 import { useMemo } from 'react'
 import { isFull } from '../lib/assets'
 import { labelOf, pct } from '../lib/format'
-import { sketchFor } from '../lib/sketch'
+import { hasStudioRender } from '../lib/assets'
 import type { AppData } from '../lib/types'
 
 const tooltipStyle = {
@@ -31,16 +31,23 @@ export function InsightsPage({ data }: { data: AppData }) {
     for (const e of data.exercises) if (isFull(e)) out[e.category] = (out[e.category] ?? 0) + 1
     return out
   }, [data.exercises])
-  const templates = useMemo(() => {
-    const out: Record<string, number> = {}
+  const demos = useMemo(() => {
+    let studio = 0
+    let map = 0
+    let none = 0
     for (const e of data.exercises) {
-      const label = sketchFor(e).template.label
-      out[label] = (out[label] ?? 0) + 1
+      if (!isFull(e)) continue
+      if (hasStudioRender(e)) studio += 1
+      else if (e.primaryMuscles?.length) map += 1
+      else none += 1
     }
-    return Object.entries(out)
-      .map(([name, n]) => ({ name, n }))
-      .sort((a, b) => b.n - a.n)
+    return [
+      { name: 'Studio render', n: studio },
+      { name: 'Muscle map', n: map },
+      { name: 'None yet', n: none },
+    ]
   }, [data.exercises])
+  const studioCount = demos[0]!.n
   const catalogMix = Object.entries(ins.catalogByCategory).map(([key, catalog]) => ({
     name: labelOf(data, 'category', key),
     catalog,
@@ -65,7 +72,7 @@ export function InsightsPage({ data }: { data: AppData }) {
       <div className="page-head">
         <h1 className="page-title">Insights</h1>
         <p className="page-sub">
-          Figures are computed from the merged open catalog. Every exercise has a SokKyaMal sketch; reference media is
+          Figures are computed from the merged open catalog. Exercises show a studio render or a muscle map; reference media is
           optional extra.
         </p>
       </div>
@@ -83,8 +90,8 @@ export function InsightsPage({ data }: { data: AppData }) {
         </div>
         <div className="stat">
           <PencilLine size={22} strokeWidth={1.75} aria-hidden />
-          <div className="v">{templates.length}</div>
-          <div className="k">Motions</div>
+          <div className="v">{studioCount}</div>
+          <div className="k">Studio demos</div>
         </div>
         <div className="stat">
           <Image size={22} strokeWidth={1.75} aria-hidden />
@@ -113,8 +120,8 @@ export function InsightsPage({ data }: { data: AppData }) {
           <div className="v">{full}</div>
         </div>
         <div className="stat">
-          <div className="k">Sketch motion templates</div>
-          <div className="v">{templates.length}</div>
+          <div className="k">Studio demonstrations</div>
+          <div className="v">{studioCount}</div>
         </div>
         <div className="stat">
           <div className="k">Reference video / loop / still</div>
@@ -151,11 +158,11 @@ export function InsightsPage({ data }: { data: AppData }) {
       </div>
 
       <div className="panel">
-        <h2>Sketch motion templates</h2>
-        <p className="muted">How the catalog maps onto SokKyaMal&rsquo;s animated movement templates.</p>
-        <div style={{ height: Math.max(240, templates.length * 18) }}>
+        <h2>Demonstrations (planner-ready exercises)</h2>
+        <p className="muted">Realistic CC0 studio renders where available; otherwise a muscle map of the working muscles.</p>
+        <div style={{ height: 180 }}>
           <ResponsiveContainer>
-            <BarChart data={templates} layout="vertical" margin={{ left: 16 }}>
+            <BarChart data={demos} layout="vertical" margin={{ left: 16 }}>
               <CartesianGrid stroke="var(--line)" horizontal={false} />
               <XAxis type="number" stroke="var(--muted)" fontSize={12} allowDecimals={false} />
               <YAxis type="category" dataKey="name" stroke="var(--muted)" fontSize={11} width={130} />

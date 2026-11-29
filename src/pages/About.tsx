@@ -13,11 +13,10 @@ export function AboutPage({ data }: { data: AppData }) {
       <div className="panel">
         <h2>Exercise demonstrations</h2>
         <p>
-          Where available, exercises are shown with realistic <strong>studio renders</strong> from Open Exercise
-          Illustrations (CC0). Every other exercise is demonstrated by a matching <strong>3D studio mannequin</strong>
-          animated in your browser from SokKyaMal&rsquo;s own key poses, with the working muscles highlighted in red. The
-          mannequin bodies are Quaternius&rsquo;s CC0 base characters; the poses, motion, grips, equipment and muscle mapping
-          are SokKyaMal&rsquo;s own. Without WebGL, a 2D SokKyaMal sketch is shown instead.
+          Exercises are shown with realistic <strong>studio renders</strong> from Open Exercise Illustrations (CC0) where
+          available. Every other exercise shows an anatomical <strong>muscle map</strong> of the muscles it works (primary
+          in strong red, secondary lighter). Credited reference photos or clips from open sources are offered in the detail
+          view where they exist.
         </p>
         <p>
           Some exercises also offer an optional reference image or clip from an openly licensed project (CC0, CC BY, or

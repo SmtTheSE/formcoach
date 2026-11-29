@@ -739,7 +739,8 @@ def build():
             (fed or {}).get("name")
             or (oic or {}).get("name")
             or (ek or {}).get("title")
-            or wger_en(wg).get("name") if wg else "Exercise"
+            or (wger_en(wg).get("name") if wg else None)
+            or "Exercise"
         )
         if wg and not fed and not oic and not ek:
             raw_name = wger_en(wg).get("name") or raw_name

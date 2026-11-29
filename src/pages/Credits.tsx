@@ -8,7 +8,7 @@ export function CreditsPage({ data }: { data: AppData }) {
       <div className="page-head">
         <h1 className="page-title">Credits & licences</h1>
         <p className="page-sub">
-          SokKyaMal sketches and the muscle map are original work. Exercise text and optional reference media come only
+          The muscle map is original work. Studio renders, exercise text and optional reference media come only
           from openly licensed sources that allow commercial use. Each exercise row keeps its source and licence fields.
         </p>
       </div>
@@ -20,7 +20,7 @@ export function CreditsPage({ data }: { data: AppData }) {
             <div className="v">{cov.total}</div>
           </div>
           <div className="stat">
-            <div className="k">SokKyaMal sketches</div>
+            <div className="k">Exercises with a visual</div>
             <div className="v">{cov.total}</div>
           </div>
           <div className="stat">
@@ -40,24 +40,10 @@ export function CreditsPage({ data }: { data: AppData }) {
         <h2>Sources we use</h2>
         <dl>
           <div className="meta-row">
-            <dt>
-              <a href="https://quaternius.com/packs/universalbasecharacters.html" target="_blank" rel="noreferrer">
-                Quaternius
-              </a>
-            </dt>
-            <dd>
-              3D human models (Universal Base Characters, Standard edition).{' '}
-              <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">
-                CC0 1.0
-              </a>
-              . Posed and animated by SokKyaMal.
-            </dd>
-          </div>
-          <div className="meta-row">
             <dt>SokKyaMal</dt>
             <dd>
-              Sketch animations, muscle map, and application code. Original work, generated in the browser from
-              joint-angle key poses; not traced from any third-party footage.
+              Muscle map and application code. Original work; the muscle map is drawn in the browser from simple shapes,
+              not traced from any third-party artwork.
             </dd>
           </div>
           <div className="meta-row">
@@ -159,8 +145,7 @@ export function CreditsPage({ data }: { data: AppData }) {
         <p>
           The merged JSON in <span className="mono">public/data/app-data.json</span> combines the licences above, all of
           which permit commercial use. CC BY and CC BY-SA items must keep their attribution, and CC BY-SA items must be
-          shared alike if adapted. Generated {data.meta.generatedAt}. {ins.catalogCount} exercises, each with a SokKyaMal
-          sketch.
+          shared alike if adapted. Generated {data.meta.generatedAt}. {ins.catalogCount} exercises.
         </p>
       </div>
     </div>

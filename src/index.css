@@ -1664,21 +1664,22 @@ img.is-loading {
     flex: 0 0 56px;
   }
 
-  .ios-stepper {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  /* iOS-style stepper: value + unit, then a joined "– | +" control. */
+  .ios-stepper { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .ios-stepper-value { min-width: 4.5ch; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .ios-stepper-unit { font-weight: 400; color: var(--ios-secondary, #8e8e93); }
+  .ios-stepper-ctl {
+    display: inline-flex; align-items: center; height: 34px; border-radius: 9px;
+    background: var(--ios-group-2); overflow: hidden;
   }
-  .ios-stepper button {
-    width: 44px;
-    height: 44px;
-    border-radius: 22px;
-    border: 0;
-    background: var(--ios-group-2);
-    color: var(--ios-label);
-    font-size: 22px;
-    cursor: pointer;
+  .ios-stepper-ctl button {
+    width: 46px; height: 34px; border: 0; padding: 0; background: transparent; color: var(--ios-label);
+    display: grid; place-items: center; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
+  .ios-stepper-ctl button:active:not(:disabled) { background: rgba(127, 127, 127, 0.22); }
+  .ios-stepper-ctl button:disabled { opacity: 0.3; cursor: default; }
+  .ios-stepper-ctl button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .ios-stepper-div { width: 1px; height: 18px; background: var(--ios-sep, rgba(127,127,127,0.4)); }
   .ios-seg-icons {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -1709,13 +1710,16 @@ img.is-loading {
   }
   .ios-equip-toggles button {
     width: auto;
-    height: 52px;
+    height: 64px;
     border-radius: 14px;
     border: 0;
     background: var(--ios-group);
     color: var(--ios-label);
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     cursor: pointer;
   }
   .ios-equip-toggles button.active {
@@ -1749,105 +1753,6 @@ img.is-loading {
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/* SokKyaMal Sketch: original procedural figure illustrations                 */
-
-.sketch {
-  --sk-bg: #e9eeec;
-  --sk-floor: #dde3e0;
-  --sk-line: #1b2220;
-  --sk-skin: #f1c7a3;
-  --sk-skin-far: #d9a883;
-  --sk-shirt: #3f6fb0;
-  --sk-shirt-far: #2f5690;
-  --sk-shorts: #27303a;
-  --sk-shorts-far: #1c232b;
-  --sk-shoe: #fafafa;
-  --sk-shoe-far: #cfd5d3;
-  --sk-sole: #e2574c;
-  --sk-hair: #2d2019;
-  --sk-muscle: #ff5a4e;
-  --sk-steel: #8b9693;
-  --sk-pad: #2e3438;
-  --sk-plate: #262b2e;
-  --sk-plate-ring: #3b4246;
-  --sk-metal: #c9d1cf;
-  --sk-mat: #9ad7bd;
-  --sk-shadow: rgba(16, 24, 20, 0.16);
-  --sk-ghost: rgba(27, 34, 32, 0.08);
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--sk-bg);
-}
-:root:not([data-theme="light"]) .sketch,
-[data-theme="dark"] .sketch {
-  --sk-bg: #161b19;
-  --sk-floor: #1d2321;
-  --sk-line: #0a0d0c;
-  --sk-skin-far: #c8987a;
-  --sk-shirt: #4d84cf;
-  --sk-shirt-far: #355f9a;
-  --sk-shorts: #3a4552;
-  --sk-shorts-far: #2a323c;
-  --sk-shoe-far: #aab2af;
-  --sk-steel: #5f6a67;
-  --sk-pad: #3a4247;
-  --sk-plate: #0f1213;
-  --sk-plate-ring: #2c3337;
-  --sk-mat: #2f6a52;
-  --sk-shadow: rgba(0, 0, 0, 0.45);
-  --sk-ghost: rgba(255, 255, 255, 0.07);
-}
-[data-theme="light"] .sketch {
-  --sk-bg: #e9eeec;
-}
-.sketch path, .sketch .sk-scn > * {
-  stroke: var(--sk-line);
-  stroke-width: 1.3;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.table-thumb.sketch { padding: 0; }
-.table-thumb.sketch path, .table-thumb.sketch .sk-scn > * { stroke-width: 2.4; }
-.sk-floor { fill: var(--sk-floor); }
-.sk-ground { stroke: var(--sk-line); stroke-opacity: 0.25; stroke-width: 1; }
-.sketch .sk-shadow { fill: var(--sk-shadow); stroke: none; }
-.sk-torso, .sk-sleeve { fill: var(--sk-shirt); }
-.sk-shorts, .sk-legShorts { fill: var(--sk-shorts); }
-.sk-thigh, .sk-shin, .sk-upper, .sk-fore, .sk-hand, .sk-neck, .sk-head, .sk-ear, .sk-nose { fill: var(--sk-skin); }
-.sketch .sk-nose { stroke: none; }
-.sketch .sk-ear { fill: var(--sk-skin-far); stroke-width: 0.9; }
-.sketch .sk-eye { fill: var(--sk-line); stroke: none; }
-.sk-hair, .sk-hairBack { fill: var(--sk-hair); }
-.sk-shoe { fill: var(--sk-shoe); }
-.sketch .sk-sole { fill: var(--sk-sole); stroke-width: 0.8; }
-.sk-farThigh, .sk-farShin, .sk-farUpper, .sk-farFore, .sk-farHand { fill: var(--sk-skin-far); }
-.sk-farShorts { fill: var(--sk-shorts-far); }
-.sk-farSleeve { fill: var(--sk-shirt-far); }
-.sk-farFoot { fill: var(--sk-shoe-far); }
-.sketch .sk-muscle1, .sketch .sk-armMuscle1 { fill: var(--sk-muscle); fill-opacity: 0.82; stroke: none; }
-.sketch .sk-muscle2, .sketch .sk-armMuscle2 { fill: var(--sk-muscle); fill-opacity: 0.38; stroke: none; }
-.sk-propA, .sk-farPropA, .sk-backPropA { fill: var(--sk-plate); }
-.sk-propB, .sk-farPropB, .sk-backPropB { fill: var(--sk-plate-ring); }
-.sk-propC, .sk-farPropC, .sk-backPropC { fill: var(--sk-metal); }
-.sk-farPropA, .sk-farPropB, .sk-farPropC { opacity: 0.85; }
-.sketch .sk-cable { fill: none; stroke: var(--sk-steel); stroke-width: 1.4; }
-.sk-is-band .sk-cable { stroke: #e98a3a !important; stroke-width: 2.6 !important; }
-.sk-steel, .sk-bar { fill: var(--sk-steel); }
-.sk-bar { fill: var(--sk-metal); }
-.sk-pad { fill: var(--sk-pad); }
-.sketch .sk-pad-hi { fill: #ffffff; fill-opacity: 0.12; stroke: none; }
-.sk-wood { fill: #b98b5b; }
-.sk-mat { fill: var(--sk-mat); }
-.sk-pulley { fill: var(--sk-metal); }
-.sk-band-anchor { fill: #e98a3a; }
-.sketch .sk-ghost path { fill: var(--sk-line); stroke: var(--sk-line); stroke-width: 0.6; }
-:root:not([data-theme="light"]) .sketch .sk-ghost path { fill: #ffffff; stroke: #ffffff; }
-.card-media .sketch { border: 0; border-radius: 0; }
-.drawer-media { background: transparent; }
-.drawer-media .sketch { width: 100%; height: 100%; }
-
 .reference-media { margin-top: 12px; }
 .reference-media summary { cursor: pointer; color: var(--muted); font-size: 12px; }
 .reference-media .reference-frame { margin-top: 8px; aspect-ratio: 1; max-width: 320px; background: var(--bg-2); border-radius: 6px; overflow: hidden; display: grid; }
@@ -1858,10 +1763,6 @@ img.is-loading {
 .mm-secondary { fill: var(--accent); opacity: 0.35; }
 .mm-primary { fill: var(--accent); }
 .mm-caption { fill: var(--faint); font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; }
-.sketch-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.sketch-gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg-1); }
-.sketch-gallery .sketch { aspect-ratio: 1; height: auto; }
-.sketch-gallery figcaption { padding: 8px 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }
 
 body.workout-open,
 body.sheet-open { overflow: hidden; }
@@ -2284,28 +2185,6 @@ body.workout-open .app-shell { visibility: hidden; }
   table.data { min-width: 960px; }
 }
 
-/* SokKyaMal 3D figure ------------------------------------------------------ */
-.human3d {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  /* Dark studio backdrop, matching the CC0 studio renders. */
-  background: radial-gradient(110% 85% at 50% 38%, #2a2d30 0%, #131516 62%, #080909 100%);
-}
-.human3d > canvas, .human3d > .sketch {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.human3d > canvas { opacity: 0; transition: opacity 0.25s ease; }
-.human3d.is-ready > canvas { opacity: 1; }
-.human3d > .sketch { background: transparent; }
-.table-thumb.human3d { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 6px; }
-.sketch-gallery .human3d { aspect-ratio: 1; height: auto; }
-.drawer-media .human3d { width: 100%; height: 100%; }
 
 /* Realistic licensed media as the primary visual */
 .real-media { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: #0e1011; }
@@ -2326,3 +2205,67 @@ body.workout-open .app-shell { visibility: hidden; }
 }
 .health-notice p { margin: 0; line-height: 1.45; }
 @media (max-width: 760px) { .health-notice { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+
+/* Muscle-map studio card (exercises without a studio render) */
+.muscle-card {
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(110% 85% at 50% 38%, #24272a 0%, #121415 62%, #080909 100%);
+  color: #6d7478;
+}
+.muscle-card-map { width: 92%; max-width: 100%; height: auto; }
+.muscle-card.is-detail .muscle-card-map { width: 86%; }
+.muscle-card .mm-body > * { fill: #2f3336; stroke: #464b4f; }
+.muscle-card .mm-primary { fill: #ff4d3d; }
+.muscle-card .mm-secondary { fill: #ff4d3d; opacity: 0.38; }
+.muscle-card .mm-caption { fill: #7c8387; }
+.muscle-card-note {
+  position: absolute; left: 10px; top: 8px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a9195;
+}
+.muscle-card.is-empty { gap: 6px; align-content: center; }
+.muscle-card.is-empty .muscle-card-note { position: static; }
+.table-thumb.muscle-card { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 6px; }
+.table-thumb.muscle-card .muscle-card-map { width: 100%; }
+.drawer-media .muscle-card, .card-media .muscle-card, .ios-card-media .muscle-card { width: 100%; height: 100%; }
+
+/* Visible captions under icon choices, and a helper line describing the selection */
+.opt-label { font-size: 12px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
+.ios-helper { margin: 8px 4px 16px; font-size: 13px; line-height: 1.4; color: var(--ios-secondary, var(--muted)); }
+.ios-level-seg + .ios-helper { margin-top: -8px; }
+@media (max-width: 767px) {
+  .ios-level-seg button { font-size: 14px; }
+  .ios-row > span:first-child { flex: 1 1 auto; }
+}
+
+/* Label bubble for icon-only controls (hover, focus, long-press) */
+.tip { position: relative; display: inline-flex; }
+.tip-bubble {
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 80; pointer-events: none;
+  padding: 5px 9px; border-radius: 8px; white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 1.2;
+  color: #fff; background: rgba(28, 28, 30, 0.94); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  animation: tip-in 0.14s ease-out;
+}
+.tip-top { bottom: calc(100% + 8px); }
+.tip-bottom { top: calc(100% + 8px); }
+.tip-bubble::after {
+  content: ''; position: absolute; left: 50%; transform: translateX(-50%); border: 5px solid transparent;
+}
+.tip-top::after { top: 100%; border-top-color: rgba(28, 28, 30, 0.94); }
+.tip-bottom::after { bottom: 100%; border-bottom-color: rgba(28, 28, 30, 0.94); }
+@keyframes tip-in { from { opacity: 0; transform: translate(-50%, 3px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .tip-bubble { animation: none; } }
+
+/* Health notice: full width above the tab bar on phones */
+@media (max-width: 760px) {
+  .health-notice { left: 12px; right: 12px; transform: none; max-width: none; }
+  .health-notice p { flex: 1 1 auto; }
+  .health-notice .btn { flex: 0 0 auto; }
+}
+
+/* Labelled Start button and one-time icon hint (planner, mobile) */
+.icon-btn.start-btn { width: auto; padding: 0 14px; gap: 6px; display: inline-flex; align-items: center; font-weight: 700; font-size: 15px; }
+.icon-hint {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--text); font-size: 13px; line-height: 1.35;
+}
+.icon-hint span { flex: 1 1 auto; }
+.icon-hint button { border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 14px; cursor: pointer; padding: 4px 6px; }

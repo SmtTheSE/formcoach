@@ -6,7 +6,7 @@ export function isFull(exercise: Exercise): boolean {
   return exercise.coverage === 'full'
 }
 
-/** Every exercise has an original SokKyaMal sketch. */
+/** Every exercise has a visual: studio render or muscle map. */
 export function hasShowcase(_exercise: Exercise): boolean {
   return true
 }

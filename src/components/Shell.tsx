@@ -7,7 +7,6 @@ import {
   Moon,
   Search,
   Sun,
-  UserRound,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -63,7 +62,6 @@ const CRUMBS: Record<string, string> = {
   '/terms': 'Terms',
   '/privacy': 'Privacy',
   '/disclaimer': 'Health & safety',
-  '/sketches': 'Motion templates',
 }
 
 const TABS: NavItem[] = [
@@ -180,12 +178,6 @@ export function Shell({ data }: { data: AppData | null }) {
     persistMotionEnabled(next)
   }
 
-  function toggleCharacter() {
-    const next: Character = character === 'male' ? 'female' : 'male'
-    setCharacter(next)
-    localStorage.setItem('formcoach-character', next)
-  }
-
   function onMainScroll() {
     const top = mainRef.current?.scrollTop ?? 0
     setCompact(top > 28)
@@ -241,28 +233,6 @@ export function Shell({ data }: { data: AppData | null }) {
               <span className="btn-label">Search</span>
               <span className="kbd">⌘K</span>
             </button>
-            <div className="seg" role="group" aria-label="Sketch figure">
-              <button
-                type="button"
-                className={character === 'male' ? 'active' : undefined}
-                onClick={() => {
-                  setCharacter('male')
-                  localStorage.setItem('formcoach-character', 'male')
-                }}
-              >
-                Male
-              </button>
-              <button
-                type="button"
-                className={character === 'female' ? 'active' : undefined}
-                onClick={() => {
-                  setCharacter('female')
-                  localStorage.setItem('formcoach-character', 'female')
-                }}
-              >
-                Female
-              </button>
-            </div>
             <MotionToggle motion={motion} onToggle={toggleMotion} variant="desktop" />
             <button
               type="button"
@@ -287,14 +257,6 @@ export function Shell({ data }: { data: AppData | null }) {
           </div>
           <div className="ios-nav-title">{crumb}</div>
           <div className="ios-nav-side end">
-            <button
-              type="button"
-              className="ios-icon-btn"
-              onClick={toggleCharacter}
-              aria-label={`Sketch figure: ${character}. Switch to ${character === 'male' ? 'female' : 'male'}.`}
-            >
-              <UserRound size={22} strokeWidth={1.75} />
-            </button>
             <MotionToggle motion={motion} onToggle={toggleMotion} variant="chip" />
             <button
               type="button"

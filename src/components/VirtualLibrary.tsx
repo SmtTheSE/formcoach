@@ -4,7 +4,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { ExerciseMedia } from './Media'
 import { labelOf } from '../lib/format'
 import { isFull } from '../lib/assets'
-import { sketchFor } from '../lib/sketch'
+import { hasStudioRender } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import type { AppData, Character, Exercise } from '../lib/types'
 
@@ -16,7 +16,7 @@ const COLS: [Col, string][] = [
   ['bodyPart', 'Body part'],
   ['equipment', 'Equipment'],
   ['difficulty', 'Level'],
-  ['coverage', 'Motion'],
+  ['coverage', 'Demo'],
 ]
 
 export function VirtualTable({
@@ -109,7 +109,7 @@ export function VirtualTable({
                 <td>{isFull(e) ? labelOf(data, 'equipment', e.equipment) : '—'}</td>
                 <td>{isFull(e) ? labelOf(data, 'difficulty', e.difficulty) : '—'}</td>
                 <td>
-                  {templateLabel(e)}
+                  {hasStudioRender(e) ? 'Studio render' : e.primaryMuscles?.length ? 'Muscle map' : '—'}
                 </td>
               </tr>
             )
@@ -217,6 +217,4 @@ function MobileCard({
 
 export type { Col }
 
-function templateLabel(e: Exercise): string {
-  return sketchFor(e).template.label
-}
+

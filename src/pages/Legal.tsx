@@ -108,7 +108,7 @@ export function TermsPage() {
         <h2>3. Content and licences</h2>
         <p>
           The app&rsquo;s code, poses, animation and design belong to {operator()} unless stated otherwise. Exercise text,
-          studio renders, reference photos and 3D base models come from third parties under open licences (CC0, the
+          studio renders and reference photos come from third parties under open licences (CC0, the
           Unlicense, CC BY and CC BY-SA); they remain under those licences and are credited on the{' '}
           <Link to="/credits">Credits</Link> page and next to each item. Nothing in these terms restricts rights those
           licences give you.

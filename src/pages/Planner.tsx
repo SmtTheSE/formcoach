@@ -7,6 +7,7 @@ import {
   Flame,
   Minus,
   PersonStanding,
+  Info,
   Play,
   Plus,
   Printer,
@@ -17,16 +18,18 @@ import {
   Weight,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { ExerciseDrawer } from '../components/Drawer'
 import { ExerciseMedia } from '../components/Media'
+import { Tip } from '../components/Tip'
 import { useAppContext } from '../lib/context'
 import { fullExercises } from '../lib/data'
 import { labelOf, listMuscles } from '../lib/format'
 import { deleteSavedPlan, loadSavedPlans, savePlan } from '../lib/planner-store'
 import {
+  GOAL_RX,
   addOptions,
   applyAdd,
   applyRemove,
@@ -60,23 +63,120 @@ type WorkoutSession = {
 }
 
 const GOAL_ICONS = [
-  ['strength', 'Strength', Dumbbell],
-  ['hypertrophy', 'Hypertrophy', TrendingUp],
-  ['fat_loss', 'Fat loss', Flame],
-  ['mobility', 'Mobility', StretchHorizontal],
+  ['strength', 'Strength', Dumbbell, 'Strength'],
+  ['hypertrophy', 'Hypertrophy', TrendingUp, 'Muscle'],
+  ['fat_loss', 'Fat loss', Flame, 'Fat loss'],
+  ['mobility', 'Mobility', StretchHorizontal, 'Mobility'],
 ] as const
 
+const GOAL_HELP: Record<string, string> = {
+  strength: 'Get stronger',
+  hypertrophy: 'Build muscle size',
+  fat_loss: 'Burn more, keep muscle',
+  mobility: 'Move and stretch better',
+}
+
 const PRESET_ICONS = [
-  ['full_gym', 'Full gym', Weight],
-  ['home_dumbbells', 'Home dumbbells', Dumbbell],
-  ['bodyweight', 'Bodyweight', PersonStanding],
+  ['full_gym', 'Full gym', Weight, 'Full gym'],
+  ['home_dumbbells', 'Home dumbbells', Dumbbell, 'Dumbbells'],
+  ['bodyweight', 'Bodyweight', PersonStanding, 'No kit'],
 ] as const
+
+const PRESET_HELP: Record<string, string> = {
+  full_gym: 'Barbells, machines, cables and dumbbells',
+  home_dumbbells: 'Dumbbells and bodyweight only',
+  bodyweight: 'No equipment needed',
+}
 
 const LEVEL_SHORT: Record<ExperienceLevel, string> = {
   any: 'Any',
-  beginner: 'Beg',
-  intermediate: 'Int',
-  advanced: 'Adv',
+  beginner: 'Beginner',
+  intermediate: 'Inter.',
+  advanced: 'Advanced',
+}
+
+const LEVEL_HELP: Record<ExperienceLevel, string> = {
+  any: 'A mix of exercises from every level',
+  beginner: 'Simpler movements that are easier to learn',
+  intermediate: 'Some training experience assumed',
+  advanced: 'Complex lifts for experienced trainees',
+}
+
+function goalHelp(goal: string): string {
+  const rx = GOAL_RX[goal as keyof typeof GOAL_RX]
+  return rx ? `${GOAL_HELP[goal]} · ${rx.sets} sets × ${rx.reps} reps · rest ${rx.rest}` : ''
+}
+
+const HINT_KEY = 'sokkyamal-icon-hint'
+
+/** One-time coach mark: how to learn what an icon does on a touch screen. */
+function IconHint() {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(HINT_KEY) !== '1'
+    } catch {
+      return false
+    }
+  })
+  if (!open) return null
+  return (
+    <div className="icon-hint" role="note">
+      <Info size={16} aria-hidden />
+      <span>Tip: press and hold any icon to see what it does.</span>
+      <button
+        type="button"
+        onClick={() => {
+          try {
+            localStorage.setItem(HINT_KEY, '1')
+          } catch {
+            // ignore
+          }
+          setOpen(false)
+        }}
+      >
+        OK
+      </button>
+    </div>
+  )
+}
+
+/** iOS-style "– | +" stepper with a unit and greyed-out limits. */
+function Stepper({
+  value,
+  unit,
+  min,
+  max,
+  step,
+  lessLabel,
+  moreLabel,
+  onStep,
+}: {
+  value: number
+  unit: string
+  min: number
+  max: number
+  step: number
+  lessLabel: string
+  moreLabel: string
+  /** Called with -step or +step; the caller applies it to its latest value. */
+  onStep: (delta: number) => void
+}) {
+  return (
+    <div className="ios-stepper">
+      <span className="ios-stepper-value" aria-live="polite">
+        {value} <span className="ios-stepper-unit">{unit}</span>
+      </span>
+      <div className="ios-stepper-ctl">
+        <button type="button" aria-label={lessLabel} disabled={value <= min} onClick={() => onStep(-step)}>
+          <Minus size={18} strokeWidth={2.25} />
+        </button>
+        <span className="ios-stepper-div" aria-hidden />
+        <button type="button" aria-label={moreLabel} disabled={value >= max} onClick={() => onStep(step)}>
+          <Plus size={18} strokeWidth={2.25} />
+        </button>
+      </div>
+    </div>
+  )
 }
 
 function lookupIn(data: AppData) {
@@ -121,7 +221,11 @@ export function PlannerPage({ data }: { data: AppData }) {
   const { character } = useAppContext()
   const desktop = useDesktopPlanner()
   const [params, setParams] = useSearchParams()
-  const input = useMemo(() => parsePlannerInput(params.toString()), [params])
+  // Planner options live in local state (instant), mirrored to the URL for sharing.
+  // Deriving them from the URL on every render lags behind fast taps.
+  const [input, setInputState] = useState<PlannerInput>(() => parsePlannerInput(params.toString()))
+  // Every update goes through setInput/generate/openSaved, which keep this ref current.
+  const inputRef = useRef(input)
   const pool = useMemo(() => fullExercises(data), [data])
   const find = useMemo(() => lookupIn(data), [data])
   const [plan, setPlan] = useState<WorkoutPlan | null>(() => (input.seed ? buildPlan(pool, input) : null))
@@ -156,7 +260,10 @@ export function PlannerPage({ data }: { data: AppData }) {
   }, [restActive])
 
   function setInput(partial: Partial<PlannerInput>, keepPlan = false) {
-    const next = { ...input, ...partial, seed: keepPlan ? (partial.seed ?? input.seed) : 0 }
+    const cur = inputRef.current
+    const next = { ...cur, ...partial, seed: keepPlan ? (partial.seed ?? cur.seed) : 0 }
+    inputRef.current = next
+    setInputState(next)
     setSwapFor(null)
     setAddFor(null)
     if (!keepPlan) {
@@ -168,7 +275,9 @@ export function PlannerPage({ data }: { data: AppData }) {
 
   function generate(kind: 'build' | 'regenerate' = 'build') {
     const seed = newPlanSeed()
-    const next = { ...input, seed }
+    const next = { ...inputRef.current, seed }
+    inputRef.current = next
+    setInputState(next)
     const built = buildPlan(pool, next)
     setParams(serializePlannerInput(next), { replace: true })
     setPlan(built)
@@ -238,6 +347,8 @@ export function PlannerPage({ data }: { data: AppData }) {
   }
 
   function openSaved(row: SavedPlan) {
+    inputRef.current = row.input
+    setInputState(row.input)
     setParams(serializePlannerInput(row.input), { replace: true })
     setPlan(row.plan)
     setSaveName(row.name)
@@ -340,7 +451,7 @@ export function PlannerPage({ data }: { data: AppData }) {
         <div className="ios-plan">
           <p className="ios-section-label">Goal</p>
           <div className="ios-seg-icons" role="group" aria-label="Goal">
-            {GOAL_ICONS.map(([id, label, Icon]) => (
+            {GOAL_ICONS.map(([id, label, Icon, short]) => (
               <button
                 key={id}
                 type="button"
@@ -349,13 +460,15 @@ export function PlannerPage({ data }: { data: AppData }) {
                 aria-pressed={input.goal === id}
                 onClick={() => setInput({ goal: id })}
               >
-                <Icon size={22} strokeWidth={1.75} />
+                <Icon size={22} strokeWidth={1.75} aria-hidden />
+                <span className="opt-label">{short}</span>
               </button>
             ))}
           </div>
+          <p className="ios-helper">{goalHelp(input.goal)}</p>
           <p className="ios-section-label">Equipment</p>
           <div className="ios-equip-toggles" role="group" aria-label="Equipment">
-            {PRESET_ICONS.map(([id, label, Icon]) => (
+            {PRESET_ICONS.map(([id, label, Icon, short]) => (
               <button
                 key={id}
                 type="button"
@@ -364,10 +477,12 @@ export function PlannerPage({ data }: { data: AppData }) {
                 aria-pressed={input.preset === id}
                 onClick={() => setInput({ preset: id })}
               >
-                <Icon size={22} strokeWidth={1.75} />
+                <Icon size={22} strokeWidth={1.75} aria-hidden />
+                <span className="opt-label">{short}</span>
               </button>
             ))}
           </div>
+          <p className="ios-helper">{PRESET_HELP[input.preset]}</p>
           <p className="ios-section-label">Level</p>
           <div className="ios-level-seg" role="group" aria-label="Level">
             {LEVELS.map((level) => (
@@ -383,30 +498,15 @@ export function PlannerPage({ data }: { data: AppData }) {
               </button>
             ))}
           </div>
+          <p className="ios-helper">{LEVEL_HELP[input.level ?? 'any']}</p>
           <div className="ios-group">
             <div className="ios-row">
-              Days
-              <div className="ios-stepper">
-                <button type="button" aria-label="Fewer days" onClick={() => setInput({ days: Math.max(2, input.days - 1) })}>
-                  <Minus size={18} />
-                </button>
-                <span className="mono" aria-live="polite">{input.days}</span>
-                <button type="button" aria-label="More days" onClick={() => setInput({ days: Math.min(6, input.days + 1) })}>
-                  <Plus size={18} />
-                </button>
-              </div>
+              <span>Days per week</span>
+              <Stepper value={input.days} unit={input.days === 1 ? 'day' : 'days'} min={2} max={6} step={1} lessLabel="Fewer days" moreLabel="More days" onStep={(d) => setInput({ days: Math.max(2, Math.min(6, inputRef.current.days + d)) })} />
             </div>
             <div className="ios-row">
-              Minutes
-              <div className="ios-stepper">
-                <button type="button" aria-label="Shorter session" onClick={() => setInput({ minutes: Math.max(30, input.minutes - 15) })}>
-                  <Minus size={18} />
-                </button>
-                <span className="mono" aria-live="polite">{input.minutes}</span>
-                <button type="button" aria-label="Longer session" onClick={() => setInput({ minutes: Math.min(75, input.minutes + 15) })}>
-                  <Plus size={18} />
-                </button>
-              </div>
+              <span>Session length</span>
+              <Stepper value={input.minutes} unit="min" min={30} max={75} step={15} lessLabel="Shorter session" moreLabel="Longer session" onStep={(d) => setInput({ minutes: Math.max(30, Math.min(75, inputRef.current.minutes + d)) })} />
             </div>
           </div>
           <div className="plan-primary-row">
@@ -414,9 +514,11 @@ export function PlannerPage({ data }: { data: AppData }) {
               {plan ? (stale ? 'Rebuild plan' : 'Regenerate') : 'Build plan'}
             </button>
             {plan ? (
-              <button type="button" className="icon-btn plan-more" aria-label="Share and save" onClick={() => { setMenuOpen(true); setSaving(false) }}>
-                <Share2 size={20} />
-              </button>
+              <Tip label="Share & save">
+                <button type="button" className="icon-btn plan-more" aria-label="Share and save" onClick={() => { setMenuOpen(true); setSaving(false) }}>
+                  <Share2 size={20} />
+                </button>
+              </Tip>
             ) : null}
           </div>
           {status ? <p className="plan-status" role="status">{status}</p> : null}
@@ -435,6 +537,7 @@ export function PlannerPage({ data }: { data: AppData }) {
                 <p key={note} className="note">{note}</p>
               ))}
               <p className="plan-rx muted">{plan.prescription.sets} × {plan.prescription.reps} · rest {plan.prescription.rest}</p>
+              <IconHint />
               {plan.week.map((day) => (
                 <section key={day.day} className="ios-plan-day">
                   <header className="ios-plan-day-head">
@@ -443,12 +546,17 @@ export function PlannerPage({ data }: { data: AppData }) {
                       <span className="muted"> · {FOCUS_LABEL[day.focus]}</span>
                     </div>
                     <div className="plan-day-icons">
-                      <button type="button" className="icon-btn" aria-label={`Add exercise to day ${day.day}`} onClick={() => setAddFor(day.day)}>
-                        <Plus size={20} />
-                      </button>
-                      <button type="button" className="icon-btn icon-btn-accent" aria-label={`Start workout, day ${day.day}`} onClick={() => startWorkout(day.day)}>
-                        <Play size={18} />
-                      </button>
+                      <Tip label="Add exercise">
+                        <button type="button" className="icon-btn" aria-label={`Add exercise to day ${day.day}`} onClick={() => setAddFor(day.day)}>
+                          <Plus size={20} />
+                        </button>
+                      </Tip>
+                      <Tip label="Start workout">
+                        <button type="button" className="icon-btn icon-btn-accent start-btn" aria-label={`Start workout, day ${day.day}`} onClick={() => startWorkout(day.day)}>
+                          <Play size={16} aria-hidden />
+                          <span>Start</span>
+                        </button>
+                      </Tip>
                     </div>
                   </header>
                   {day.exercises.map((slot) => {
@@ -463,12 +571,16 @@ export function PlannerPage({ data }: { data: AppData }) {
                             <span className="muted">{slot.sets} × {slot.reps}</span>
                           </span>
                         </button>
-                        <button type="button" className="icon-btn" aria-label={`Swap ${ex.name.en}`} onClick={() => setSwapFor({ day: day.day, slot: slot.slot, id: ex.id })}>
-                          <ArrowLeftRight size={18} />
-                        </button>
-                        <button type="button" className="icon-btn" aria-label={`Remove ${ex.name.en}`} onClick={() => patch(applyRemove(plan, day.day, slot.slot))}>
-                          <Trash2 size={18} />
-                        </button>
+                        <Tip label="Swap exercise">
+                          <button type="button" className="icon-btn" aria-label={`Swap ${ex.name.en}`} onClick={() => setSwapFor({ day: day.day, slot: slot.slot, id: ex.id })}>
+                            <ArrowLeftRight size={18} />
+                          </button>
+                        </Tip>
+                        <Tip label="Remove">
+                          <button type="button" className="icon-btn" aria-label={`Remove ${ex.name.en}`} onClick={() => patch(applyRemove(plan, day.day, slot.slot))}>
+                            <Trash2 size={18} />
+                          </button>
+                        </Tip>
                       </div>
                     )
                   })}
@@ -534,9 +646,11 @@ export function PlannerPage({ data }: { data: AppData }) {
                 {plan ? (stale ? 'Rebuild plan' : 'Regenerate') : 'Build plan'}
               </button>
               {plan ? (
-                <button type="button" className="icon-btn plan-more" aria-label="Share and save" onClick={() => { setMenuOpen(true); setSaving(false) }}>
-                  <Share2 size={16} />
-                </button>
+                <Tip label="Share & save">
+                  <button type="button" className="icon-btn plan-more" aria-label="Share and save" onClick={() => { setMenuOpen(true); setSaving(false) }}>
+                    <Share2 size={16} />
+                  </button>
+                </Tip>
               ) : null}
             </div>
             {status ? <p className="plan-status" role="status">{status}</p> : null}
@@ -566,12 +680,16 @@ export function PlannerPage({ data }: { data: AppData }) {
                       <header>
                         <span>Day {day.day} · {FOCUS_LABEL[day.focus]}</span>
                         <div className="plan-day-icons">
-                          <button type="button" className="icon-btn no-print" aria-label={`Add exercise to day ${day.day}`} onClick={() => setAddFor(day.day)}>
-                            <Plus size={16} />
-                          </button>
-                          <button type="button" className="icon-btn icon-btn-accent no-print" aria-label={`Start workout, day ${day.day}`} onClick={() => startWorkout(day.day)}>
-                            <Play size={14} />
-                          </button>
+                          <Tip label="Add exercise">
+                            <button type="button" className="icon-btn no-print" aria-label={`Add exercise to day ${day.day}`} onClick={() => setAddFor(day.day)}>
+                              <Plus size={16} />
+                            </button>
+                          </Tip>
+                          <Tip label="Start workout">
+                            <button type="button" className="icon-btn icon-btn-accent no-print" aria-label={`Start workout, day ${day.day}`} onClick={() => startWorkout(day.day)}>
+                              <Play size={14} />
+                            </button>
+                          </Tip>
                         </div>
                       </header>
                       {day.exercises.map((slot) => {
@@ -589,12 +707,16 @@ export function PlannerPage({ data }: { data: AppData }) {
                                 {ex.primaryMuscles ? ` · ${listMuscles(data, ex.primaryMuscles)}` : ''}
                               </span>
                             </button>
-                            <button type="button" className="icon-btn no-print" aria-label={`Swap ${ex.name.en}`} onClick={() => setSwapFor({ day: day.day, slot: slot.slot, id: ex.id })}>
-                              <ArrowLeftRight size={14} />
-                            </button>
-                            <button type="button" className="icon-btn no-print" aria-label={`Remove ${ex.name.en}`} onClick={() => patch(applyRemove(plan, day.day, slot.slot))}>
-                              <Trash2 size={14} />
-                            </button>
+                            <Tip label="Swap exercise">
+                              <button type="button" className="icon-btn no-print" aria-label={`Swap ${ex.name.en}`} onClick={() => setSwapFor({ day: day.day, slot: slot.slot, id: ex.id })}>
+                                <ArrowLeftRight size={14} />
+                              </button>
+                            </Tip>
+                            <Tip label="Remove">
+                              <button type="button" className="icon-btn no-print" aria-label={`Remove ${ex.name.en}`} onClick={() => patch(applyRemove(plan, day.day, slot.slot))}>
+                                <Trash2 size={14} />
+                              </button>
+                            </Tip>
                           </div>
                         )
                       })}

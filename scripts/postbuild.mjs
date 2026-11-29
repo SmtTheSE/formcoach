@@ -116,6 +116,6 @@ writeFileSync(
     .map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmod}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`,
 )
-writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /sketches\n\nSitemap: ${SITE}sitemap.xml\n`)
+writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`)
 
 console.log(`postbuild: CSP (${allHashes.size} inline script hashes), _headers, _redirects, sitemap (${urls.length} urls) for ${SITE}`)

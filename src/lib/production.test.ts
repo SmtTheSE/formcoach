@@ -28,9 +28,8 @@ describe('production readiness: licensing', () => {
     }
   })
 
-  it('keeps the CC0 model licence next to the 3D models', () => {
-    expect(existsSync(resolve(root, 'public/models/LICENSE-Quaternius-CC0.txt'))).toBe(true)
-    expect(readFileSync(resolve(root, 'public/models/LICENSE-Quaternius-CC0.txt'), 'utf8')).toMatch(/CC0/)
+  it('ships no leftover 3D model files', () => {
+    expect(existsSync(resolve(root, 'public/models'))).toBe(false)
   })
 })
 
