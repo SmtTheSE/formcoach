@@ -130,6 +130,18 @@ export function CreditsPage({ data }: { data: AppData }) {
       </div>
 
       <div className="panel">
+        <h2>Wikimedia Commons (hand-approved)</h2>
+        <p>
+          A scraper (<span className="mono">scripts/fetch-wikimedia.py</span>) searches{' '}
+          <a href="https://commons.wikimedia.org" target="_blank" rel="noreferrer">
+            Wikimedia Commons
+          </a>{' '}
+          for exercise photos licensed CC0, public domain, CC BY or CC BY-SA, and drops anything non-commercial or
+          no-derivatives. Only files approved by hand are added; each keeps its author and licence, shown with the image.
+        </p>
+      </div>
+
+      <div className="panel">
         <h2>Sources we do not use</h2>
         <p>
           <strong>ExerciseDB</strong> (AscendAPI) forbids caching, bulk download, and redistribution of its media — see

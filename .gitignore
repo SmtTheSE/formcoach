@@ -28,3 +28,6 @@ dist-ssr
 *.tsbuildinfo
 
 __pycache__/
+
+# Generated Wikimedia review page
+scripts/cache/wikimedia-review.html

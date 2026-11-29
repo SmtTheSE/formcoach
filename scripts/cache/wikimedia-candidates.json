@@ -1,0 +1,175 @@
+{
+ "1-leg-box-squat": {
+  "name": "1 Leg Box Squat",
+  "candidates": []
+ },
+ "1-arm-half-kneeling-lat-pulldown": {
+  "name": "1-Arm Half-Kneeling Lat Pulldown",
+  "candidates": []
+ },
+ "2-handed-kettlebell-swing": {
+  "name": "2 Handed Kettlebell Swing",
+  "candidates": []
+ },
+ "3008-abdominal-crunch": {
+  "name": "3008 Abdominal Crunch",
+  "candidates": []
+ },
+ "90-90-hip-switches": {
+  "name": "90/90 Hip Switches",
+  "candidates": []
+ },
+ "abdominal-crunch": {
+  "name": "Abdominal Crunch",
+  "candidates": []
+ },
+ "abdominal-draw-in": {
+  "name": "Abdominal Draw-In",
+  "candidates": []
+ },
+ "abdominal-stabilization": {
+  "name": "Abdominal Stabilization",
+  "candidates": []
+ },
+ "active-hang": {
+  "name": "Active Hang",
+  "candidates": []
+ },
+ "alternate-back-lunges": {
+  "name": "Alternate back lunges",
+  "candidates": []
+ },
+ "alternate-walking": {
+  "name": "Alternate Walking",
+  "candidates": []
+ },
+ "alternating-high-cable-row": {
+  "name": "Alternating High Cable Row",
+  "candidates": []
+ },
+ "alternative-db-gorilla-rows": {
+  "name": "Alternative DB Gorilla rows",
+  "candidates": []
+ },
+ "approach-jump": {
+  "name": "Approach Jump",
+  "candidates": []
+ },
+ "arm-and-neck-stretch": {
+  "name": "Arm and neck stretch",
+  "candidates": []
+ },
+ "arm-raises-t-y-i": {
+  "name": "Arm Raises (T/Y/I)",
+  "candidates": []
+ },
+ "arnold-shoulder-press": {
+  "name": "Arnold Shoulder Press",
+  "candidates": []
+ },
+ "australian-pull-ups": {
+  "name": "Australian pull-ups",
+  "candidates": [
+   {
+    "title": "File:Outdoor-Fitness in Berlin-Marzahn (Stangen für Australian Pull Ups) an der Neue Wuhle.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Outdoor-Fitness_in_Berlin-Marzahn_(Stangen_f%C3%BCr_Australian_Pull_Ups)_an_der_Neue_Wuhle.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Outdoor-Fitness_in_Berlin-Marzahn_%28Stangen_f%C3%BCr_Australian_Pull_Ups%29_an_der_Neue_Wuhle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Outdoor-Fitness_in_Berlin-Marzahn_%28Stangen_f%C3%BCr_Australian_Pull_Ups%29_an_der_Neue_Wuhle.jpg/960px-Outdoor-Fitness_in_Berlin-Marzahn_%28Stangen_f%C3%BCr_Australian_Pull_Ups%29_an_der_Neue_Wuhle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 6000,
+    "height": 4000,
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Singlespeedfahrer",
+    "score": 1.0
+   }
+  ]
+ },
+ "bag-training": {
+  "name": "Bag training",
+  "candidates": []
+ },
+ "band-pull-apart-with-external-rotation": {
+  "name": "Band pull-apart with external rotation",
+  "candidates": []
+ },
+ "banded-clamshell": {
+  "name": "Banded Clamshell",
+  "candidates": []
+ },
+ "banded-front-raise": {
+  "name": "Banded Front Raise",
+  "candidates": []
+ },
+ "banded-scapular-retraction": {
+  "name": "Banded Scapular Retraction",
+  "candidates": []
+ },
+ "banded-shoulder-drills": {
+  "name": "Banded Shoulder Drills",
+  "candidates": []
+ },
+ "barbell-hack-squats": {
+  "name": "Barbell Hack Squats",
+  "candidates": []
+ },
+ "barbell-romanian-deadlift-rdl": {
+  "name": "Barbell Romanian Deadlift (RDL)",
+  "candidates": []
+ },
+ "barbell-row-overhand": {
+  "name": "Barbell Row (Overhand)",
+  "candidates": []
+ },
+ "barbell-row-underhand": {
+  "name": "Barbell Row (Underhand)",
+  "candidates": []
+ },
+ "barbell-row-underhand-custom": {
+  "name": "Barbell Row (Underhand) (Custom)",
+  "candidates": []
+ },
+ "barbell-silverback-shrug": {
+  "name": "Barbell Silverback Shrug",
+  "candidates": []
+ },
+ "bayesian-curl": {
+  "name": "Bayesian Curl",
+  "candidates": []
+ },
+ "bear-crawl-pull-through": {
+  "name": "Bear crawl pull through",
+  "candidates": []
+ },
+ "bear-walk-2": {
+  "name": "Bear Walk 2",
+  "candidates": []
+ },
+ "behind-the-back-cable-lateral-raise": {
+  "name": "Behind the Back Cable Lateral Raise",
+  "candidates": []
+ },
+ "bench-dips-on-floor-hd": {
+  "name": "Bench Dips On Floor HD",
+  "candidates": []
+ },
+ "bench-press-custom": {
+  "name": "Bench Press (Custom)",
+  "candidates": []
+ },
+ "bench-press-isometric": {
+  "name": "Bench Press Isometric",
+  "candidates": []
+ },
+ "bent-over-cable-flye": {
+  "name": "Bent over Cable Flye",
+  "candidates": []
+ },
+ "biceps-curl-machine": {
+  "name": "Biceps Curl Machine",
+  "candidates": []
+ },
+ "biceps-curls-with-dumbbell-custom": {
+  "name": "Biceps Curls With Dumbbell (Custom)",
+  "candidates": []
+ }
+}

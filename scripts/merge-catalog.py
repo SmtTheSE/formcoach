@@ -63,6 +63,14 @@ SOURCES = {
         "note": "AI-generated start/end WebP frames, public domain. Not coaching or medical advice.",
         "commit": OI_SHA,
     },
+    "wikimedia": {
+        "id": "wikimedia",
+        "label": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org",
+        "license": "Per file (CC0, public domain, CC BY, CC BY-SA)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+        "note": "Hand-approved files only (scripts/wikimedia-approved.json). Author and licence are kept on each row.",
+    },
     "wger": {
         "id": "wger",
         "label": "wger Workout Manager",
@@ -494,8 +502,25 @@ def build_similar(exercises: list[dict]) -> dict:
     return out
 
 
+def load_wikimedia() -> dict:
+    """Approved Wikimedia Commons images: exercise id -> candidate (from the review cache)."""
+    approved_path = ROOT / "scripts/wikimedia-approved.json"
+    cache_path = ROOT / "scripts/cache/wikimedia-candidates.json"
+    if not approved_path.exists() or not cache_path.exists():
+        return {}
+    approved = json.loads(approved_path.read_text())
+    cache = json.loads(cache_path.read_text())
+    out = {}
+    for eid, title in approved.items():
+        for c in (cache.get(eid) or {}).get("candidates") or []:
+            if c.get("title") == title:
+                out[eid] = c
+    return out
+
+
 def build():
     existing = empty_base()
+    wikimedia = load_wikimedia()
     fedb = load_json(CACHE / "fedb-exercises.json")
     ever = load_json(CACHE / "everkinetic-exercises.json")
     oi_wrap = load_json(CACHE / "open-illust.json")
@@ -961,6 +986,27 @@ def build():
             clean_syn.append(s.replace("_", " "))
         if clean_syn:
             row["synonyms"] = clean_syn[:12]
+        wm = wikimedia.get(eid)
+        if wm and not media:
+            sources.append(source_entry("wikimedia", "media", {
+                "license": wm["license"],
+                "licenseUrl": wm["licenseUrl"],
+                "author": wm.get("author") or "",
+            }))
+            media = {
+                "kind": "image",
+                "source": "wikimedia",
+                "license": wm["license"],
+                "licenseUrl": wm["licenseUrl"],
+                "credit": f"{wm.get('author') or 'Unknown author'} / Wikimedia Commons, {wm['license']}",
+                "author": wm.get("author") or "",
+                "frames": [wm.get("thumb") or wm["url"]],
+                "poster": wm.get("thumb") or wm["url"],
+                "page": wm.get("page"),
+                "local": False,
+            }
+            row["hasShowcase"] = True
+            row["mediaKind"] = "image"
         row["sources"] = sources
         if media:
             row["media"] = media

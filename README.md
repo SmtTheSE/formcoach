@@ -35,6 +35,17 @@ python3 scripts/build-preview.py                                          # firs
 python3 scripts/check-media.py                                            # HEAD/GET every remote URL; repair or drop failures
 ```
 
+### Wikimedia Commons (optional, review-first)
+
+```bash
+python3 scripts/fetch-wikimedia.py --limit 50   # search Commons for rows without a studio render
+open scripts/cache/wikimedia-review.html        # look at the candidates
+# copy good lines into scripts/wikimedia-approved.json, e.g. {"goblet-squat": "File:Goblet squat.jpg"}
+FORMCOACH_SOURCES=/tmp/ex-sources python3 scripts/merge-catalog.py && python3 scripts/build-preview.py
+```
+
+Only CC0, public-domain, CC BY and CC BY-SA files are kept (NC/ND dropped); a file must match the exercise name in its title and sit in a fitness context. Approved images show in the drawer's credited Reference panel. Commons rate-limits automated search, so the scraper backs off (Retry-After) and resumes from its cache.
+
 `merge-catalog.py` exits without writing if any row or media item carries a non-commercial (NC) licence, and the Dataset page shows that check.
 
 ## How to run

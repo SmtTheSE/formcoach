@@ -844,38 +844,36 @@ html[data-motion="off"] *::after {
   opacity: 0;
 }
 .media-loop img:first-child { opacity: 1; }
-/* 0.9s hold + 0.15s crossfade each way = 2.1s cycle */
-.media-loop.is-running img:first-child {
-  animation: formcoach-fade-a 2.1s ease-in-out infinite, formcoach-ken-a 2.1s ease-in-out infinite;
+/*
+ * Smooth start/end loop: the first frame stays fully opaque underneath and the
+ * later frames fade in over it, so the picture never dims mid-crossfade.
+ * Two frames: hold 0.9s, ease 0.55s, hold 0.9s, ease back (2.9s).
+ * Three frames: start -> mid -> end -> mid -> start (3.6s).
+ */
+.media-loop img { will-change: opacity; backface-visibility: hidden; }
+.media-loop.is-running img:nth-child(2):last-child {
+  animation: formcoach-loop-2 2.9s infinite;
 }
-.media-loop.is-running img:nth-child(2) {
-  animation: formcoach-fade-b 2.1s ease-in-out infinite, formcoach-ken-b 2.1s ease-in-out infinite;
+.media-loop.is-running img:nth-child(2):not(:last-child) {
+  animation: formcoach-loop-3b 3.6s infinite;
 }
 .media-loop.is-running img:nth-child(3) {
-  animation: formcoach-fade-c 3.15s ease-in-out infinite;
+  animation: formcoach-loop-3c 3.6s infinite;
 }
-@keyframes formcoach-fade-a {
-  0%, 42.8% { opacity: 1; }
-  50%, 92.8% { opacity: 0; }
-  100% { opacity: 1; }
-}
-@keyframes formcoach-fade-b {
-  0%, 42.8% { opacity: 0; }
-  50%, 92.8% { opacity: 1; }
+@keyframes formcoach-loop-2 {
+  0%, 31% { opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  50%, 81% { opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
   100% { opacity: 0; }
 }
-@keyframes formcoach-fade-c {
-  0%, 30% { opacity: 0; }
-  40%, 60% { opacity: 1; }
-  70%, 100% { opacity: 0; }
+@keyframes formcoach-loop-3b {
+  0%, 12% { opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  27%, 73% { opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  88%, 100% { opacity: 0; }
 }
-@keyframes formcoach-ken-a {
-  0%, 42% { transform: scale(1); }
-  100% { transform: scale(1.05); }
-}
-@keyframes formcoach-ken-b {
-  0%, 42% { transform: scale(1.05); }
-  100% { transform: scale(1); }
+@keyframes formcoach-loop-3c {
+  0%, 35% { opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  45%, 55% { opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  65%, 100% { opacity: 0; }
 }
 html[data-motion="off"] .media-loop img,
 html[data-motion="off"] .media-video video {
@@ -902,8 +900,6 @@ html[data-motion="off"] .media-loop img:not(:first-child) { opacity: 0; }
   from { transform: scale(1); }
   to { transform: scale(1.07); }
 }
-html[data-motion="on"] .media-loop.is-pending img:first-child,
-html[data-motion="on"] img.is-pending-motion,
 html[data-motion="on"] .media-video.is-waiting video {
   animation: formcoach-ken-poster 3.6s ease-in-out infinite alternate;
 }

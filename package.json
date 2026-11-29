@@ -14,6 +14,7 @@
     "check-media": "python3 scripts/check-media.py",
     "preview-data": "python3 scripts/build-preview.py",
     "fetch-sources": "python3 scripts/fetch-sources.py",
+    "wikimedia": "python3 scripts/fetch-wikimedia.py",
     "catalog": "python3 scripts/merge-catalog.py && python3 scripts/build-preview.py"
   },
   "dependencies": {

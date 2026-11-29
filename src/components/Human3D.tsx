@@ -8,16 +8,26 @@ type StageModule = typeof import('../lib/stage3d')
 let stageModule: Promise<StageModule> | null = null
 const loadStage = () => (stageModule ??= import('../lib/stage3d'))
 
-// One loop renders every visible, animating figure at ~30 fps.
+// One loop renders every visible, animating figure in step with the display.
+// Each figure's pose comes from the clock, so frames stay evenly spaced; if a
+// frame's work runs long, drop to every other frame (an even half rate) rather
+// than skipping irregularly.
 type Job = (now: number) => void
 const jobs = new Set<Job>()
 let raf = 0
-let last = 0
+let frameNo = 0
+let halfRate = false
+let slowFrames = 0
 function tick(now: number) {
   raf = jobs.size ? requestAnimationFrame(tick) : 0
-  if (now - last < 32) return
-  last = now
+  frameNo += 1
+  if (halfRate && frameNo % 2) return
+  const t0 = performance.now()
   jobs.forEach((j) => j(now))
+  const spent = performance.now() - t0
+  slowFrames = spent > 9 ? slowFrames + 1 : Math.max(0, slowFrames - 1)
+  if (!halfRate && slowFrames > 20) halfRate = true
+  if (halfRate && slowFrames === 0 && spent < 4) halfRate = false
 }
 function addJob(j: Job) {
   jobs.add(j)
