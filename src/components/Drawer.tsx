@@ -68,8 +68,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
             <LoopingClip exercise={exercise} character={character} />
           </div>
           <p className="muted" style={{ margin: '-4px 16px 0', fontSize: 12 }}>
-            FormCoach sketch · {sketchFor(exercise).template.label}. Red areas show the muscles doing the work; the faint
-            figure is the end position.
+            FormCoach 3D · {sketchFor(exercise).template.label}. Red areas show the muscles doing the work.
           </p>
           <div style={{ margin: '0 16px 12px' }}>
             <ReferenceMedia exercise={exercise} />

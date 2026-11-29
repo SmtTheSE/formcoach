@@ -4,7 +4,7 @@ import { hasReferenceMedia, mediaFrames, mediaPoster, mediaVideoUrl } from '../l
 import { useAppContext } from '../lib/context'
 import { loopCanAnimate } from '../lib/media-motion'
 import type { Character, Exercise } from '../lib/types'
-import { Sketch } from './Sketch'
+import { Human3D } from './Human3D'
 
 type Props = {
   exercise: Exercise
@@ -297,17 +297,19 @@ function AutoVideo({
   )
 }
 
-/** Primary visual: the original FormCoach sketch animation. */
+/** Primary visual: the FormCoach 3D figure (SVG sketch while loading or without WebGL). */
 export function ExerciseMedia({ exercise, character, className, forceStill, alt, detail = false }: Props) {
   const { motion } = useAppContext()
+  const thumb = Boolean(className?.includes('table-thumb'))
   return (
-    <Sketch
+    <Human3D
       exercise={exercise}
       character={character}
-      animate={motion && !forceStill}
+      animate={motion && !forceStill && !thumb}
       className={className}
       label={alt}
       detail={detail}
+      resolution={thumb ? 128 : undefined}
     />
   )
 }

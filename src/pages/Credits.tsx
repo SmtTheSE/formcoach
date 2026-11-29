@@ -40,6 +40,20 @@ export function CreditsPage({ data }: { data: AppData }) {
         <h2>Sources we use</h2>
         <dl>
           <div className="meta-row">
+            <dt>
+              <a href="https://quaternius.com/packs/universalbasecharacters.html" target="_blank" rel="noreferrer">
+                Quaternius
+              </a>
+            </dt>
+            <dd>
+              3D human models (Universal Base Characters, Standard edition).{' '}
+              <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">
+                CC0 1.0
+              </a>
+              . Posed and animated by FormCoach.
+            </dd>
+          </div>
+          <div className="meta-row">
             <dt>FormCoach</dt>
             <dd>
               Sketch animations, muscle map, and application code. Original work, generated in the browser from

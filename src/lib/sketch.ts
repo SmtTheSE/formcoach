@@ -121,8 +121,8 @@ export const TEMPLATES: Record<string, Template> = {
   bridge: {
     id: 'bridge',
     label: 'Glute bridge',
-    a: { anchor: 'ankle', at: [156, GROUND], torso: 178, head: 0, ua: 178, fa: 178, th: -52, sh: 100 },
-    b: { anchor: 'ankle', at: [156, GROUND], torso: 141, head: 20, ua: 172, fa: 178, th: -2, sh: 100 },
+    a: { anchor: 'ankle', at: [156, GROUND], torso: 178, head: 0, ua: -2, fa: -2, th: -52, sh: 100 },
+    b: { anchor: 'ankle', at: [156, GROUND], torso: 141, head: 20, ua: 2, fa: -2, th: -2, sh: 100 },
     scenery: 'floor',
     focus: ['legs'],
   },
@@ -169,8 +169,8 @@ export const TEMPLATES: Record<string, Template> = {
   plank: {
     id: 'plank',
     label: 'Plank',
-    a: { anchor: 'hand', at: [68, GROUND], torso: 191, head: 0, ua: 70, fa: 0, th: 11, sh: 11, foot: 100 },
-    b: { anchor: 'hand', at: [68, GROUND], torso: 189, head: -6, ua: 72, fa: 0, th: 9, sh: 9, foot: 100 },
+    a: { anchor: 'hand', at: [42, GROUND], torso: 191, head: 0, ua: 70, fa: 180, th: 11, sh: 11, foot: 100 },
+    b: { anchor: 'hand', at: [42, GROUND], torso: 189, head: -6, ua: 72, fa: 180, th: 9, sh: 9, foot: 100 },
     scenery: 'mat',
     focus: ['torso'],
     period: 3.6,
@@ -210,8 +210,8 @@ export const TEMPLATES: Record<string, Template> = {
   dip: {
     id: 'dip',
     label: 'Dip',
-    a: { anchor: 'hand', at: [100, 104], torso: -90, ua: 90, fa: 90, th: 100, sh: 150 },
-    b: { anchor: 'hand', at: [100, 104], torso: -76, ua: 140, fa: 46, th: 104, sh: 152 },
+    a: { anchor: 'hand', at: [100, 72], torso: -90, ua: 90, fa: 90, th: 100, sh: 150 },
+    b: { anchor: 'hand', at: [100, 72], torso: -76, ua: 140, fa: 46, th: 104, sh: 152 },
     scenery: 'dipbars',
     focus: ['arms'],
   },

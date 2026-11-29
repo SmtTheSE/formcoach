@@ -66,9 +66,9 @@ function SceneryShape({ kind }: { kind: Scenery }) {
     case 'dipbars':
       return (
         <g className="sk-scn">
-          <rect className="sk-steel" x="128" y="104" width="5" height={GROUND - 104} />
+          <rect className="sk-steel" x="128" y="72" width="5" height={GROUND - 72} />
           <rect className="sk-steel" x="120" y={GROUND - 4} width="22" height="4" rx="2" />
-          <rect className="sk-bar" x="62" y="103" width="76" height="4" rx="2" />
+          <rect className="sk-bar" x="62" y="71" width="76" height="4" rx="2" />
         </g>
       )
     case 'box':

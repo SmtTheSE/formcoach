@@ -1,4 +1,4 @@
-import { Sketch } from '../components/Sketch'
+import { Human3D } from '../components/Human3D'
 import { useAppContext } from '../lib/context'
 import { TEMPLATES } from '../lib/sketch'
 import type { Exercise } from '../lib/types'
@@ -62,12 +62,12 @@ export function SketchesPage() {
     <div className="content">
       <div className="page-head">
         <h1 className="page-title">Sketch templates</h1>
-        <p className="page-sub">All {Object.keys(TEMPLATES).length} FormCoach motion templates, with the faint end position shown behind.</p>
+        <p className="page-sub">All {Object.keys(TEMPLATES).length} FormCoach motion templates on the 3D figure.</p>
       </div>
       <div className="sketch-gallery">
         {Object.keys(TEMPLATES).map((id) => (
           <figure key={id}>
-            <Sketch exercise={sample(id)} character={character} animate={motion} detail />
+            <Human3D exercise={sample(id)} character={character} animate={motion} detail />
             <figcaption>
               <strong>{TEMPLATES[id]!.label}</strong> <span className="mono muted">{id}</span>
             </figcaption>

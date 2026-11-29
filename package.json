@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "FormCoach \u2014 exercise library and rule-based workout planner with original sketch animations.",
+  "description": "FormCoach — exercise library and rule-based workout planner with original sketch animations.",
   "scripts": {
     "dev": "vite",
     "build": "python3 scripts/build-preview.py && tsc -b && vite build",
@@ -23,7 +23,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
-    "recharts": "^3.11.2"
+    "recharts": "^3.11.2",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -32,6 +33,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.1",
     "oxlint": "^1.94.0",
