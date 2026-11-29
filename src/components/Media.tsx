@@ -310,9 +310,10 @@ export function ExerciseMedia({
   const mediaClass = showStillBadge ? undefined : className
 
   if (!hasShowcase(exercise) && !poster && frames.length === 0 && !videoUrl) {
+    const compact = Boolean(className?.includes('table-thumb'))
     return (
-      <span className={`media-placeholder ${className ?? ''}`} aria-hidden>
-        <span>No showcase</span>
+      <span className={`media-placeholder ${className ?? ''}`} aria-hidden title="No showcase">
+        {compact ? null : <span>No showcase</span>}
       </span>
     )
   }

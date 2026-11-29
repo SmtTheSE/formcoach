@@ -195,10 +195,10 @@ export function Shell({ data }: { data: AppData | null }) {
             <span className="crumbs-sep">/</span>
             <strong>{crumb}</strong>
           </nav>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
-            <button type="button" className="btn" onClick={() => setSearchOpen(true)}>
+          <div className="topbar-actions">
+            <button type="button" className="btn search-btn" onClick={() => setSearchOpen(true)}>
               <Search size={16} strokeWidth={1.75} />
-              Search
+              <span className="btn-label">Search</span>
               <span className="kbd">⌘K</span>
             </button>
             <div className="seg" role="group" aria-label="Character artwork">
@@ -231,7 +231,7 @@ export function Shell({ data }: { data: AppData | null }) {
               aria-label={`Motion: ${motion ? 'on' : 'off'}. ${motion ? 'Turn off' : 'Turn on'} animations.`}
             >
               <Activity size={16} strokeWidth={1.75} />
-              Motion {motion ? 'On' : 'Off'}
+              <span className="btn-label">Motion {motion ? 'On' : 'Off'}</span>
             </button>
             <button
               type="button"
