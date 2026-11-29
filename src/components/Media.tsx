@@ -217,7 +217,11 @@ function AutoVideo({
   const active = inView || Boolean(priority || eager)
 
   function tryPlay(el: HTMLVideoElement) {
+    // Safari will not resume autoplay after pause unless the element is muted + playsInline.
     bindVideoEl(el)
+    el.muted = true
+    el.defaultMuted = true
+    el.playsInline = true
     const run = el.play()
     if (run) {
       void run.then(() => {
@@ -236,6 +240,12 @@ function AutoVideo({
     bindVideoEl(el)
     if (!motion || !active) {
       el.pause()
+      try {
+        if (el.readyState >= 1) el.currentTime = 0
+      } catch {
+        // Some engines reject a seek on a newly attached element.
+      }
+      setPlaying(false)
       return
     }
     if (el.readyState >= 2) tryPlay(el)
@@ -263,6 +273,9 @@ function AutoVideo({
         width={width}
         height={height}
         aria-label={alt}
+        onLoadedData={(e) => {
+          if (motion && active) tryPlay(e.currentTarget)
+        }}
         onCanPlay={(e) => {
           if (motion && active) tryPlay(e.currentTarget)
         }}
@@ -276,6 +289,9 @@ function AutoVideo({
         }}
         onClick={retry}
       />
+      {!motion && poster ? (
+        <img className="media-still-poster" src={poster} alt="" aria-hidden />
+      ) : null}
       {waiting && <span className="media-shimmer" aria-hidden />}
       {blocked && (
         <button type="button" className="media-play-badge" onClick={retry} aria-label={`Play ${alt}`}>
