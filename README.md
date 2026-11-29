@@ -10,9 +10,9 @@ A static exercise library and **rule-based** workout planner. The catalog is a m
 
 ## Features
 
-- **Library** — the merged catalog in a sortable table or a 2-column mobile grid. Search is ranked (exact and prefix first). Filter by muscle, equipment, and whether a row has a showcase.
-- **Showcases** — official RepDB 960×960 H.264 clips where we have them; otherwise start/end illustration loops (CSS crossfade) or stills from Everkinetic, Open Exercise Illustrations, or wger, lazy-loaded from jsDelivr or wger. Reduced-motion users get the first frame.
-- **Planner** — programs every planner-ready row (equipment and muscles present), not only the original 30. Swap a movement, share the plan as a URL, or print it.
+- **Library** — the merged catalog in a virtualized sortable table or a virtualized 2-column mobile grid. The default view is the 917 rows that have a visual; a **Show all (2,658)** toggle (persisted as `?show=all` in the URL) reveals the rest. Search is ranked (exact and prefix first). Filter by muscle, equipment, and whether a row has a showcase.
+- **Showcases** — official RepDB 960×960 H.264 clips where we have them; otherwise start/end illustration loops (CSS crossfade) or stills from Everkinetic, Open Exercise Illustrations, or wger, lazy-loaded from jsDelivr or wger. Videos autoplay (muted, looping) when on screen; start/end loops crossfade about every 0.9s. A Motion toggle (on by default) can pause them; reduced-motion is honoured unless the toggle is turned on. Still-image rows are labelled and sorted after animated ones. Failed images never show a broken-image icon. Detail-drawer media loads eagerly.
+- **Planner** — programs every planner-ready row (equipment and muscles present), not only the original 30, and prefers exercises that have a visual. Swap a movement, share the plan as a URL, or print it.
 - **Dataset & Credits** — source counts, licences, and the rows we refused to import (undocumented free-exercise-db photographs; ExerciseDB terms forbid redistribution).
 - **Insights** — coverage computed from the merged JSON (video, loop, still, none).
 
@@ -74,6 +74,7 @@ The site is fully static. `HashRouter` keeps client routes working on GitHub Pag
 ```bash
 python3 scripts/prepare-data.py   # original RepDB pack → scripts/cache/repdb-app-data.json (first import)
 python3 scripts/merge-catalog.py  # merge open sources into public/data/app-data.json
+python3 scripts/check-media.py    # HEAD/GET every remote URL; repair or drop failures
 ```
 
 ## How to run

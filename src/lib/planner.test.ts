@@ -134,6 +134,22 @@ describe('buildPlan', () => {
   })
 })
 
+
+describe('visual preference', () => {
+  it('prefers exercises that have a visual when filling a plan', () => {
+    const plan = buildPlan(exercises, {
+      goal: 'hypertrophy',
+      preset: 'full_gym',
+      days: 4,
+      minutes: 45,
+    })
+    const ids = plan.week.flatMap((d) => d.exercises.map((s) => s.exerciseId))
+    const withVisual = ids.filter((id) => exercises.find((e) => e.id === id)?.hasShowcase).length
+    expect(ids.length).toBeGreaterThan(0)
+    expect(withVisual).toBe(ids.length)
+  })
+})
+
 describe('swapOptions', () => {
   it('prefers same-pattern, shared-primary alternatives', () => {
     const options = swapOptions(exercises, 'bicep-curl', 'full_gym', data.similar['bicep-curl'], 4)
