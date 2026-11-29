@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, LayoutGrid, Table2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, LayoutGrid, Play, Search, SlidersHorizontal, Table2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ExerciseDrawer } from '../components/Drawer'
@@ -7,6 +7,8 @@ import { useAppContext } from '../lib/context'
 import { searchExercises } from '../lib/data'
 import { labelOf } from '../lib/format'
 import { isFull } from '../lib/assets'
+import { bodyIcon, equipmentIcon } from '../lib/icons'
+import { DESKTOP_MIN, useMinWidth } from '../lib/hooks'
 import type { AnimationFilter, AppData, Exercise, LibraryView } from '../lib/types'
 
 type Col = 'name' | 'category' | 'bodyPart' | 'equipment' | 'difficulty' | 'met' | 'coverage'
@@ -14,7 +16,9 @@ type Col = 'name' | 'category' | 'bodyPart' | 'equipment' | 'difficulty' | 'met'
 export function LibraryPage({ data }: { data: AppData }) {
   const { character } = useAppContext()
   const [params, setParams] = useSearchParams()
+  const wide = useMinWidth(DESKTOP_MIN)
   const [view, setView] = useState<LibraryView>('table')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [muscle, setMuscle] = useState('')
   const [equipment, setEquipment] = useState('')
@@ -30,10 +34,18 @@ export function LibraryPage({ data }: { data: AppData }) {
 
   const rows = useMemo(() => {
     const copy = [...filtered]
+    if (!wide) {
+      copy.sort((a, b) => {
+        const cov = Number(Boolean(b.animation)) - Number(Boolean(a.animation))
+        if (cov) return cov
+        return a.name.en.localeCompare(b.name.en)
+      })
+      return copy
+    }
     const dir = sort.dir === 'asc' ? 1 : -1
     copy.sort((a, b) => compare(a, b, sort.col) * dir)
     return copy
-  }, [filtered, sort])
+  }, [filtered, sort, wide])
 
   const openId = params.get('e')
   const open = data.exercises.find((e) => e.id === openId)
@@ -65,7 +77,164 @@ export function LibraryPage({ data }: { data: AppData }) {
 
   return (
     <div className="content">
-      <div className="page-head">
+      <label className="ios-search">
+        <Search size={16} strokeWidth={2} aria-hidden />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search"
+          aria-label="Search exercises"
+        />
+        {query && (
+          <button type="button" className="ios-icon-btn" style={{ width: 32, height: 32 }} onClick={() => setQuery('')} aria-label="Clear search">
+            <X size={16} />
+          </button>
+        )}
+      </label>
+      <div className="ios-chips" role="toolbar" aria-label="Quick filters">
+        <button
+          type="button"
+          className={`ios-chip${animation === 'yes' ? ' active' : ''}`}
+          aria-label="Has footage"
+          aria-pressed={animation === 'yes'}
+          onClick={() => setAnimation((v) => (v === 'yes' ? 'all' : 'yes'))}
+        >
+          <Play size={20} strokeWidth={1.75} fill={animation === 'yes' ? 'currentColor' : 'none'} />
+        </button>
+        {([
+          ['pectoralis_major', 'Chest', 'chest'],
+          ['latissimus_dorsi', 'Lats', 'back'],
+          ['quadriceps', 'Quads', 'upper_legs'],
+          ['biceps_brachii', 'Biceps', 'upper_arms'],
+          ['rectus_abdominis', 'Abs', 'core'],
+        ] as const).map(([id, label, part]) => {
+          const Icon = bodyIcon(part)
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`ios-chip${muscle === id ? ' active' : ''}`}
+              aria-label={label}
+              aria-pressed={muscle === id}
+              onClick={() => setMuscle((v) => (v === id ? '' : id))}
+            >
+              <Icon size={20} strokeWidth={1.75} />
+            </button>
+          )
+        })}
+        {(['bodyweight', 'dumbbell'] as const).map((id) => {
+          const Icon = equipmentIcon(id)
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`ios-chip${equipment === id ? ' active' : ''}`}
+              aria-label={id === 'bodyweight' ? 'Bodyweight' : 'Dumbbell'}
+              aria-pressed={equipment === id}
+              onClick={() => setEquipment((v) => (v === id ? '' : id))}
+            >
+              <Icon size={20} strokeWidth={1.75} />
+            </button>
+          )
+        })}
+        <button type="button" className="ios-chip" aria-label="More filters" onClick={() => setFiltersOpen(true)}>
+          <SlidersHorizontal size={20} strokeWidth={1.75} />
+        </button>
+      </div>
+
+      {!wide && rows.length > 0 && (
+        <div className="ios-grid">
+          {rows.map((e) => {
+            const Body = bodyIcon(e.bodyPart)
+            const Equip = equipmentIcon(e.equipment)
+            return (
+              <button key={e.id} type="button" className="ios-card" onClick={() => openExercise(e.id)}>
+                <div className="ios-card-media">
+                  {isFull(e) ? (
+                    <ExerciseMedia exercise={e} character={character} sizes="50vw" />
+                  ) : (
+                    <span className="media-placeholder" style={{ width: '100%', height: '100%', flex: 'auto', border: 0, borderRadius: 0 }} aria-label="Name only" />
+                  )}
+                </div>
+                <div className="ios-card-name">{e.name.en}</div>
+                {isFull(e) ? (
+                  <div className="ios-card-icons">
+                    <Body size={14} strokeWidth={1.75} aria-label={labelOf(data, 'body_part', e.bodyPart)} />
+                    <Equip size={14} strokeWidth={1.75} aria-label={labelOf(data, 'equipment', e.equipment)} />
+                  </div>
+                ) : (
+                  <div className="ios-card-note">Name only</div>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {filtersOpen && (
+        <>
+          <button type="button" className="ios-sheet-backdrop" aria-label="Close filters" onClick={() => setFiltersOpen(false)} />
+          <div className="ios-sheet" role="dialog" aria-modal="true" aria-label="Filters">
+            <div className="ios-sheet-handle" />
+            <h2>Filters</h2>
+            <p className="ios-section-label">Footage</p>
+            <div className="ios-group">
+              {([['all', 'All'], ['yes', 'Has footage'], ['no', 'Name only']] as const).map(([id, label]) => (
+                <button key={id} type="button" className="ios-row" onClick={() => setAnimation(id)}>
+                  {label}
+                  {animation === id && <span className="ios-row-meta">Selected</span>}
+                </button>
+              ))}
+            </div>
+            <p className="ios-section-label">Category</p>
+            <div className="ios-group">
+              <button type="button" className="ios-row" onClick={() => setCategory('')}>
+                All{!category && <span className="ios-row-meta">Selected</span>}
+              </button>
+              {categories.map((id) => (
+                <button key={id} type="button" className="ios-row" onClick={() => setCategory(id)}>
+                  {labelOf(data, 'category', id)}
+                  {category === id && <span className="ios-row-meta">Selected</span>}
+                </button>
+              ))}
+            </div>
+            <p className="ios-section-label">Muscle</p>
+            <div className="ios-group">
+              <button type="button" className="ios-row" onClick={() => setMuscle('')}>
+                All{!muscle && <span className="ios-row-meta">Selected</span>}
+              </button>
+              {muscles.map((m) => (
+                <button key={m.id} type="button" className="ios-row" onClick={() => setMuscle(m.id)}>
+                  {m.name}
+                  {muscle === m.id && <span className="ios-row-meta">Selected</span>}
+                </button>
+              ))}
+            </div>
+            <p className="ios-section-label">Equipment</p>
+            <div className="ios-group">
+              <button type="button" className="ios-row" onClick={() => setEquipment('')}>
+                All{!equipment && <span className="ios-row-meta">Selected</span>}
+              </button>
+              {equipmentOptions.map((opt) => {
+                const Icon = equipmentIcon(opt.id)
+                return (
+                  <button key={opt.id} type="button" className="ios-row" onClick={() => setEquipment(opt.id)}>
+                    <Icon size={20} strokeWidth={1.75} />
+                    {opt.name}
+                    {equipment === opt.id && <span className="ios-row-meta">Selected</span>}
+                  </button>
+                )
+              })}
+            </div>
+            <button type="button" className="btn btn-primary" style={{ width: '100%', height: 44, marginTop: 8 }} onClick={() => setFiltersOpen(false)}>
+              Done
+            </button>
+          </div>
+        </>
+      )}
+
+      <div className="page-head desktop-only">
         <h1 className="page-title">Library</h1>
         <p className="page-sub">
           <span className="mono">{rows.length}</span> of <span className="mono">{data.exercises.length}</span>
@@ -76,7 +245,7 @@ export function LibraryPage({ data }: { data: AppData }) {
         </p>
       </div>
 
-      <div className="toolbar no-print">
+      <div className="toolbar no-print desktop-only">
         <input
           className="input search"
           type="search"
@@ -150,8 +319,8 @@ export function LibraryPage({ data }: { data: AppData }) {
         </div>
       )}
 
-      {view === 'table' && rows.length > 0 && (
-        <div className="table-wrap">
+      {wide && view === 'table' && rows.length > 0 && (
+        <div className="table-wrap desktop-only">
           <table className="data">
             <thead>
               <tr>
@@ -214,7 +383,7 @@ export function LibraryPage({ data }: { data: AppData }) {
         </div>
       )}
 
-      {view === 'grid' && rows.length > 0 && (
+      {wide && view === 'grid' && rows.length > 0 && (
         <div className="grid-cards">
           {rows.map((e) => (
             <button key={e.id} type="button" className="card" onClick={() => openExercise(e.id)}>

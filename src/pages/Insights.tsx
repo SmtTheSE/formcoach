@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { Flame, GitBranch, LayoutGrid, Percent, PersonStanding, Play } from 'lucide-react'
 import { labelOf, pct } from '../lib/format'
 import type { AppData } from '../lib/types'
 
@@ -52,7 +53,40 @@ export function InsightsPage({ data }: { data: AppData }) {
         </p>
       </div>
 
-      <div className="stat-grid">
+      <div className="ios-stats">
+        <div className="stat">
+          <Play size={22} strokeWidth={1.75} aria-hidden />
+          <div className="v">{ins.previewCount}</div>
+          <div className="k">Footage</div>
+        </div>
+        <div className="stat">
+          <LayoutGrid size={22} strokeWidth={1.75} aria-hidden />
+          <div className="v">{ins.catalogCount}</div>
+          <div className="k">Catalog</div>
+        </div>
+        <div className="stat">
+          <Percent size={22} strokeWidth={1.75} aria-hidden />
+          <div className="v">{pct(ins.share)}</div>
+          <div className="k">Share</div>
+        </div>
+        <div className="stat">
+          <PersonStanding size={22} strokeWidth={1.75} aria-hidden />
+          <div className="v">{ins.bodyweight}</div>
+          <div className="k">Bodyweight</div>
+        </div>
+        <div className="stat">
+          <Flame size={22} strokeWidth={1.75} aria-hidden />
+          <div className="v">{ins.met.min}–{ins.met.max}</div>
+          <div className="k">MET</div>
+        </div>
+        <div className="stat">
+          <GitBranch size={22} strokeWidth={1.75} aria-hidden />
+          <div className="v">{ins.relations.inside}/{ins.relations.total}</div>
+          <div className="k">Links</div>
+        </div>
+      </div>
+
+      <div className="stat-grid desktop-only">
         <div className="stat">
           <div className="k">With footage</div>
           <div className="v">{ins.previewCount}</div>

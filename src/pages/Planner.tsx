@@ -1,4 +1,4 @@
-import { Printer, Share2 } from 'lucide-react'
+import { Dumbbell, Flame, Minus, PersonStanding, Plus, Printer, Share2, StretchHorizontal, TrendingUp, Weight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ExerciseDrawer } from '../components/Drawer'
@@ -79,6 +79,111 @@ export function PlannerPage({ data }: { data: AppData }) {
           Rule-based, not a trained model. Uses the {data.meta.previewCount} fully described exercises only — the other{' '}
           {data.insights.manifestOnlyCount} catalog rows do not include equipment or programming fields.
         </p>
+      </div>
+
+
+      <div className="ios-plan">
+        <p className="ios-section-label">Goal</p>
+        <div className="ios-seg-icons" role="group" aria-label="Goal">
+          {([
+            ['strength', 'Strength', Dumbbell],
+            ['hypertrophy', 'Hypertrophy', TrendingUp],
+            ['fat_loss', 'Fat loss', Flame],
+            ['mobility', 'Mobility', StretchHorizontal],
+          ] as const).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              className={input.goal === id ? 'active' : undefined}
+              aria-label={label}
+              aria-pressed={input.goal === id}
+              onClick={() => update({ goal: id })}
+            >
+              <Icon size={22} strokeWidth={1.75} />
+            </button>
+          ))}
+        </div>
+        <p className="ios-section-label">Equipment</p>
+        <div className="ios-equip-toggles" role="group" aria-label="Equipment">
+          {([
+            ['full_gym', 'Full gym', Weight],
+            ['home_dumbbells', 'Home dumbbells', Dumbbell],
+            ['bodyweight', 'Bodyweight', PersonStanding],
+          ] as const).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              className={input.preset === id ? 'active' : undefined}
+              aria-label={label}
+              aria-pressed={input.preset === id}
+              onClick={() => update({ preset: id })}
+            >
+              <Icon size={22} strokeWidth={1.75} />
+            </button>
+          ))}
+        </div>
+        <p className="ios-section-label">Days</p>
+        <div className="ios-group">
+          <div className="ios-row">
+            Days
+            <div className="ios-stepper">
+              <button type="button" aria-label="Fewer days" onClick={() => update({ days: Math.max(2, input.days - 1) })}>
+                <Minus size={18} />
+              </button>
+              <span className="mono" aria-live="polite">{input.days}</span>
+              <button type="button" aria-label="More days" onClick={() => update({ days: Math.min(6, input.days + 1) })}>
+                <Plus size={18} />
+              </button>
+            </div>
+          </div>
+          <div className="ios-row">
+            Minutes
+            <div className="ios-stepper">
+              <button type="button" aria-label="Shorter session" onClick={() => update({ minutes: Math.max(30, input.minutes - 15) })}>
+                <Minus size={18} />
+              </button>
+              <span className="mono" aria-live="polite">{input.minutes}</span>
+              <button type="button" aria-label="Longer session" onClick={() => update({ minutes: Math.min(75, input.minutes + 15) })}>
+                <Plus size={18} />
+              </button>
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, margin: '0 0 16px' }}>
+          <button type="button" className="btn" style={{ flex: 1, height: 44 }} onClick={share} aria-label={copied ? 'Link copied' : 'Copy plan link'}>
+            <Share2 size={18} />
+          </button>
+          <button type="button" className="btn" style={{ flex: 1, height: 44 }} onClick={() => window.print()} aria-label="Print plan">
+            <Printer size={18} />
+          </button>
+        </div>
+        {plan.week.map((day) => (
+          <details key={day.day} className="ios-plan-day" open={day.day === 1}>
+            <summary>
+              Day {day.day}
+              <span className="ios-row-meta">{day.focus.replaceAll('_', ' ')}</span>
+            </summary>
+            {day.exercises.map((slot) => {
+              const ex = data.exercises.find((e) => e.id === slot.exerciseId)
+              if (!ex) return null
+              return (
+                <button
+                  key={`${day.day}-${slot.slot}`}
+                  type="button"
+                  className="ios-plan-item"
+                  style={{ width: '100%', border: 0, background: 'transparent', textAlign: 'left' }}
+                  onClick={() => setOpenId(ex.id)}
+                >
+                  <ExerciseMedia exercise={ex} character={character} forceStill playOnHover={false} className="table-thumb" sizes="56px" />
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ex.name.en}</span>
+                    <span className="muted" style={{ fontSize: 13 }}>{slot.sets} × {slot.reps}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </details>
+        ))}
       </div>
 
       <div className="planner-layout">

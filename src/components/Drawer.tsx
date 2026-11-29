@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Flame, Gauge, X } from 'lucide-react'
 import { listMuscles, labelOf, muscleName } from '../lib/format'
 import { equipmentSrc, isFull, muscleSrc } from '../lib/assets'
+import { bodyIcon, equipmentIcon } from '../lib/icons'
 import type { AppData, Character, Exercise, Locale } from '../lib/types'
 import { LoopingClip } from './Media'
 
@@ -14,6 +16,10 @@ type Props = {
 
 export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: Props) {
   const [locale, setLocale] = useState<Locale>('en')
+  useEffect(() => {
+    document.body.classList.add('drawer-open')
+    return () => document.body.classList.remove('drawer-open')
+  }, [])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -45,12 +51,15 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
       <button type="button" className="drawer-backdrop" aria-label="Close details" onClick={onClose} />
       <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <div className="drawer-body">
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+          <div className="drawer-close-row desktop-only" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
             <p className="mono muted" style={{ margin: 0 }}>{exercise.id}</p>
             <button type="button" className="btn btn-ghost" onClick={onClose}>
               Close
             </button>
           </div>
+          <button type="button" className="ios-icon-btn ios-only drawer-ios-close" onClick={onClose} aria-label="Close details">
+            <X size={22} strokeWidth={1.75} />
+          </button>
 
           {full ? (
             <div className="drawer-media">
@@ -63,13 +72,41 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
             </div>
           )}
 
-          <h2 id="drawer-title" style={{ margin: '0 0 6px', fontSize: 18, letterSpacing: '-0.02em' }}>
+          <h2 id="drawer-title" style={{ margin: '0 16px 6px', fontSize: 18, letterSpacing: '-0.02em' }}>
             {exercise.name[locale] || exercise.name.en}
           </h2>
           {full && (
-            <p className="muted" style={{ marginTop: 0 }}>
+            <p className="muted desktop-only" style={{ marginTop: 0 }}>
               {exercise.description?.[locale] || exercise.description?.en}
             </p>
+          )}
+          {full && (
+            <div className="ios-facts">
+              {(() => {
+                const Body = bodyIcon(exercise.bodyPart)
+                const Equip = equipmentIcon(exercise.equipment)
+                return (
+                  <>
+                    <div className="ios-fact">
+                      <Body size={22} strokeWidth={1.75} aria-hidden />
+                      <span>{labelOf(data, 'body_part', exercise.bodyPart)}</span>
+                    </div>
+                    <div className="ios-fact">
+                      <Equip size={22} strokeWidth={1.75} aria-hidden />
+                      <span>{labelOf(data, 'equipment', exercise.equipment)}</span>
+                    </div>
+                    <div className="ios-fact">
+                      <Flame size={22} strokeWidth={1.75} aria-hidden />
+                      <span>MET {exercise.met}</span>
+                    </div>
+                    <div className="ios-fact">
+                      <Gauge size={22} strokeWidth={1.75} aria-hidden />
+                      <span>{labelOf(data, 'difficulty', exercise.difficulty)}</span>
+                    </div>
+                  </>
+                )
+              })()}
+            </div>
           )}
 
           <div className="seg no-print" style={{ marginBottom: 12 }} role="tablist" aria-label="Language">
@@ -85,7 +122,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
             ))}
           </div>
 
-          <dl style={{ margin: '0 0 16px' }}>
+          <dl className="desktop-only" style={{ margin: '0 0 16px' }}>
             <div className="meta-row">
               <dt>Category</dt>
               <dd>{labelOf(data, 'category', exercise.category)}</dd>
@@ -132,12 +169,12 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
 
           {full && (
             <section style={{ marginBottom: 16 }}>
-              <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Muscles worked</h3>
-              <p style={{ margin: '0 0 8px' }}>
+              <h3 className="desktop-only" style={{ margin: '0 0 8px', fontSize: 13 }}>Muscles worked</h3>
+              <p className="desktop-only" style={{ margin: '0 0 8px' }}>
                 <strong>Primary:</strong> {listMuscles(data, exercise.primaryMuscles ?? [])}
               </p>
               {(exercise.secondaryMuscles?.length ?? 0) > 0 && (
-                <p className="muted" style={{ margin: 0 }}>
+                <p className="muted desktop-only" style={{ margin: 0 }}>
                   <strong style={{ color: 'var(--text)' }}>Secondary:</strong>{' '}
                   {listMuscles(data, exercise.secondaryMuscles ?? [])}
                 </p>
@@ -181,7 +218,19 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
           )}
 
           {instructions.length > 0 && (
-            <section style={{ marginBottom: 16 }}>
+            <details className="ios-disclosure ios-only">
+              <summary>Steps</summary>
+              <div className="body">
+                <ol style={{ margin: 0, paddingLeft: 18 }}>
+                  {instructions.map((step) => (
+                    <li key={step} style={{ marginBottom: 6 }}>{step}</li>
+                  ))}
+                </ol>
+              </div>
+            </details>
+          )}
+          {instructions.length > 0 && (
+            <section className="desktop-only" style={{ marginBottom: 16 }}>
               <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Instructions</h3>
               <ol style={{ margin: 0, paddingLeft: 18 }}>
                 {instructions.map((step) => (
@@ -192,7 +241,19 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
           )}
 
           {tips.length > 0 && (
-            <section style={{ marginBottom: 16 }}>
+            <details className="ios-disclosure ios-only">
+              <summary>Tips</summary>
+              <div className="body">
+                <ul style={{ margin: 0, paddingLeft: 18 }}>
+                  {tips.map((tip) => (
+                    <li key={tip} style={{ marginBottom: 6 }}>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          )}
+          {tips.length > 0 && (
+            <section className="desktop-only" style={{ marginBottom: 16 }}>
               <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Tips</h3>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 {tips.map((tip) => (
@@ -203,7 +264,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
           )}
 
           {(exercise.relations?.length ?? 0) > 0 && (
-            <section style={{ marginBottom: 16 }}>
+            <section className="desktop-only" style={{ marginBottom: 16 }}>
               <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Official relations</h3>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 {exercise.relations!.map((rel) => {
@@ -230,8 +291,8 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
 
           {similar.length > 0 && (
             <section>
-              <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Similar in this preview</h3>
-              <p className="muted" style={{ marginTop: 0, fontSize: 12 }}>
+              <h3 style={{ margin: '0 0 8px', fontSize: 13 }}>Similar</h3>
+              <p className="muted desktop-only" style={{ marginTop: 0, fontSize: 12 }}>
                 TF-IDF neighbours from the 30 fully described English text fields.
               </p>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>

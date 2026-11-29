@@ -1,20 +1,27 @@
 import {
-  BookOpen,
   CalendarDays,
-  Info,
-  LineChart,
+  ChartNoAxesColumn,
+  ChevronLeft,
+  Ellipsis,
+  LayoutGrid,
   Moon,
   Search,
   Sun,
-  TableProperties,
+  UserRound,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import type { AppContext } from '../lib/context'
 import type { AppData, Character, Theme } from '../lib/types'
 import { CommandPalette } from './CommandPalette'
 import { LogoLockup } from './Logo'
+import {
+  BookOpen,
+  Info,
+  LineChart,
+  TableProperties,
+} from 'lucide-react'
 
 type NavItem = { to: string; label: string; icon: LucideIcon; end: boolean }
 
@@ -45,7 +52,15 @@ const CRUMBS: Record<string, string> = {
   '/insights': 'Insights',
   '/about': 'About',
   '/dataset': 'Dataset',
+  '/more': 'More',
 }
+
+const TABS: NavItem[] = [
+  { to: '/', label: 'Library', icon: LayoutGrid, end: true },
+  { to: '/planner', label: 'Planner', icon: CalendarDays, end: false },
+  { to: '/insights', label: 'Insights', icon: ChartNoAxesColumn, end: false },
+  { to: '/more', label: 'More', icon: Ellipsis, end: false },
+]
 
 function readTheme(): Theme {
   if (typeof window === 'undefined') return 'dark'
@@ -54,17 +69,30 @@ function readTheme(): Theme {
   return 'dark'
 }
 
+function pathOf(pathname: string): string {
+  return pathname.replace(/\/$/, '') || '/'
+}
+
 export function Shell({ data }: { data: AppData }) {
   const location = useLocation()
+  const navigate = useNavigate()
+  const mainRef = useRef<HTMLDivElement>(null)
   const [theme, setTheme] = useState<Theme>(() => readTheme())
   const [character, setCharacter] = useState<Character>(() => {
     if (typeof window === 'undefined') return 'male'
     return localStorage.getItem('formcoach-character') === 'female' ? 'female' : 'male'
   })
   const [searchOpen, setSearchOpen] = useState(false)
+  const [compact, setCompact] = useState(false)
+
+  const path = pathOf(location.pathname)
+  const crumb = useMemo(() => CRUMBS[path] ?? 'Library', [path])
+  const showBack = path === '/about' || path === '/dataset'
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#f2f2f7')
   }, [theme])
 
   useEffect(() => {
@@ -78,10 +106,11 @@ export function Shell({ data }: { data: AppData }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const crumb = useMemo(() => {
-    const path = location.pathname.replace(/\/$/, '') || '/'
-    return CRUMBS[path] ?? 'Library'
-  }, [location.pathname])
+  useEffect(() => {
+    const node = mainRef.current
+    if (node) node.scrollTop = 0
+    setCompact(false)
+  }, [path])
 
   function toggleTheme() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
@@ -90,7 +119,22 @@ export function Shell({ data }: { data: AppData }) {
     localStorage.setItem('formcoach-theme', next)
   }
 
-  const flatNav = SECTIONS.flatMap((s) => s.items)
+  function toggleCharacter() {
+    const next: Character = character === 'male' ? 'female' : 'male'
+    setCharacter(next)
+    localStorage.setItem('formcoach-character', next)
+  }
+
+  function onMainScroll() {
+    const top = mainRef.current?.scrollTop ?? 0
+    setCompact(top > 28)
+  }
+
+  function tabActive(to: string, end: boolean): boolean {
+    if (to === '/more') return path === '/more' || path === '/about' || path === '/dataset'
+    if (end) return path === '/'
+    return path === to
+  }
 
   return (
     <div className="app-shell">
@@ -125,7 +169,7 @@ export function Shell({ data }: { data: AppData }) {
         </div>
       </aside>
 
-      <div className="main">
+      <div className="main" ref={mainRef} onScroll={onMainScroll}>
         <header className="topbar">
           <nav className="crumbs" aria-label="Breadcrumb">
             <span>FormCoach</span>
@@ -170,24 +214,58 @@ export function Shell({ data }: { data: AppData }) {
             </button>
           </div>
         </header>
+
+        <div className={`ios-nav${compact ? ' compact' : ''}`}>
+          <div className="ios-nav-side start">
+            {showBack ? (
+              <button type="button" className="ios-back" onClick={() => navigate('/more')} aria-label="Back to More">
+                <ChevronLeft size={28} strokeWidth={2} />
+              </button>
+            ) : (
+              <span style={{ width: 44 }} />
+            )}
+          </div>
+          <div className="ios-nav-title">{crumb}</div>
+          <div className="ios-nav-side end">
+            <button
+              type="button"
+              className="ios-icon-btn"
+              onClick={toggleCharacter}
+              aria-label={`Artwork: ${character}. Switch to ${character === 'male' ? 'female' : 'male'}.`}
+            >
+              <UserRound size={22} strokeWidth={1.75} />
+            </button>
+            <button
+              type="button"
+              className="ios-icon-btn"
+              onClick={toggleTheme}
+              aria-label={`Theme: ${theme}. Switch to ${theme === 'dark' ? 'light' : 'dark'} mode.`}
+            >
+              {theme === 'dark' ? <Sun size={22} strokeWidth={1.75} /> : <Moon size={22} strokeWidth={1.75} />}
+            </button>
+          </div>
+        </div>
+        <h1 className="ios-large-title">{crumb}</h1>
+
         <Outlet context={{ character, setCharacter } satisfies AppContext} />
       </div>
 
-      <nav className="mobile-nav" aria-label="Primary mobile">
-        {flatNav.map((item) => (
+      <nav className="ios-tabbar" aria-label="Primary">
+        {TABS.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.end}
-            className={({ isActive }) => (isActive ? 'active' : undefined)}
+            className={() => (tabActive(item.to, item.end) ? 'active' : undefined)}
+            aria-label={item.label}
           >
-            <item.icon size={16} />
+            <item.icon size={24} strokeWidth={1.75} />
             {item.label}
           </NavLink>
         ))}
       </nav>
 
-      <CommandPalette key={searchOpen ? "open" : "closed"} data={data} open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <CommandPalette key={searchOpen ? 'open' : 'closed'} data={data} open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   )
 }

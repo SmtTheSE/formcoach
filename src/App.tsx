@@ -4,6 +4,7 @@ import { Shell } from './components/Shell'
 import { loadAppData } from './lib/data'
 import type { AppData } from './lib/types'
 import { AboutPage } from './pages/About'
+import { MorePage } from './pages/More'
 import { DatasetPage } from './pages/Dataset'
 import { LibraryPage } from './pages/Library'
 import { PlannerPage } from './pages/Planner'
@@ -55,6 +56,7 @@ export default function App() {
         <Route path="library" element={<Navigate to="/" replace />} />
         <Route path="planner" element={<PlannerPage data={data} />} />
         <Route path="dataset" element={<DatasetPage data={data} />} />
+        <Route path="more" element={<MorePage data={data} />} />
         <Route
           path="insights"
           element={

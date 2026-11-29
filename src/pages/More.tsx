@@ -1,0 +1,50 @@
+import { ChevronRight, Info, TableProperties } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import type { AppData } from '../lib/types'
+
+export function MorePage({ data }: { data: AppData }) {
+  const { inventory } = data
+  return (
+    <div className="content">
+      <p className="ios-section-label">Catalog</p>
+      <div className="ios-group">
+        <Link to="/dataset" className="ios-row">
+          <TableProperties size={22} strokeWidth={1.75} aria-hidden />
+          Dataset
+          <ChevronRight size={18} className="ios-row-meta" aria-hidden />
+        </Link>
+        <Link to="/about" className="ios-row">
+          <Info size={22} strokeWidth={1.75} aria-hidden />
+          About
+          <ChevronRight size={18} className="ios-row-meta" aria-hidden />
+        </Link>
+      </div>
+      <p className="ios-section-label">Counts</p>
+      <div className="ios-group">
+        <div className="ios-row">
+          Exercises
+          <span className="ios-row-meta mono">{inventory.app.exercises}</span>
+        </div>
+        <div className="ios-row">
+          With footage
+          <span className="ios-row-meta mono">{inventory.app.fullDetail}</span>
+        </div>
+        <div className="ios-row">
+          Muscles
+          <span className="ios-row-meta mono">{inventory.app.muscles}</span>
+        </div>
+        <div className="ios-row">
+          Equipment
+          <span className="ios-row-meta mono">{inventory.app.equipment}</span>
+        </div>
+      </div>
+      <p className="muted" style={{ fontSize: 13, padding: '0 4px' }}>
+        Exercise data &amp; images:{' '}
+        <a href="https://repdb.co" target="_blank" rel="noreferrer">
+          RepDB
+        </a>
+        . CC BY-NC 4.0, non-commercial.
+      </p>
+    </div>
+  )
+}
