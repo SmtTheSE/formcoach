@@ -682,23 +682,24 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
   opacity: 0;
 }
 .media-loop img:first-child { opacity: 1; }
+/* 0.9s hold + 0.15s crossfade each way = 2.1s cycle */
 .media-loop.is-running img:first-child {
-  animation: formcoach-fade-a 2.8s ease-in-out infinite;
+  animation: formcoach-fade-a 2.1s ease-in-out infinite, formcoach-ken-a 2.1s ease-in-out infinite;
 }
 .media-loop.is-running img:nth-child(2) {
-  animation: formcoach-fade-b 2.8s ease-in-out infinite;
+  animation: formcoach-fade-b 2.1s ease-in-out infinite, formcoach-ken-b 2.1s ease-in-out infinite;
 }
 .media-loop.is-running img:nth-child(3) {
-  animation: formcoach-fade-c 4.2s ease-in-out infinite;
+  animation: formcoach-fade-c 3.15s ease-in-out infinite;
 }
 @keyframes formcoach-fade-a {
-  0%, 40% { opacity: 1; }
-  50%, 90% { opacity: 0; }
+  0%, 42.8% { opacity: 1; }
+  50%, 92.8% { opacity: 0; }
   100% { opacity: 1; }
 }
 @keyframes formcoach-fade-b {
-  0%, 40% { opacity: 0; }
-  50%, 90% { opacity: 1; }
+  0%, 42.8% { opacity: 0; }
+  50%, 92.8% { opacity: 1; }
   100% { opacity: 0; }
 }
 @keyframes formcoach-fade-c {
@@ -706,33 +707,106 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
   40%, 60% { opacity: 1; }
   70%, 100% { opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .media-loop img { animation: none !important; }
-  .media-loop img:first-child { opacity: 1; }
-  .media-loop img:not(:first-child) { opacity: 0; }
+@keyframes formcoach-ken-a {
+  0%, 42% { transform: scale(1); }
+  100% { transform: scale(1.05); }
+}
+@keyframes formcoach-ken-b {
+  0%, 42% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+html[data-motion="off"] .media-loop img,
+html[data-motion="off"] .media-video video {
+  animation: none !important;
+  transform: none !important;
+}
+html[data-motion="off"] .media-loop img:first-child { opacity: 1; }
+html[data-motion="off"] .media-loop img:not(:first-child) { opacity: 0; }
+
+.media-video {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.media-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media-still-wrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.media-still-wrap img,
+.media-still-wrap video,
+.media-still-wrap .media-loop,
+.media-still-wrap .media-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.still-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 4px;
+  pointer-events: none;
+  line-height: 1.3;
+}
+.table-thumb .still-badge,
+.media-still-wrap.table-thumb .still-badge {
+  left: 2px;
+  bottom: 2px;
+  font-size: 8px;
+  padding: 0 3px;
 }
 
 
 .drawer-media img,
 .drawer-media video,
 .drawer-media .media-loop,
+.drawer-media .media-video,
+.drawer-media .media-video-still,
 .card-media img,
 .card-media video,
 .card-media .media-loop,
+.card-media .media-video,
+.card-media .media-video-still,
 .ios-card-media img,
 .ios-card-media video,
-.ios-card-media .media-loop {
+.ios-card-media .media-loop,
+.ios-card-media .media-video,
+.ios-card-media .media-video-still,
+.ios-card-media .media-play-fallback,
+.ios-card-media .media-still-wrap {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 .drawer-media img,
 .drawer-media video,
-.drawer-media .media-loop {
+.drawer-media .media-loop,
+.drawer-media .media-video,
+.drawer-media .media-video-still {
   object-fit: contain;
   background: var(--bg-2, #111);
 }
 .table-thumb.media-loop,
+.table-thumb.media-video,
+.table-thumb.media-video-still,
+.table-thumb.media-play-fallback,
+.table-thumb.media-still-wrap,
 .table-thumb img,
 .table-thumb video {
   width: 44px;
@@ -740,6 +814,61 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
   max-width: 44px;
   max-height: 44px;
   object-fit: cover;
+}
+
+.show-all-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.show-all-bar button {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.show-all-bar button:hover { text-decoration: underline; }
+.show-all-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.media-video-still {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.media-video-still video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--bg-2);
+}
+.media-play-badge,
+.media-play-fallback {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--bg-2);
+}
+.media-play-badge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+  color: #fff;
+}
+.media-play-fallback {
+  width: 100%;
+  height: 100%;
 }
 /* iOS-style phone shell — 767px and below. Desktop styles above stay as-is. */
 /* -------------------------------------------------------------------------- */
@@ -998,12 +1127,38 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
     color: #062116;
   }
   .ios-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ios-icon-btn.active { color: var(--accent); }
 
   .ios-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     padding: 0 0 8px;
+  }
+  .ios-grid-virtual {
+    position: relative;
+    width: 100%;
+    padding: 0 0 8px;
+  }
+  .ios-grid-row {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .show-all-bar,
+  .show-all-bar.ios-only {
+    display: flex;
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--ios-secondary);
+  }
+  .show-all-bar button {
+    font-size: 13px;
+    min-height: 32px;
   }
   .ios-card {
     display: flex;
@@ -1345,6 +1500,8 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
   .ios-search,
   .ios-chips,
   .ios-grid,
+  .ios-grid-virtual,
+  .ios-grid-row,
   .ios-sheet,
   .ios-sheet-backdrop,
   .ios-plan,
