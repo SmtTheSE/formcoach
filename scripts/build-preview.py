@@ -13,9 +13,10 @@ PREVIEW_N = 32
 
 
 def rank(exercise: dict) -> tuple[int, str]:
-    # Every row has a FormCoach sketch; lead with fully detailed rows.
+    # Lead with realistic media, then fully detailed rows (matches the Library order).
     full = 1 if exercise.get("coverage") == "full" else 0
-    return (-full, (exercise.get("name", {}).get("en") or exercise["id"]).lower())
+    media = 2 if (exercise.get("media") or {}).get("source") == "open_illustrations" else 0
+    return (-(media + full), (exercise.get("name", {}).get("en") or exercise["id"]).lower())
 
 
 def main() -> None:

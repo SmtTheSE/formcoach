@@ -827,8 +827,21 @@ def build():
 
         tips = None
 
-        # media priority
+        # media priority: realistic CC0 studio renders first, then wger video/photos, then line art
         media = None
+        if media is None and oic:
+            frames = oi_urls(oic)
+            if frames:
+                media = {
+                    "kind": "image_loop" if len(frames) >= 2 else "image",
+                    "source": "open_illustrations",
+                    "license": "CC0 1.0",
+                    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                    "credit": "Open Exercise Illustrations, CC0 1.0 (AI-generated, not coaching advice)",
+                    "frames": frames,
+                    "poster": frames[0],
+                    "local": False,
+                }
         if media is None and wg:
             videos = [v for v in (wg.get("videos") or []) if v.get("video") and license_id(v.get("license")) in WGER_LICENSE]
             images = [im for im in (wg.get("images") or []) if im.get("image") and license_id(im.get("license")) in WGER_LICENSE]
@@ -870,19 +883,6 @@ def build():
                     "credit": f"{author} / wger, {lic[0]}",
                     "author": author,
                     "frames": frames[:4],
-                    "poster": frames[0],
-                    "local": False,
-                }
-        if media is None and oic:
-            frames = oi_urls(oic)
-            if frames:
-                media = {
-                    "kind": "image_loop" if len(frames) >= 2 else "image",
-                    "source": "open_illustrations",
-                    "license": "CC0 1.0",
-                    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-                    "credit": "Open Exercise Illustrations, CC0 1.0 (AI-generated, not coaching advice)",
-                    "frames": frames,
                     "poster": frames[0],
                     "local": False,
                 }

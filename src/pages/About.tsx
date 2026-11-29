@@ -10,12 +10,13 @@ export function AboutPage({ data }: { data: AppData }) {
       </div>
 
       <div className="panel">
-        <h2>FormCoach 3D demonstrations</h2>
+        <h2>Exercise demonstrations</h2>
         <p>
-          Every exercise is demonstrated by a <strong>3D human figure</strong> animated in your browser from FormCoach&rsquo;s
-          own joint-angle key poses, with the working muscles highlighted in red. The figures are Quaternius&rsquo;s CC0
-          base characters; the poses, motion, grips, equipment, muscle mapping and app code are FormCoach&rsquo;s own. Where
-          WebGL is unavailable, a 2D FormCoach sketch is shown instead.
+          Where available, exercises are shown with realistic <strong>studio renders</strong> from Open Exercise
+          Illustrations (CC0). Every other exercise is demonstrated by a matching <strong>3D studio mannequin</strong>
+          animated in your browser from FormCoach&rsquo;s own key poses, with the working muscles highlighted in red. The
+          mannequin bodies are Quaternius&rsquo;s CC0 base characters; the poses, motion, grips, equipment and muscle mapping
+          are FormCoach&rsquo;s own. Without WebGL, a 2D FormCoach sketch is shown instead.
         </p>
         <p>
           Some exercises also offer an optional reference image or clip from an openly licensed project (CC0, CC BY, or

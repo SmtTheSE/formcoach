@@ -1,11 +1,10 @@
 import { createElement, useEffect, useState } from 'react'
 import { Flame, Gauge, X } from 'lucide-react'
 import { listMuscles, labelOf } from '../lib/format'
-import { isFull } from '../lib/assets'
-import { sketchFor } from '../lib/sketch'
+import { hasStudioRender, isFull } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import type { AppData, Character, Exercise, Locale } from '../lib/types'
-import { LoopingClip, ReferenceMedia } from './Media'
+import { LoopingClip, MediaCredit, ReferenceMedia } from './Media'
 import { MuscleMap } from './MuscleMap'
 
 type Props = {
@@ -67,12 +66,14 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
           <div className="drawer-media">
             <LoopingClip exercise={exercise} character={character} />
           </div>
-          <p className="muted" style={{ margin: '-4px 16px 0', fontSize: 12 }}>
-            FormCoach 3D · {sketchFor(exercise).template.label}. Red areas show the muscles doing the work.
+          <p className="muted" style={{ margin: '-4px 16px 12px', fontSize: 12 }}>
+            <MediaCredit exercise={exercise} />
           </p>
-          <div style={{ margin: '0 16px 12px' }}>
-            <ReferenceMedia exercise={exercise} />
-          </div>
+          {!hasStudioRender(exercise) && (
+            <div style={{ margin: '-4px 16px 12px' }}>
+              <ReferenceMedia exercise={exercise} />
+            </div>
+          )}
 
           <h2 id="drawer-title" style={{ margin: '0 16px 6px', fontSize: 18, letterSpacing: '-0.02em' }}>
             {exercise.name[locale] || exercise.name.en}

@@ -1,6 +1,6 @@
 import { Play } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { hasReferenceMedia, mediaFrames, mediaPoster, mediaVideoUrl } from '../lib/assets'
+import { useEffect, useRef, useState } from 'react'
+import { hasReferenceMedia, hasStudioRender, mediaFrames, mediaPoster, mediaVideoUrl } from '../lib/assets'
 import { useAppContext } from '../lib/context'
 import { loopCanAnimate } from '../lib/media-motion'
 import type { Character, Exercise } from '../lib/types'
@@ -298,14 +298,56 @@ function AutoVideo({
 }
 
 /** Primary visual: the FormCoach 3D figure (SVG sketch while loading or without WebGL). */
-export function ExerciseMedia({ exercise, character, className, forceStill, alt, detail = false }: Props) {
+/** Licensed realistic photo / render / clip for this row, if any. */
+function RealMedia({ exercise, className, animate, detail, priority }: {
+  exercise: Exercise
+  className?: string
+  animate: boolean
+  detail: boolean
+  priority?: boolean
+}) {
+  const media = exercise.media!
+  const videoUrl = mediaVideoUrl(exercise)
+  const poster = mediaPoster(exercise)
+  const frames = mediaFrames(exercise)
+  const label = `${exercise.name.en} demonstration`
+  const size = detail ? 1024 : 384
+  return (
+    <span className={`real-media ${className ?? ''}`}>
+      {videoUrl ? (
+        <AutoVideo url={videoUrl} poster={poster} alt={label} width={size} height={size} motion={animate} eager={detail || priority} priority={priority} />
+      ) : (
+        <ImageLoop
+          frames={frames}
+          alt={label}
+          animate={animate && media.kind === 'image_loop'}
+          sizes={detail ? '100vw' : '(max-width: 600px) 50vw, 240px'}
+          width={size}
+          height={size}
+          eager={detail || priority}
+          priority={priority}
+        />
+      )}
+    </span>
+  )
+}
+
+/**
+ * Primary visual: a realistic CC0 studio render where the catalog has one,
+ * otherwise the FormCoach 3D figure styled to match it.
+ */
+export function ExerciseMedia({ exercise, character, className, forceStill, alt, detail = false, priority }: Props) {
   const { motion } = useAppContext()
   const thumb = Boolean(className?.includes('table-thumb'))
+  const animate = motion && !forceStill && !thumb
+  if (hasStudioRender(exercise)) {
+    return <RealMedia exercise={exercise} className={className} animate={animate} detail={detail} priority={priority} />
+  }
   return (
     <Human3D
       exercise={exercise}
       character={character}
-      animate={motion && !forceStill && !thumb}
+      animate={animate}
       className={className}
       label={alt}
       detail={detail}
@@ -326,38 +368,33 @@ export function LoopingClip({
   return <ExerciseMedia exercise={exercise} character={character} className={className} detail priority />
 }
 
-/**
- * Optional third-party reference image or clip (CC0 / CC BY / CC BY-SA),
- * shown with its credit. Never the primary visual.
- */
+/** Credit line for the primary media (required for CC BY / CC BY-SA items). */
+export function MediaCredit({ exercise }: { exercise: Exercise }) {
+  if (!hasStudioRender(exercise)) {
+    return <>FormCoach 3D figure. Red areas show the muscles doing the work.</>
+  }
+  const media = exercise.media!
+  return (
+    <>
+      {media.credit}{' '}
+      <a href={media.licenseUrl} target="_blank" rel="noreferrer">
+        {media.license}
+      </a>
+    </>
+  )
+}
+
+/** Optional credited reference photo or clip (wger, CC BY / CC BY-SA), collapsed by default. */
 export function ReferenceMedia({ exercise }: { exercise: Exercise }) {
   const { motion } = useAppContext()
   if (!hasReferenceMedia(exercise)) return null
   const media = exercise.media!
-  const videoUrl = mediaVideoUrl(exercise)
-  const poster = mediaPoster(exercise)
-  const frames = mediaFrames(exercise)
-  const label = `${exercise.name.en} reference`
-  let inner: ReactNode
-  if (videoUrl) {
-    inner = <AutoVideo url={videoUrl} poster={poster} alt={label} width={512} height={512} motion={motion} eager />
-  } else {
-    inner = (
-      <ImageLoop
-        frames={frames}
-        alt={label}
-        animate={motion && media.kind === 'image_loop'}
-        sizes="320px"
-        width={512}
-        height={512}
-        eager
-      />
-    )
-  }
   return (
     <details className="reference-media">
-      <summary>Reference {media.kind === 'video' ? 'clip' : 'images'}</summary>
-      <div className="reference-frame">{inner}</div>
+      <summary>Reference {media.kind === 'video' ? 'clip' : 'photos'}</summary>
+      <div className="reference-frame">
+        <RealMedia exercise={exercise} animate={motion} detail />
+      </div>
       <div className="reference-credit">
         {media.credit}{' '}
         <a href={media.licenseUrl} target="_blank" rel="noreferrer">

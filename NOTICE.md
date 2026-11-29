@@ -10,7 +10,7 @@ derived from any third-party artwork or footage.
 
 ## 3D human models: Quaternius Universal Base Characters (CC0 1.0)
 
-`public/models/male.glb`, `female.glb`, `hair-male.glb` and `hair-female.glb` are
+`public/models/male.glb` and `female.glb` are
 compressed copies (textures resized to 1024 px WebP) of the free Standard
 edition of [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html)
 by Quaternius, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

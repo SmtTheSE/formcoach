@@ -122,10 +122,7 @@ function loadGltf(url: string) {
 }
 
 async function buildRig(gender: Gender): Promise<Rig> {
-  const [body, hair] = await Promise.all([
-    loadGltf(`${BASE}models/${gender}.glb`),
-    loadGltf(`${BASE}models/hair-${gender}.glb`).catch(() => null),
-  ])
+  const body = await loadGltf(`${BASE}models/${gender}.glb`)
   const root = body.scene
   root.updateMatrixWorld(true)
   const bones: Record<string, THREE.Bone> = {}
@@ -212,6 +209,22 @@ async function buildRig(gender: Gender): Promise<Rig> {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform vec3 uHot;\nvarying float vHot;')
         .replace(
+          '#include <map_fragment>',
+          [
+            '#include <map_fragment>',
+            // Studio "clay" look to match the CC0 studio renders: keep the painted
+            // muscle shading as luminance, grey skin, charcoal clothing.
+            'vec3 srcCol = diffuseColor.rgb;',
+            'float mxC = max(srcCol.r, max(srcCol.g, srcCol.b));',
+            'float mnC = min(srcCol.r, min(srcCol.g, srcCol.b));',
+            'float satC = (mxC - mnC) / max(mxC, 1e-3);',
+            'float cloth = 1.0 - smoothstep(0.10, 0.22, satC);',
+            'float lum = dot(srcCol, vec3(0.299, 0.587, 0.114));',
+            'vec3 clay = vec3(0.79, 0.80, 0.81) * clamp(0.62 + lum * 1.1, 0.55, 1.08);',
+            'diffuseColor.rgb = mix(clay, vec3(0.085, 0.09, 0.095), cloth);',
+          ].join('\n'),
+        )
+        .replace(
           '#include <color_fragment>',
           '#include <color_fragment>\nfloat hot = smoothstep(0.05, 1.0, clamp(vHot, 0.0, 1.0));\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.55, 0.38, 0.32) + uHot * 0.18, hot * 0.78);',
         )
@@ -225,31 +238,12 @@ async function buildRig(gender: Gender): Promise<Rig> {
     bodyMaterial = m
   })
 
-  // Hair is rigged to the Head bone: rebind it to this skeleton.
-  if (hair) {
-    const meshes: THREE.SkinnedMesh[] = []
-    hair.scene.traverse((o) => {
-      if ((o as THREE.SkinnedMesh).isSkinnedMesh) meshes.push(o as THREE.SkinnedMesh)
-    })
-    for (const hm of meshes) {
-      const mapped = hm.skeleton.bones.map((b) => bones[b.name] ?? b)
-      hm.bind(new THREE.Skeleton(mapped, hm.skeleton.boneInverses), hm.bindMatrix)
-      hm.frustumCulled = false
-      root.add(hm)
-    }
-  }
-
-  // Hair textures are greyscale: tint them.
+  // Studio mannequin look (matches the CC0 studio renders): no hair, brows or eyes.
   root.traverse((o) => {
     const mesh = o as THREE.Mesh
     if (!mesh.isMesh) return
     const mm = mesh.material as THREE.MeshStandardMaterial
-    if (/Hair/.test(mm.name)) {
-      const tinted = mm.clone()
-      tinted.color.set(gender === 'female' ? '#4a3223' : '#2b1f17')
-      tinted.roughness = 0.65
-      mesh.material = tinted
-    }
+    if (/Hair|Eye/.test(mm.name)) mesh.visible = false
   })
 
   return { root, bones, restLocal, restWorld, restAngle, armAlign, bodyMaterial: bodyMaterial!, levels, fingers }
@@ -590,7 +584,7 @@ function makeKit(): Kit {
     dipbars.add(r)
   }
 
-  const matMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.01, 1.75), mat('#3d7f63', 0.9))
+  const matMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.01, 1.75), mat('#3a3e42', 0.9))
   const box = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.45), mat('#a87b4f', 0.75))
 
   // Soft studio floor that fades into the background.
@@ -918,8 +912,8 @@ function drawFrame(s: Stage, rig: Rig, target: HTMLCanvasElement, spec: RenderSp
   const pelvis = rig.bones.pelvis!.getWorldPosition(new THREE.Vector3())
   const footR = rig.bones.foot_r!.getWorldPosition(new THREE.Vector3())
   s.kit.floor.position.set(0, 0, fr.center.z)
-  ;(s.kit.floor.material as THREE.MeshStandardMaterial).color.set(spec.dark ? '#2a3230' : '#c9d0cd')
-  ;(s.kit.floor.material as THREE.MeshStandardMaterial).opacity = spec.dark ? 0.7 : 0.6
+  ;(s.kit.floor.material as THREE.MeshStandardMaterial).color.set('#2b2e30')
+  ;(s.kit.floor.material as THREE.MeshStandardMaterial).opacity = 0.85
   // Contact shadow spans whatever is near the floor.
   let zMin = Infinity
   let zMax = -Infinity
@@ -935,7 +929,7 @@ function drawFrame(s: Stage, rig: Rig, target: HTMLCanvasElement, spec: RenderSp
   s.kit.shadow.visible = zMax - zMin < 3
   s.kit.shadow.position.set(0, 0.003, (zMin + zMax) / 2)
   s.kit.shadow.scale.set(0.6, Math.max(0.45, zMax - zMin + 0.35), 1)
-  s.hemi.intensity = spec.dark ? 1.05 : 1.25
+  s.hemi.intensity = 0.75
 
   const cam = s.camera
   cam.left = -fr.half

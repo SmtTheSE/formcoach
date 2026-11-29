@@ -11,6 +11,11 @@ export function hasShowcase(_exercise: Exercise): boolean {
   return true
 }
 
+/** Consistent realistic studio render (Open Exercise Illustrations, CC0) used as the primary visual. */
+export function hasStudioRender(exercise: Exercise): boolean {
+  return exercise.media?.source === 'open_illustrations' && Boolean(exercise.media.frames?.length)
+}
+
 /** Licensed third-party reference media (linked, credited), if any. */
 export function hasReferenceMedia(exercise: Exercise): boolean {
   return Boolean(exercise.media && (exercise.media.videoUrl || exercise.media.frames?.length || exercise.media.poster))
