@@ -8,16 +8,17 @@ import {
   Search,
   Sun,
   UserRound,
-  Activity,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import type { AppContext } from '../lib/context'
-import { applyMotionAttr, persistMotionEnabled, readMotionEnabled } from '../lib/motion'
+import { MOTION_EVENT, MOTION_KEY, applyMotionAttr, persistMotionEnabled, readMotionEnabled } from '../lib/motion'
+import type { MotionChangeDetail } from '../lib/motion'
 import type { AppData, Character, Theme } from '../lib/types'
 import { CommandPalette } from './CommandPalette'
 import { LogoLockup } from './Logo'
+import { MotionToast, MotionToggle } from './MotionToggle'
 import {
   BookOpen,
   Info,
@@ -93,6 +94,7 @@ export function Shell({ data }: { data: AppData | null }) {
   })
   const [searchOpen, setSearchOpen] = useState(false)
   const [compact, setCompact] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
 
   const path = pathOf(location.pathname)
   const crumb = useMemo(() => CRUMBS[path] ?? 'Library', [path])
@@ -101,6 +103,37 @@ export function Shell({ data }: { data: AppData | null }) {
   useEffect(() => {
     applyMotionAttr(motion)
   }, [motion])
+
+  useEffect(() => {
+    function syncFromStore() {
+      const on = readMotionEnabled()
+      setMotionState(on)
+      applyMotionAttr(on)
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.key && event.key !== MOTION_KEY) return
+      syncFromStore()
+    }
+    function onMotion(event: Event) {
+      const detail = (event as CustomEvent<MotionChangeDetail>).detail
+      const on = typeof detail?.on === 'boolean' ? detail.on : readMotionEnabled()
+      setMotionState(on)
+      applyMotionAttr(on)
+      if (detail?.toast) setToast(on ? 'Motion on' : 'Motion off')
+    }
+    window.addEventListener('storage', onStorage)
+    window.addEventListener(MOTION_EVENT, onMotion)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener(MOTION_EVENT, onMotion)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), 1600)
+    return () => window.clearTimeout(timer)
+  }, [toast])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -192,10 +225,10 @@ export function Shell({ data }: { data: AppData | null }) {
             <span className="crumbs-sep">/</span>
             <strong>{crumb}</strong>
           </nav>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
-            <button type="button" className="btn" onClick={() => setSearchOpen(true)}>
+          <div className="topbar-actions">
+            <button type="button" className="btn search-btn" onClick={() => setSearchOpen(true)}>
               <Search size={16} strokeWidth={1.75} />
-              Search
+              <span className="btn-label">Search</span>
               <span className="kbd">⌘K</span>
             </button>
             <div className="seg" role="group" aria-label="Sketch figure">
@@ -220,16 +253,7 @@ export function Shell({ data }: { data: AppData | null }) {
                 Female
               </button>
             </div>
-            <button
-              type="button"
-              className={`btn${motion ? '' : ' btn-icon'}`}
-              onClick={toggleMotion}
-              aria-pressed={motion}
-              aria-label={`Motion: ${motion ? 'on' : 'off'}. ${motion ? 'Turn off' : 'Turn on'} animations.`}
-            >
-              <Activity size={16} strokeWidth={1.75} />
-              Motion {motion ? 'On' : 'Off'}
-            </button>
+            <MotionToggle motion={motion} onToggle={toggleMotion} variant="desktop" />
             <button
               type="button"
               className="btn btn-icon"
@@ -261,16 +285,7 @@ export function Shell({ data }: { data: AppData | null }) {
             >
               <UserRound size={22} strokeWidth={1.75} />
             </button>
-            <button
-              type="button"
-              className={`ios-icon-btn motion-chip${motion ? ' active' : ''}`}
-              onClick={toggleMotion}
-              aria-pressed={motion}
-              aria-label={`Motion: ${motion ? 'on' : 'off'}. ${motion ? 'Turn off' : 'Turn on'} animations.`}
-            >
-              <Activity size={18} strokeWidth={1.75} />
-              {motion ? 'On' : 'Off'}
-            </button>
+            <MotionToggle motion={motion} onToggle={toggleMotion} variant="chip" />
             <button
               type="button"
               className="ios-icon-btn"
@@ -304,6 +319,7 @@ export function Shell({ data }: { data: AppData | null }) {
       {data ? (
         <CommandPalette key={searchOpen ? 'open' : 'closed'} data={data} open={searchOpen} onClose={() => setSearchOpen(false)} />
       ) : null}
+      <MotionToast message={toast} />
     </div>
   )
 }

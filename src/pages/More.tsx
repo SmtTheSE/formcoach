@@ -15,10 +15,12 @@ export function MorePage({ data }: { data: AppData }) {
           className="ios-row"
           onClick={() => setMotion(!motion)}
           aria-pressed={motion}
-          aria-label={`Motion ${motion ? 'on' : 'off'}. ${motion ? 'Turn off' : 'Turn on'} animations.`}
+          aria-label={`Motion: ${motion ? 'on' : 'off'}. ${motion ? 'Turn off' : 'Turn on'} animations.`}
+          data-testid="motion-toggle-more"
         >
           <Activity size={22} strokeWidth={1.75} aria-hidden />
           Motion
+          <span className="motion-more-state">{motion ? 'On' : 'Off'}</span>
           <span className="ios-switch" aria-hidden />
         </button>
       </div>
