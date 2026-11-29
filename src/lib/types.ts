@@ -201,10 +201,8 @@ export type AppData = {
     catalogCount: number
     license: string
     credit: string
-    repdbUrl: string
-    datasetUrl: string
-    kaggleNotebook: string
-    kaggleDataset: string
+    datasetUrl?: string
+    kaggleNotebook?: string
     videoResolution?: number
     videoSource?: string
     sources?: Record<string, unknown>[]

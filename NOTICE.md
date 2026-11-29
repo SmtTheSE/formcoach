@@ -1,24 +1,20 @@
 # Notices
 
-## RepDB exercise data and images (CC BY-NC 4.0)
+## FormCoach sketches (original work, MIT)
 
-Files under `public/assets/` and the exercise records in `public/data/app-data.json`
-are derived from the [RepDB](https://repdb.co) preview pack published on Kaggle as
-[sergeiargutin/exercise-animations](https://www.kaggle.com/datasets/sergeiargutin/exercise-animations).
+Every exercise is illustrated by a FormCoach sketch: a figure animation generated
+in the browser from joint-angle key poses defined in `src/lib/sketch.ts`. The
+poses, renderer, muscle map (`src/components/MuscleMap.tsx`), and social image
+(`public/og.png`) were created for this project and are not traced from or
+derived from any third-party artwork or footage.
 
-**Exercise data & images: RepDB (https://repdb.co)**
+## Commercial-use policy
 
-Licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
-You may share and adapt the material for personal, research, and non-commercial
-projects if you give that credit. You may not use it for commercial purposes.
-Commercial or revenue-generating use requires a paid RepDB licence:
-https://repdb.co
-
-The WebP files in this repository are recompressed previews of the official artwork
-(smaller resolution and fewer frames) for web delivery. That does not change the licence.
-
-This project is a 30-exercise preview of a 708-exercise catalog. Exploratory analysis:
-https://www.kaggle.com/code/sittminthar/formcoach-exercise-eda-smart-workout-planner
+Only sources whose licence permits commercial use are inputs to the catalog
+build (`scripts/fetch-sources.py` → `scripts/merge-catalog.py`). The build exits
+without writing if any row or media item carries a non-commercial (NC) licence.
+CC BY and CC BY-SA items must keep their attribution; CC BY-SA items must be
+shared alike if adapted.
 
 ## free-exercise-db text (Unlicense)
 
@@ -56,5 +52,6 @@ wger.de. Application code for wger itself is AGPL and is not used here.
 
 ## Not included
 
+No non-commercial (CC BY-NC) dataset, image, or video is included.
 ExerciseDB / AscendAPI media is not used. Its terms forbid caching, bulk
 download, and redistribution (https://edb-docs.up.railway.app/docs/api-terms-of-use).

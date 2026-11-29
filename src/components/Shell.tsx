@@ -213,11 +213,8 @@ export function Shell({ data }: { data: AppData | null }) {
           ))}
         </nav>
         <div className="sidebar-foot">
-          Exercise data &amp; images:{' '}
-          <a href="https://repdb.co" target="_blank" rel="noreferrer">
-            RepDB
-          </a>
-          . CC BY-NC 4.0, non-commercial.
+          Sketch animations are original to FormCoach. Exercise text from open sources;{' '}
+          <a href="#/credits">credits</a>.
         </div>
       </aside>
 
@@ -234,7 +231,7 @@ export function Shell({ data }: { data: AppData | null }) {
               <span className="btn-label">Search</span>
               <span className="kbd">⌘K</span>
             </button>
-            <div className="seg" role="group" aria-label="Character artwork">
+            <div className="seg" role="group" aria-label="Sketch figure">
               <button
                 type="button"
                 className={character === 'male' ? 'active' : undefined}
@@ -284,7 +281,7 @@ export function Shell({ data }: { data: AppData | null }) {
               type="button"
               className="ios-icon-btn"
               onClick={toggleCharacter}
-              aria-label={`Artwork: ${character}. Switch to ${character === 'male' ? 'female' : 'male'}.`}
+              aria-label={`Sketch figure: ${character}. Switch to ${character === 'male' ? 'female' : 'male'}.`}
             >
               <UserRound size={22} strokeWidth={1.75} />
             </button>

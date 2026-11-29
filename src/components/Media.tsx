@@ -1,15 +1,10 @@
 import { Play } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  hasShowcase,
-  mediaFrames,
-  mediaPoster,
-  mediaVideoUrl,
-  stillSrcSet,
-} from '../lib/assets'
+import { hasReferenceMedia, mediaFrames, mediaPoster, mediaVideoUrl } from '../lib/assets'
 import { useAppContext } from '../lib/context'
 import { loopCanAnimate } from '../lib/media-motion'
 import type { Character, Exercise } from '../lib/types'
+import { Sketch } from './Sketch'
 
 type Props = {
   exercise: Exercise
@@ -302,92 +297,19 @@ function AutoVideo({
   )
 }
 
-export function ExerciseMedia({
-  exercise,
-  character,
-  className,
-  forceStill,
-  alt,
-  sizes = '44px',
-  detail = false,
-  priority = false,
-}: Props) {
-  const { motion: motionOn } = useAppContext()
-  const motion = motionOn && !forceStill
-  const videoUrl = mediaVideoUrl(exercise, character)
-  const poster = mediaPoster(exercise, character, detail)
-  const frames = mediaFrames(exercise, character)
-  const label = alt ?? `${exercise.name.en} demonstration`
-  const eager = detail || priority
-  const width = detail ? 1024 : 256
-  const height = detail ? 1024 : 256
-  const isStill = exercise.mediaKind === 'image' || (!videoUrl && (exercise.media?.kind === 'image' || (frames.length <= 1 && exercise.mediaKind !== 'video')))
-  const showStillBadge = Boolean(isStill && hasShowcase(exercise) && !detail)
-  const mediaClass = showStillBadge ? undefined : className
-
-  if (!hasShowcase(exercise) && !poster && frames.length === 0 && !videoUrl) {
-    const compact = Boolean(className?.includes('table-thumb'))
-    return (
-      <span className={`media-placeholder ${className ?? ''}`} aria-hidden title="No showcase">
-        {compact ? null : <span>No showcase</span>}
-      </span>
-    )
-  }
-
-  let inner: ReactNode
-  if (videoUrl) {
-    inner = (
-      <AutoVideo
-        url={videoUrl}
-        poster={poster}
-        alt={label}
-        className={mediaClass}
-        width={detail ? 960 : 256}
-        height={detail ? 960 : 256}
-        motion={motion}
-        eager={eager}
-        priority={priority}
-      />
-    )
-  } else if (frames.length > 0) {
-    inner = (
-      <ImageLoop
-        frames={frames}
-        alt={label}
-        className={mediaClass}
-        animate={motion && exercise.media?.kind === 'image_loop'}
-        sizes={sizes}
-        width={width}
-        height={height}
-        eager={eager}
-        priority={priority}
-      />
-    )
-  } else {
-    inner = (
-      <SafeImg
-        className={mediaClass}
-        src={poster}
-        srcSet={exercise.animation && !detail ? stillSrcSet(exercise, character) : undefined}
-        sizes={sizes}
-        alt={label}
-        eager={eager}
-        priority={priority}
-        width={width}
-        height={height}
-      />
-    )
-  }
-
-  if (showStillBadge) {
-    return (
-      <span className={`media-still-wrap ${className ?? ''}`}>
-        {inner}
-        <span className="still-badge">Still</span>
-      </span>
-    )
-  }
-  return inner
+/** Primary visual: the original FormCoach sketch animation. */
+export function ExerciseMedia({ exercise, character, className, forceStill, alt, detail = false }: Props) {
+  const { motion } = useAppContext()
+  return (
+    <Sketch
+      exercise={exercise}
+      character={character}
+      animate={motion && !forceStill}
+      className={className}
+      label={alt}
+      detail={detail}
+    />
+  )
 }
 
 export function LoopingClip({
@@ -399,15 +321,47 @@ export function LoopingClip({
   character: Character
   className?: string
 }) {
+  return <ExerciseMedia exercise={exercise} character={character} className={className} detail priority />
+}
+
+/**
+ * Optional third-party reference image or clip (CC0 / CC BY / CC BY-SA),
+ * shown with its credit. Never the primary visual.
+ */
+export function ReferenceMedia({ exercise }: { exercise: Exercise }) {
+  const { motion } = useAppContext()
+  if (!hasReferenceMedia(exercise)) return null
+  const media = exercise.media!
+  const videoUrl = mediaVideoUrl(exercise)
+  const poster = mediaPoster(exercise)
+  const frames = mediaFrames(exercise)
+  const label = `${exercise.name.en} reference`
+  let inner: ReactNode
+  if (videoUrl) {
+    inner = <AutoVideo url={videoUrl} poster={poster} alt={label} width={512} height={512} motion={motion} eager />
+  } else {
+    inner = (
+      <ImageLoop
+        frames={frames}
+        alt={label}
+        animate={motion && media.kind === 'image_loop'}
+        sizes="320px"
+        width={512}
+        height={512}
+        eager
+      />
+    )
+  }
   return (
-    <ExerciseMedia
-      exercise={exercise}
-      character={character}
-      className={className}
-      playOnHover={false}
-      detail
-      priority
-      sizes="100vw"
-    />
+    <details className="reference-media">
+      <summary>Reference {media.kind === 'video' ? 'clip' : 'images'}</summary>
+      <div className="reference-frame">{inner}</div>
+      <div className="reference-credit">
+        {media.credit}{' '}
+        <a href={media.licenseUrl} target="_blank" rel="noreferrer">
+          {media.license}
+        </a>
+      </div>
+    </details>
   )
 }

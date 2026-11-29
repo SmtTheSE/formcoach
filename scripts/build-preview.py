@@ -13,14 +13,14 @@ PREVIEW_N = 32
 
 
 def rank(exercise: dict) -> tuple[int, str]:
-    kind = exercise.get("mediaKind")
-    coverage = 3 if kind == "video" else 2 if kind == "image_loop" else 1 if exercise.get("hasShowcase") else 0
-    return (-coverage, exercise.get("name", {}).get("en") or exercise["id"])
+    # Every row has a FormCoach sketch; lead with fully detailed rows.
+    full = 1 if exercise.get("coverage") == "full" else 0
+    return (-full, (exercise.get("name", {}).get("en") or exercise["id"]).lower())
 
 
 def main() -> None:
     data = json.loads(SRC.read_text())
-    visuals = [e for e in data["exercises"] if e.get("hasShowcase") or e.get("mediaKind") in {"video", "image_loop", "image"}]
+    visuals = list(data["exercises"])
     visuals.sort(key=rank)
     slice_ = visuals[:PREVIEW_N]
     preview = {

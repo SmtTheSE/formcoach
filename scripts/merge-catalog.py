@@ -4,10 +4,16 @@
 Sources and licences are recorded per row. free-exercise-db *text* is used
 (Unlicense). Its images are not used: the maintainer cannot license them
 (see yuhonas/free-exercise-db#2).
+
+Commercial build: only sources that allow commercial use are read (Unlicense,
+CC0, CC BY, CC BY-SA). No non-commercial dataset is an input, and the build
+fails if any row carries a source whose licence is marked NC.
+Fetch inputs first with scripts/fetch-sources.py.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -18,10 +24,8 @@ from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = Path("/tmp/ex-sources")
+CACHE = Path(os.environ.get("FORMCOACH_SOURCES", "/tmp/ex-sources"))
 OUT = ROOT / "public/data/app-data.json"
-SEED = ROOT / "scripts/cache/repdb-app-data.json"
-EXISTING = SEED if SEED.exists() else OUT
 
 EK_SHA = "446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6"
 OI_SHA = "2786aefa4b36a08faeca8114e0d1eb0af3ef6732"
@@ -31,14 +35,6 @@ EK_CDN = f"https://cdn.jsdelivr.net/gh/everkinetic/data@{EK_SHA}/src/images-web"
 OI_CDN = f"https://cdn.jsdelivr.net/gh/hitmanrepo/open-exercise-illustrations@{OI_SHA}"
 
 SOURCES = {
-    "repdb": {
-        "id": "repdb",
-        "label": "RepDB / Kaggle exercise-animations preview",
-        "url": "https://repdb.co",
-        "license": "CC BY-NC 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
-        "note": "30 fully described exercises with official animated clips; 708 catalog names. Non-commercial.",
-    },
     "fedb": {
         "id": "fedb",
         "label": "yuhonas/free-exercise-db (text only)",
@@ -454,8 +450,52 @@ def load_json(path: Path):
     return json.loads(path.read_text())
 
 
+def empty_base() -> dict:
+    """Skeleton for fields that used to be seeded from a prior dataset."""
+    return {
+        "exercises": [],
+        "muscles": {},
+        "equipment": {},
+        "enumLabels": {
+            "force_type": {"dynamic": "Dynamic", "pull": "Pull", "push": "Push", "static": "Static"},
+            "mechanic": {"compound": "Compound", "isolation": "Isolation"},
+        },
+        "insights": {"relations": {"total": 0, "inside": 0, "targets": 0, "targetsInCatalog": 0}},
+        "inventory": {"app": {"relationTargets": 0}},
+        "meta": {"locales": ["de", "en", "es", "fr"]},
+        "similar": {},
+        "relationTargets": {},
+    }
+
+
+def build_similar(exercises: list[dict]) -> dict:
+    """Nearest neighbours by shared primary muscles, pattern and equipment."""
+    pool = [e for e in exercises if e.get("primaryMuscles")]
+    out: dict = {}
+    for e in pool:
+        pm = set(e["primaryMuscles"])
+        sm = set(e.get("secondaryMuscles") or [])
+        hits = []
+        for o in pool:
+            if o is e:
+                continue
+            shared = pm & set(o["primaryMuscles"])
+            if not shared:
+                continue
+            score = len(shared) / len(pm | set(o["primaryMuscles"]))
+            score += 0.1 * len(sm & set(o.get("secondaryMuscles") or []))
+            if o.get("pattern") == e.get("pattern"):
+                score += 0.15
+            if o.get("equipment") == e.get("equipment"):
+                score += 0.1
+            hits.append((round(min(score, 1.0), 3), o["id"]))
+        hits.sort(key=lambda h: (-h[0], h[1]))
+        out[e["id"]] = [{"id": i, "score": sc} for sc, i in hits[:6]]
+    return out
+
+
 def build():
-    existing = load_json(EXISTING)
+    existing = empty_base()
     fedb = load_json(CACHE / "fedb-exercises.json")
     ever = load_json(CACHE / "everkinetic-exercises.json")
     oi_wrap = load_json(CACHE / "open-illust.json")
@@ -479,10 +519,6 @@ def build():
             self.payload = payload
 
     cands: list[Cand] = []
-
-    for e in existing["exercises"]:
-        aliases = [e["id"].replace("-", " "), *(e.get("synonyms") or [])]
-        cands.append(Cand("repdb", e["id"], e["name"]["en"], aliases, e))
 
     for e in fedb:
         name = e.get("name") or e.get("id", "").replace("_", " ")
@@ -519,10 +555,8 @@ def build():
     def is_used(i):
         return used[i]
 
-    # First pass: start a cluster from each unused RepDB row, then other unused
-    order = [i for i, c in enumerate(cands) if c.origin == "repdb"] + [
-        i for i, c in enumerate(cands) if c.origin != "repdb"
-    ]
+    # First pass: start a cluster from each unused row
+    order = list(range(len(cands)))
     for i in order:
         if used[i]:
             continue
@@ -551,10 +585,6 @@ def build():
                 if used[j]:
                     continue
                 other = cands[j]
-                if other.origin == "repdb" and cands[i].origin == "repdb":
-                    continue
-                if other.origin == "repdb":
-                    continue
                 if any(can_merge(n, other.name) or any(can_merge(n, a) for a in other.aliases if a) for n in names):
                     used[j] = True
                     cluster.append(other)
@@ -589,12 +619,6 @@ def build():
                     best_s = sc
                     best = ci
                     best_o = o
-        if c.origin == "repdb":
-            still.append(c)
-            used[i] = True
-            clusters.append([c])
-            cluster_index.append(tokens(c.name))
-            continue
         if best is not None and can_merge(c.name, best_o.name, threshold=0.93):
             clusters[best].append(c)
             used[i] = True
@@ -678,7 +702,6 @@ def build():
         for c in cl:
             by_o[c.origin].append(c)
 
-        rep = by_o["repdb"][0].payload if by_o["repdb"] else None
         fed = by_o["fedb"][0].payload if by_o["fedb"] else None
         ek = by_o["everkinetic"][0].payload if by_o["everkinetic"] else None
         oic = by_o["open_illustrations"][0].payload if by_o["open_illustrations"] else None
@@ -687,36 +710,30 @@ def build():
         if oic and oic.get("_variant_of") and oic["_variant_of"] in oi_by_id:
             oic = {**oi_by_id[oic["_variant_of"]], "name": oic.get("name") or oi_by_id[oic["_variant_of"]]["name"]}
 
-        if rep:
-            eid = unique_id(rep["id"])
-            name = rep["name"]
-        else:
-            raw_name = (
-                (fed or {}).get("name")
-                or (oic or {}).get("name")
-                or (ek or {}).get("title")
-                or wger_en(wg).get("name") if wg else "Exercise"
-            )
-            if wg and not fed and not oic and not ek:
-                raw_name = wger_en(wg).get("name") or raw_name
-            eid = unique_id(raw_name)
-            name = loc(raw_name)
-            if wg:
-                tr = wger_en(wg)
-                # try other translations
-                loc_map = {"en": raw_name, "de": "", "es": "", "fr": ""}
-                for t in wg.get("translations") or []:
-                    lang = t.get("language")
-                    lid = lang if isinstance(lang, int) else (lang or {}).get("id")
-                    # wger: 1 de, 2 en, 4 es, 12? fr? we'll map common
-                    code = {1: "de", 2: "en", 4: "es", 12: "fr", 3: "fr"}.get(lid)
-                    if code and t.get("name"):
-                        loc_map[code] = t["name"]
-                name = loc_map
+        raw_name = (
+            (fed or {}).get("name")
+            or (oic or {}).get("name")
+            or (ek or {}).get("title")
+            or wger_en(wg).get("name") if wg else "Exercise"
+        )
+        if wg and not fed and not oic and not ek:
+            raw_name = wger_en(wg).get("name") or raw_name
+        eid = unique_id(raw_name)
+        name = loc(raw_name)
+        if wg:
+            tr = wger_en(wg)
+            # try other translations
+            loc_map = {"en": raw_name, "de": "", "es": "", "fr": ""}
+            for t in wg.get("translations") or []:
+                lang = t.get("language")
+                lid = lang if isinstance(lang, int) else (lang or {}).get("id")
+                # wger: 1 de, 2 en, 4 es, 12? fr? we'll map common
+                code = {1: "de", 2: "en", 4: "es", 12: "fr", 3: "fr"}.get(lid)
+                if code and t.get("name"):
+                    loc_map[code] = t["name"]
+            name = loc_map
 
         sources = []
-        if rep:
-            sources.append(source_entry("repdb", "data" if not rep.get("animation") else "data+media"))
         if fed:
             sources.append(source_entry("fedb", "data"))
         if ek:
@@ -737,24 +754,21 @@ def build():
 
         # fields
         category = map_category(
-            (rep or {}).get("category")
-            or (fed or {}).get("category")
+            (fed or {}).get("category")
         )
         level = map_level(
-            (rep or {}).get("difficulty")
-            or (fed or {}).get("level")
+            (fed or {}).get("level")
             or (oic or {}).get("level")
         )
         equip_raw = (
-            (rep or {}).get("equipmentRaw")
-            or (fed or {}).get("equipment")
+            (fed or {}).get("equipment")
             or ((oic or {}).get("equipmentLabel"))
             or ((ek or {}).get("equipment") or [None])[0] if ek and isinstance(ek.get("equipment"), list) else (ek or {}).get("equipment")
         )
         if wg and not equip_raw:
             eqs = wg.get("equipment") or []
             equip_raw = eqs[0]["name"] if eqs and isinstance(eqs[0], dict) else None
-        equipment = (rep or {}).get("equipment") or map_equip(equip_raw if isinstance(equip_raw, str) else None)
+        equipment = map_equip(equip_raw if isinstance(equip_raw, str) else None)
         if oic and not equipment:
             eqlist = oic.get("equipment") or []
             if eqlist:
@@ -764,14 +778,14 @@ def build():
             if eqs:
                 equipment = map_equip(eqs[0]["name"] if isinstance(eqs[0], dict) else str(eqs[0]))
 
-        is_bw = bool((rep or {}).get("isBodyweight"))
+        is_bw = False
         if equipment == "bodyweight" or (isinstance(equip_raw, str) and map_equip(equip_raw) == "bodyweight"):
             is_bw = True
         if equipment is None and is_bw:
             equipment = "bodyweight"
 
-        prim = list((rep or {}).get("primaryMuscles") or [])
-        sec = list((rep or {}).get("secondaryMuscles") or [])
+        prim: list[str] = []
+        sec: list[str] = []
         if not prim and fed:
             prim = [m for m in (map_muscle(x) for x in (fed.get("primaryMuscles") or [])) if m]
             sec = [m for m in (map_muscle(x) for x in (fed.get("secondaryMuscles") or [])) if m]
@@ -792,39 +806,29 @@ def build():
         if equipment:
             ensure_equip(equipment)
 
-        body = (rep or {}).get("bodyPart") or (BODY_FROM_MUSCLE.get(prim[0]) if prim else None)
-        force = (rep or {}).get("forceType") or (fed or {}).get("force")
-        mechanic = (rep or {}).get("mechanic") or (fed or {}).get("mechanic") or (oic or {}).get("category")
+        body = BODY_FROM_MUSCLE.get(prim[0]) if prim else None
+        force = (fed or {}).get("force")
+        mechanic = (fed or {}).get("mechanic") or (oic or {}).get("category")
 
-        instructions = (rep or {}).get("instructions")
-        if not instructions or not (instructions.get("en") if isinstance(instructions, dict) else instructions):
-            if fed and fed.get("instructions"):
-                instructions = loc(fed["instructions"])
-            elif ek and ek.get("steps"):
-                instructions = loc(ek["steps"])
-            elif wg:
-                desc = strip_html(wger_en(wg).get("description") or "")
-                steps = [s.strip() for s in re.split(r"\n+", desc) if s.strip()]
-                if steps:
-                    instructions = loc(steps)
+        instructions = None
+        if fed and fed.get("instructions"):
+            instructions = loc(fed["instructions"])
+        elif ek and ek.get("steps"):
+            instructions = loc(ek["steps"])
+        elif wg:
+            desc = strip_html(wger_en(wg).get("description") or "")
+            steps = [s.strip() for s in re.split(r"\n+", desc) if s.strip()]
+            if steps:
+                instructions = loc(steps)
 
-        description = (rep or {}).get("description")
-        if not description and ek and ek.get("primer"):
+        description = None
+        if ek and ek.get("primer"):
             description = loc(ek["primer"])
 
-        tips = (rep or {}).get("tips")
+        tips = None
 
         # media priority
         media = None
-        if rep and rep.get("animation"):
-            media = {
-                "kind": "video",
-                "source": "repdb",
-                "license": "CC BY-NC 4.0",
-                "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
-                "credit": "Form footage: RepDB, CC BY-NC 4.0",
-                "local": True,
-            }
         if media is None and wg:
             videos = [v for v in (wg.get("videos") or []) if v.get("video") and license_id(v.get("license")) in WGER_LICENSE]
             images = [im for im in (wg.get("images") or []) if im.get("image") and license_id(im.get("license")) in WGER_LICENSE]
@@ -897,12 +901,12 @@ def build():
                 }
 
         has_fields = bool(equipment or prim or instructions)
-        coverage = "full" if (rep and rep.get("coverage") == "full") or (has_fields and (equipment or is_bw) and (prim or body)) else "manifest"
+        coverage = "full" if (has_fields and (equipment or is_bw) and (prim or body)) else "manifest"
         # If we enriched a manifest row with muscles+equipment, it becomes full
         if coverage == "manifest" and has_fields and (equipment or is_bw) and (prim or body):
             coverage = "full"
 
-        pattern = (rep or {}).get("pattern") or infer_pattern(body, prim, category)
+        pattern = infer_pattern(body, prim, category)
 
         row = {
             "id": eid,
@@ -932,25 +936,15 @@ def build():
         if equip_raw and isinstance(equip_raw, str):
             row["equipmentRaw"] = equip_raw
         row["isBodyweight"] = bool(is_bw or equipment == "bodyweight")
-        if (rep or {}).get("isUnilateral") or (oic or {}).get("unilateral"):
+        if (oic or {}).get("unilateral"):
             row["isUnilateral"] = True
-        if (rep or {}).get("goals"):
-            row["goals"] = rep["goals"]
-        if (rep or {}).get("tags"):
-            row["tags"] = rep["tags"]
         if prim:
             row["primaryMuscles"] = prim
         if sec:
             row["secondaryMuscles"] = sec
-        if (rep or {}).get("relations"):
-            row["relations"] = rep["relations"]
-        if (rep or {}).get("met") is not None:
-            row["met"] = rep["met"]
-        if (rep or {}).get("classicVariants"):
-            row["classicVariants"] = rep["classicVariants"]
         if pattern:
             row["pattern"] = pattern
-        synonyms = list((rep or {}).get("synonyms") or [])
+        synonyms: list[str] = []
         for c in cl:
             if c.name and c.name != (row["name"]["en"] if isinstance(row["name"], dict) else row["name"]):
                 synonyms.append(c.name)
@@ -1066,17 +1060,19 @@ def build():
     for lid, label in {"beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced"}.items():
         enum_labels["difficulty"].setdefault(lid, label)
 
+    def is_nc(lic: str | None) -> bool:
+        return bool(lic) and "NC" in lic.upper().replace("-", " ").split()
+    nc_rows = sum(
+        1 for e in exercises
+        if any(is_nc(s.get("license")) for s in e.get("sources") or [])
+        or is_nc((e.get("media") or {}).get("license"))
+    )
+    if nc_rows:
+        sys.exit(f"refusing to write: {nc_rows} rows carry a non-commercial licence")
+
     inventory = {
         "sourceRoot": "merged-open-catalog",
         "sourceFiles": [
-            {
-                "path": "repdb-preview",
-                "kind": "repdb",
-                "rows": 708,
-                "inApp": sum(1 for e in exercises if any(s.get("id") == "repdb" for s in e.get("sources") or [])),
-                "shipped": True,
-                "note": "CC BY-NC 4.0 form footage for 30 exercises; 708 catalog names.",
-            },
             {
                 "path": "yuhonas/free-exercise-db",
                 "kind": "fedb",
@@ -1117,7 +1113,7 @@ def build():
         "checks": [
             {"name": "every-row-has-id-and-name", "expected": True, "actual": all(e.get("id") and e.get("name", {}).get("en") for e in exercises), "ok": all(e.get("id") and e.get("name", {}).get("en") for e in exercises)},
             {"name": "unique-ids", "expected": True, "actual": len({e["id"] for e in exercises}) == len(exercises), "ok": len({e["id"] for e in exercises}) == len(exercises)},
-            {"name": "repdb-ids-preserved", "expected": 708, "actual": sum(1 for e in exercises if any(s.get("id") == "repdb" for s in e.get("sources") or [])), "ok": sum(1 for e in exercises if any(s.get("id") == "repdb" for s in e.get("sources") or [])) >= 700},
+            {"name": "no-non-commercial-sources", "expected": 0, "actual": nc_rows, "ok": nc_rows == 0},
         ],
         "allChecksPassed": True,
         "app": {
@@ -1133,12 +1129,11 @@ def build():
             "equipment": len(equipment_out),
             "relationTargets": existing["inventory"]["app"].get("relationTargets", 0),
         },
-        "video": existing.get("inventory", {}).get("video"),
     }
     inventory["allChecksPassed"] = all(c["ok"] for c in inventory["checks"])
 
     # keep similar map for known ids
-    similar = existing.get("similar") or {}
+    similar = build_similar(exercises)
 
     meta = dict(existing.get("meta") or {})
     meta.update({
@@ -1147,8 +1142,8 @@ def build():
         "source": "merged-open-catalog",
         "previewCount": local_video_n,
         "catalogCount": len(exercises),
-        "license": "Multiple; see Credits. App code MIT. RepDB media CC BY-NC 4.0. Everkinetic and most wger media CC BY-SA.",
-        "credit": "RepDB, free-exercise-db (text), Everkinetic, Open Exercise Illustrations, and wger contributors.",
+        "license": "Multiple, all commercial-use compatible; see Credits. FormCoach Sketch animations are original. Everkinetic and most wger media CC BY-SA.",
+        "credit": "free-exercise-db (text), Everkinetic, Open Exercise Illustrations, and wger contributors. Sketch animations by FormCoach.",
         "sources": list(SOURCES.values()),
         "coverage": {
             "total": len(exercises),

@@ -11,6 +11,7 @@ import { MorePage } from './pages/More'
 import { DatasetPage } from './pages/Dataset'
 import { LibraryPage } from './pages/Library'
 import { PlannerPage } from './pages/Planner'
+import { SketchesPage } from './pages/Sketches'
 
 const InsightsPage = lazy(async () => {
   const m = await import('./pages/Insights')
@@ -82,6 +83,7 @@ export default function App() {
         />
         <Route path="about" element={complete ? <AboutPage data={data!} /> : <LibrarySkeleton />} />
         <Route path="credits" element={complete ? <CreditsPage data={data!} /> : <LibrarySkeleton />} />
+        <Route path="sketches" element={<SketchesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

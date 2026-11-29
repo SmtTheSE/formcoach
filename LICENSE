@@ -1,8 +1,10 @@
-The FormCoach source code in this repository is licensed under the MIT License,
-except for the RepDB exercise data and images, which are licensed separately
-under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+The FormCoach source code, the FormCoach sketch animation engine and poses
+(src/lib/sketch.ts, src/components/Sketch.tsx), and the muscle map
+(src/components/MuscleMap.tsx) are licensed under the MIT License below.
 
-See NOTICE.md for the dataset credit and the scope of each licence.
+Third-party exercise text and linked reference media keep their own licences
+(Unlicense, CC0 1.0, CC BY 4.0, CC BY-SA 3.0/4.0). All of them permit commercial
+use. See NOTICE.md for attribution and the scope of each licence.
 
 MIT License (source code)
 

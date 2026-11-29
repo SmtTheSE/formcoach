@@ -70,7 +70,7 @@ export function CommandPalette({ data, open, onClose }: Props) {
                   <span className="mono muted"> {e.id}</span>
                 </span>
                 <span className="muted">
-                  {e.animation ? 'Has footage' : 'Name only'}
+                  {e.coverage === 'full' ? 'Detailed' : 'Name only'}
                 </span>
               </button>
             </li>

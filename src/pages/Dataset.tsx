@@ -1,4 +1,3 @@
-import { pct } from '../lib/format'
 import type { AppData } from '../lib/types'
 
 function fmtBytes(n?: number): string {
@@ -72,8 +71,8 @@ export function DatasetPage({ data }: { data: AppData }) {
           </table>
         </div>
         <p className="muted" style={{ marginBottom: 0, marginTop: 10 }}>
-          Overall: {inv.allChecksPassed ? 'all checks passed' : 'one or more checks failed'}. Share of catalog with form footage:{' '}
-          {ins.previewCount}/{ins.catalogCount} = {pct(ins.share)}.
+          Overall: {inv.allChecksPassed ? 'all checks passed' : 'one or more checks failed'}. Planner-ready rows:{' '}
+          {ins.fullCount ?? 0}/{ins.catalogCount}.
         </p>
       </div>
 

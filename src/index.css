@@ -1753,6 +1753,120 @@ img.is-loading {
   }
 }
 
+/* -------------------------------------------------------------------------- */
+/* FormCoach Sketch: original procedural figure illustrations                 */
+
+.sketch {
+  --sk-bg: #e9eeec;
+  --sk-floor: #dde3e0;
+  --sk-line: #1b2220;
+  --sk-skin: #f1c7a3;
+  --sk-skin-far: #d9a883;
+  --sk-shirt: #3f6fb0;
+  --sk-shirt-far: #2f5690;
+  --sk-shorts: #27303a;
+  --sk-shorts-far: #1c232b;
+  --sk-shoe: #fafafa;
+  --sk-shoe-far: #cfd5d3;
+  --sk-sole: #e2574c;
+  --sk-hair: #2d2019;
+  --sk-muscle: #ff5a4e;
+  --sk-steel: #8b9693;
+  --sk-pad: #2e3438;
+  --sk-plate: #262b2e;
+  --sk-plate-ring: #3b4246;
+  --sk-metal: #c9d1cf;
+  --sk-mat: #9ad7bd;
+  --sk-shadow: rgba(16, 24, 20, 0.16);
+  --sk-ghost: rgba(27, 34, 32, 0.08);
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--sk-bg);
+}
+:root:not([data-theme="light"]) .sketch,
+[data-theme="dark"] .sketch {
+  --sk-bg: #161b19;
+  --sk-floor: #1d2321;
+  --sk-line: #0a0d0c;
+  --sk-skin-far: #c8987a;
+  --sk-shirt: #4d84cf;
+  --sk-shirt-far: #355f9a;
+  --sk-shorts: #3a4552;
+  --sk-shorts-far: #2a323c;
+  --sk-shoe-far: #aab2af;
+  --sk-steel: #5f6a67;
+  --sk-pad: #3a4247;
+  --sk-plate: #0f1213;
+  --sk-plate-ring: #2c3337;
+  --sk-mat: #2f6a52;
+  --sk-shadow: rgba(0, 0, 0, 0.45);
+  --sk-ghost: rgba(255, 255, 255, 0.07);
+}
+[data-theme="light"] .sketch {
+  --sk-bg: #e9eeec;
+}
+.sketch path, .sketch .sk-scn > * {
+  stroke: var(--sk-line);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.table-thumb.sketch { padding: 0; }
+.table-thumb.sketch path, .table-thumb.sketch .sk-scn > * { stroke-width: 2.4; }
+.sk-floor { fill: var(--sk-floor); }
+.sk-ground { stroke: var(--sk-line); stroke-opacity: 0.25; stroke-width: 1; }
+.sketch .sk-shadow { fill: var(--sk-shadow); stroke: none; }
+.sk-torso, .sk-sleeve { fill: var(--sk-shirt); }
+.sk-shorts, .sk-legShorts { fill: var(--sk-shorts); }
+.sk-thigh, .sk-shin, .sk-upper, .sk-fore, .sk-hand, .sk-neck, .sk-head, .sk-ear, .sk-nose { fill: var(--sk-skin); }
+.sketch .sk-nose { stroke: none; }
+.sketch .sk-ear { fill: var(--sk-skin-far); stroke-width: 0.9; }
+.sketch .sk-eye { fill: var(--sk-line); stroke: none; }
+.sk-hair, .sk-hairBack { fill: var(--sk-hair); }
+.sk-shoe { fill: var(--sk-shoe); }
+.sketch .sk-sole { fill: var(--sk-sole); stroke-width: 0.8; }
+.sk-farThigh, .sk-farShin, .sk-farUpper, .sk-farFore, .sk-farHand { fill: var(--sk-skin-far); }
+.sk-farShorts { fill: var(--sk-shorts-far); }
+.sk-farSleeve { fill: var(--sk-shirt-far); }
+.sk-farFoot { fill: var(--sk-shoe-far); }
+.sketch .sk-muscle1, .sketch .sk-armMuscle1 { fill: var(--sk-muscle); fill-opacity: 0.82; stroke: none; }
+.sketch .sk-muscle2, .sketch .sk-armMuscle2 { fill: var(--sk-muscle); fill-opacity: 0.38; stroke: none; }
+.sk-propA, .sk-farPropA, .sk-backPropA { fill: var(--sk-plate); }
+.sk-propB, .sk-farPropB, .sk-backPropB { fill: var(--sk-plate-ring); }
+.sk-propC, .sk-farPropC, .sk-backPropC { fill: var(--sk-metal); }
+.sk-farPropA, .sk-farPropB, .sk-farPropC { opacity: 0.85; }
+.sketch .sk-cable { fill: none; stroke: var(--sk-steel); stroke-width: 1.4; }
+.sk-is-band .sk-cable { stroke: #e98a3a !important; stroke-width: 2.6 !important; }
+.sk-steel, .sk-bar { fill: var(--sk-steel); }
+.sk-bar { fill: var(--sk-metal); }
+.sk-pad { fill: var(--sk-pad); }
+.sketch .sk-pad-hi { fill: #ffffff; fill-opacity: 0.12; stroke: none; }
+.sk-wood { fill: #b98b5b; }
+.sk-mat { fill: var(--sk-mat); }
+.sk-pulley { fill: var(--sk-metal); }
+.sk-band-anchor { fill: #e98a3a; }
+.sketch .sk-ghost path { fill: var(--sk-line); stroke: var(--sk-line); stroke-width: 0.6; }
+:root:not([data-theme="light"]) .sketch .sk-ghost path { fill: #ffffff; stroke: #ffffff; }
+.card-media .sketch { border: 0; border-radius: 0; }
+.drawer-media { background: transparent; }
+.drawer-media .sketch { width: 100%; height: 100%; }
+
+.reference-media { margin-top: 12px; }
+.reference-media summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.reference-media .reference-frame { margin-top: 8px; aspect-ratio: 1; max-width: 320px; background: var(--bg-2); border-radius: 6px; overflow: hidden; display: grid; }
+.reference-media .reference-frame > * { width: 100%; height: 100%; object-fit: contain; }
+.reference-credit { color: var(--faint); font-size: 11px; margin-top: 4px; }
+.muscle-map { width: 220px; max-width: 100%; height: auto; }
+.mm-body > * { fill: var(--bg-2); stroke: var(--line-2); stroke-width: 1; }
+.mm-secondary { fill: var(--accent); opacity: 0.35; }
+.mm-primary { fill: var(--accent); }
+.mm-caption { fill: var(--faint); font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; }
+.sketch-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.sketch-gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg-1); }
+.sketch-gallery .sketch { aspect-ratio: 1; height: auto; }
+.sketch-gallery figcaption { padding: 8px 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }
+
 body.workout-open,
 body.sheet-open { overflow: hidden; }
 body.workout-open .ios-tabbar,

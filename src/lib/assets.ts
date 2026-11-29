@@ -1,4 +1,4 @@
-import type { Character, Exercise } from './types'
+import type { Exercise } from './types'
 
 export const BASE = import.meta.env.BASE_URL
 
@@ -6,64 +6,32 @@ export function isFull(exercise: Exercise): boolean {
   return exercise.coverage === 'full'
 }
 
-export function hasShowcase(exercise: Exercise): boolean {
-  return Boolean(exercise.hasShowcase || exercise.media || exercise.animation)
+/** Every exercise has an original FormCoach sketch. */
+export function hasShowcase(_exercise: Exercise): boolean {
+  return true
 }
 
-export function mediaVideoUrl(exercise: Exercise, character: Character): string | null {
+/** Licensed third-party reference media (linked, credited), if any. */
+export function hasReferenceMedia(exercise: Exercise): boolean {
+  return Boolean(exercise.media && (exercise.media.videoUrl || exercise.media.frames?.length || exercise.media.poster))
+}
+
+export function mediaVideoUrl(exercise: Exercise): string | null {
   const media = exercise.media
   if (!media || media.kind !== 'video') return null
-  if (media.local) return videoSrc(exercise.id, character)
   return media.videoUrl ?? null
 }
 
-export function mediaPoster(exercise: Exercise, character: Character, detail = false): string | null {
+export function mediaPoster(exercise: Exercise): string | null {
   const media = exercise.media
-  if (media?.poster) return media.poster
-  if (media?.frames?.[0]) return media.frames[0]
-  if (exercise.animation || media?.local) {
-    return detail ? stillSrc(exercise, character) : thumbSrc(exercise, character, 256)
-  }
-  return null
+  return media?.poster ?? media?.frames?.[0] ?? null
 }
 
-export function mediaFrames(exercise: Exercise, character: Character): string[] {
+export function mediaFrames(exercise: Exercise): string[] {
   const media = exercise.media
   if (media?.frames && media.frames.length > 0) return media.frames
-  const poster = mediaPoster(exercise, character, true)
+  const poster = mediaPoster(exercise)
   return poster ? [poster] : []
-}
-
-export function videoSrc(id: string, character: Character): string {
-  return `${BASE}assets/video/${character}/${id}.mp4`
-}
-
-export function stillSrc(exercise: Exercise, character: Character, variant?: string): string | null {
-  if (!isFull(exercise)) return null
-  const chosen = variant ?? exercise.classicVariants?.[0] ?? 'start'
-  return `${BASE}assets/still/${character}/${exercise.id}-${chosen}.webp`
-}
-
-export function thumbSrc(exercise: Exercise, character: Character, size: 128 | 256, variant?: string): string | null {
-  if (!isFull(exercise)) return null
-  const chosen = variant ?? exercise.classicVariants?.[0] ?? 'start'
-  return `${BASE}assets/thumb/${size}/${character}/${exercise.id}-${chosen}.webp`
-}
-
-export function stillSrcSet(exercise: Exercise, character: Character): string | undefined {
-  const a = thumbSrc(exercise, character, 128)
-  const b = thumbSrc(exercise, character, 256)
-  const full = stillSrc(exercise, character)
-  if (!a || !b || !full) return undefined
-  return `${a} 128w, ${b} 256w, ${full} 1024w`
-}
-
-export function muscleSrc(image: string): string {
-  return `${BASE}assets/muscles/${image}`
-}
-
-export function equipmentSrc(image: string): string {
-  return `${BASE}assets/equipment/${image}`
 }
 
 export function prefersReducedMotion(): boolean {

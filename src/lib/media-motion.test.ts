@@ -12,7 +12,7 @@ const preview = JSON.parse(
 ) as AppData
 
 function rank(e: Exercise): number {
-  return e.mediaKind === 'video' ? 3 : e.mediaKind === 'image_loop' ? 2 : e.hasShowcase ? 1 : 0
+  return e.coverage === 'full' ? 1 : 0
 }
 
 describe('loopCanAnimate', () => {
@@ -30,14 +30,12 @@ describe('loopCanAnimate', () => {
 })
 
 describe('first-paint preview catalog', () => {
-  it('is a partial slice of the visual catalog in library order', () => {
+  it('is a partial slice of the catalog in library order', () => {
     expect(isPartialData(preview)).toBe(true)
     expect(isPartialData(full)).toBe(false)
     expect(preview.exercises).toHaveLength(32)
-    expect(preview.exercises.every((e) => e.hasShowcase || e.mediaKind !== 'none')).toBe(true)
-    expect(preview.insights.showcaseCount).toBe(full.insights.showcaseCount)
+    expect(preview.insights.fullCount).toBe(full.insights.fullCount)
     const expected = [...full.exercises]
-      .filter((e) => e.hasShowcase || e.mediaKind === 'video' || e.mediaKind === 'image_loop' || e.mediaKind === 'image')
       .sort((a, b) => rank(b) - rank(a) || a.name.en.localeCompare(b.name.en))
       .slice(0, 32)
       .map((e) => e.id)

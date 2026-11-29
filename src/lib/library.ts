@@ -1,6 +1,6 @@
 import type { AnimationFilter } from './types'
 
-/** Library visual filter, persisted as the `show` search param. Default is visuals only. */
+/** Library detail filter, persisted as the `show` search param. Default is fully detailed rows (muscles + equipment). */
 export type ShowFilter = 'visual' | 'all' | 'none'
 
 export function showFromSearchParams(params: { get(name: string): string | null }): ShowFilter {
