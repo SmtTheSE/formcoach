@@ -81,7 +81,7 @@ type Props = {
   resolution?: number
 }
 
-/** Realistic 3D FormCoach figure; falls back to the SVG sketch until ready or without WebGL. */
+/** Realistic 3D SokKyaMal figure; falls back to the SVG sketch until ready or without WebGL. */
 export function Human3D({ exercise, character = 'male', animate = true, className, label, detail = false, resolution }: Props) {
   const { template, prop } = useMemo(() => sketchFor(exercise), [exercise])
   const canvas = useRef<HTMLCanvasElement | null>(null)
@@ -131,7 +131,7 @@ export function Human3D({ exercise, character = 'male', animate = true, classNam
     }
   }, [inView, animate, spec, gender, period, offset])
 
-  const name = label ?? `${exercise.name.en}: FormCoach 3D demonstration (${template.label.toLowerCase()})`
+  const name = label ?? `${exercise.name.en}: SokKyaMal 3D demonstration (${template.label.toLowerCase()})`
   return (
     <span ref={wrap} className={`human3d ${detail ? 'human3d-detail' : ''} ${ready ? 'is-ready' : ''} ${className ?? ''}`}>
       {(!ready || unavailable) && (

@@ -65,7 +65,7 @@ export function InsightsPage({ data }: { data: AppData }) {
       <div className="page-head">
         <h1 className="page-title">Insights</h1>
         <p className="page-sub">
-          Figures are computed from the merged open catalog. Every exercise has a FormCoach sketch; reference media is
+          Figures are computed from the merged open catalog. Every exercise has a SokKyaMal sketch; reference media is
           optional extra.
         </p>
       </div>
@@ -152,7 +152,7 @@ export function InsightsPage({ data }: { data: AppData }) {
 
       <div className="panel">
         <h2>Sketch motion templates</h2>
-        <p className="muted">How the catalog maps onto FormCoach&rsquo;s animated movement templates.</p>
+        <p className="muted">How the catalog maps onto SokKyaMal&rsquo;s animated movement templates.</p>
         <div style={{ height: Math.max(240, templates.length * 18) }}>
           <ResponsiveContainer>
             <BarChart data={templates} layout="vertical" margin={{ left: 16 }}>

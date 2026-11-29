@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { AppData } from '../lib/types'
 
 export function AboutPage({ data }: { data: AppData }) {
@@ -6,7 +7,7 @@ export function AboutPage({ data }: { data: AppData }) {
     <div className="content">
       <div className="page-head">
         <h1 className="page-title">About</h1>
-        <p className="page-sub">What FormCoach is, where its content comes from, and how the planner works.</p>
+        <p className="page-sub">What SokKyaMal is, where its content comes from, and how the planner works.</p>
       </div>
 
       <div className="panel">
@@ -14,13 +15,13 @@ export function AboutPage({ data }: { data: AppData }) {
         <p>
           Where available, exercises are shown with realistic <strong>studio renders</strong> from Open Exercise
           Illustrations (CC0). Every other exercise is demonstrated by a matching <strong>3D studio mannequin</strong>
-          animated in your browser from FormCoach&rsquo;s own key poses, with the working muscles highlighted in red. The
+          animated in your browser from SokKyaMal&rsquo;s own key poses, with the working muscles highlighted in red. The
           mannequin bodies are Quaternius&rsquo;s CC0 base characters; the poses, motion, grips, equipment and muscle mapping
-          are FormCoach&rsquo;s own. Without WebGL, a 2D FormCoach sketch is shown instead.
+          are SokKyaMal&rsquo;s own. Without WebGL, a 2D SokKyaMal sketch is shown instead.
         </p>
         <p>
           Some exercises also offer an optional reference image or clip from an openly licensed project (CC0, CC BY, or
-          CC BY-SA). Each is credited next to the media and on the <a href="#/credits">Credits</a> page.
+          CC BY-SA). Each is credited next to the media and on the <Link to="/credits">Credits</Link> page.
         </p>
       </div>
 

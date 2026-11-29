@@ -6,7 +6,7 @@
   "description": "FormCoach — exercise library and rule-based workout planner with original sketch animations.",
   "scripts": {
     "dev": "vite",
-    "build": "python3 scripts/build-preview.py && tsc -b && vite build",
+    "build": "python3 scripts/build-preview.py && tsc -b && vite build && node scripts/postbuild.mjs",
     "lint": "oxlint src",
     "preview": "vite preview --base /formcoach/",
     "test": "vitest run",
@@ -15,7 +15,7 @@
     "preview-data": "python3 scripts/build-preview.py",
     "fetch-sources": "python3 scripts/fetch-sources.py",
     "wikimedia": "python3 scripts/fetch-wikimedia.py",
-    "catalog": "python3 scripts/merge-catalog.py && python3 scripts/build-preview.py"
+    "catalog": "python3 scripts/merge-catalog.py && python3 scripts/vendor-media.py && python3 scripts/build-preview.py"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.28",

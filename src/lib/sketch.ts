@@ -1,5 +1,5 @@
 /**
- * FormCoach Sketch: original, procedurally animated figure drawings.
+ * SokKyaMal Sketch: original, procedurally animated figure drawings.
  *
  * Every exercise maps to a motion template (squat, hinge, press...). A template
  * is two key poses described as absolute joint angles on a side-view skeleton;

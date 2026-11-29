@@ -434,7 +434,7 @@ function icsDate(date: Date): string {
 
 export function planToText(plan: WorkoutPlan, lookup: (id: string) => Exercise | undefined): string {
   const lines = [
-    `FormCoach ${plan.days}-day ${GOAL_LABEL[plan.goal]} plan`,
+    `SokKyaMal ${plan.days}-day ${GOAL_LABEL[plan.goal]} plan`,
     `${PRESET_LABEL[plan.preset]} · ${LEVEL_LABEL[plan.level ?? 'any']} · ${plan.minutes} min · ${plan.prescription.sets} × ${plan.prescription.reps}, rest ${plan.prescription.rest}`,
     '',
   ]
@@ -460,7 +460,7 @@ export function planToIcs(plan: WorkoutPlan, lookup: (id: string) => Exercise | 
   const events: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//FormCoach//Planner//EN',
+    'PRODID:-//SokKyaMal//Planner//EN',
     'CALSCALE:GREGORIAN',
   ]
   for (const day of plan.week) {
@@ -474,7 +474,7 @@ export function planToIcs(plan: WorkoutPlan, lookup: (id: string) => Exercise | 
         return `${s.slot}. ${row?.name.en ?? s.exerciseId} — ${s.sets} × ${s.reps}`
       })
       .join('\\n')
-    const summary = `FormCoach Day ${day.day} — ${FOCUS_LABEL[day.focus]}`
+    const summary = `SokKyaMal Day ${day.day} — ${FOCUS_LABEL[day.focus]}`
     events.push(
       'BEGIN:VEVENT',
       `UID:formcoach-day${day.day}-${plan.seed || 'plan'}@formcoach`,

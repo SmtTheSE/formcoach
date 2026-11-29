@@ -197,7 +197,7 @@ export function PlannerPage({ data }: { data: AppData }) {
 
   function shareUrl() {
     if (!plan) return
-    return `${window.location.origin}${window.location.pathname}#/planner?${serializePlannerInput({ ...input, seed: plan.seed })}`
+    return `${window.location.origin}${import.meta.env.BASE_URL}planner?${serializePlannerInput({ ...input, seed: plan.seed })}`
   }
 
   async function sharePlan() {

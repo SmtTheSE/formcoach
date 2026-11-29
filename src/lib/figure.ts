@@ -1,5 +1,5 @@
 /**
- * FormCoach figure renderer: turns a solved skeleton into flat-illustration
+ * SokKyaMal figure renderer: turns a solved skeleton into flat-illustration
  * SVG path data (shaped torso, tapered limbs, clothes, shoes, face, muscle
  * highlights, equipment). Pure geometry, no DOM: every part is a path string so
  * the animation loop can update `d` attributes directly.

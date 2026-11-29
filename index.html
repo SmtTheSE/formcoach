@@ -2,36 +2,64 @@
 <html lang="en" data-theme="dark" data-motion="on">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%favicon-16.png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="FormCoach" />
+    <meta name="apple-mobile-web-app-title" content="SokKyaMal" />
+    <meta name="application-name" content="SokKyaMal" />
     <meta
       name="description"
-      content="FormCoach is an exercise library and rule-based workout planner with an original animated sketch for every movement."
+      content="SokKyaMal is an exercise library and workout planner: 2,243 exercises with realistic demonstrations, the working muscles highlighted, and rule-based weekly plans."
     />
-    <meta name="theme-color" content="#000000" />
-    <meta property="og:title" content="FormCoach" />
+    <meta name="theme-color" content="#0c0f0e" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="%VITE_SITE_URL%" />
+    <meta property="og:site_name" content="SokKyaMal" />
+    <meta property="og:title" content="SokKyaMal: exercise library and workout planner" />
     <meta
       property="og:description"
-      content="Exercise library and rule-based workout planner with original animated FormCoach sketches for every movement."
+      content="2,243 exercises with realistic demonstrations, the working muscles highlighted, and rule-based weekly plans."
     />
-    <meta property="og:image" content="https://smtthese.github.io/formcoach/og.png" />
-    <meta property="og:url" content="https://smtthese.github.io/formcoach/" />
+    <meta property="og:image" content="%VITE_SITE_URL%og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>FormCoach</title>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preconnect" href="https://wger.de" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <link rel="dns-prefetch" href="https://wger.de" />
-    <link rel="preload" href="./data/app-data-preview.json" as="fetch" crossorigin />
+    <title>SokKyaMal: exercise library and workout planner</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "SokKyaMal",
+        "url": "%VITE_SITE_URL%",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Any (web browser)",
+        "description": "Exercise library and rule-based workout planner with realistic demonstrations and the working muscles highlighted.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+    <link rel="preload" href="%BASE_URL%data/app-data-preview.json" as="fetch" crossorigin />
+    <script>
+      // Clean URLs on static hosts: restore a path sent here by 404.html (?p=...),
+      // and upgrade old #/route links to /route.
+      (function () {
+        var base = '%BASE_URL%'
+        var q = new URLSearchParams(location.search)
+        var p = q.get('p')
+        if (p !== null) {
+          history.replaceState(null, '', base + p.replace(/^\//, '') + location.hash)
+        } else if (location.hash.indexOf('#/') === 0) {
+          history.replaceState(null, '', base + location.hash.slice(2))
+        }
+      })()
+    </script>
     <script>
       (function () {
         try {
@@ -74,7 +102,7 @@
   </head>
   <body>
     <div id="root">
-      <div id="boot-shell" aria-busy="true" aria-label="Loading FormCoach">
+      <div id="boot-shell" aria-busy="true" aria-label="Loading SokKyaMal">
         <div class="boot-nav"></div>
         <h1>Library</h1>
         <div class="boot-search"></div>

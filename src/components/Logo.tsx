@@ -4,8 +4,8 @@ type MarkProps = {
   className?: string
 }
 
-/** Geometric F: a stem plus a range-of-motion curve for the top arm. */
-export function LogoMark({ size = 20, title = 'FormCoach', className }: MarkProps) {
+/** Geometric S: two range-of-motion arcs, the path a joint travels through a rep. */
+export function LogoMark({ size = 20, title = 'SokKyaMal', className }: MarkProps) {
   return (
     <svg
       className={className}
@@ -18,15 +18,13 @@ export function LogoMark({ size = 20, title = 'FormCoach', className }: MarkProp
       aria-label={title}
     >
       <rect width="32" height="32" rx="6" fill="#0c0f0e" />
-      <path d="M10 7.5v17" stroke="#3ecf8e" strokeWidth="2.5" strokeLinecap="round" />
       <path
-        d="M10 7.5h8.5c3.2 0 5.5 2.1 5.5 5"
+        d="M22.5 9.5c-1.2-1.6-3.3-2.5-6-2.5-3.6 0-6 1.9-6 4.6 0 6 12 3.6 12 9.6 0 2.8-2.6 4.8-6.3 4.8-2.9 0-5.1-1-6.4-2.8"
         stroke="#3ecf8e"
-        strokeWidth="2.5"
+        strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M10 16.5h7" stroke="#3ecf8e" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   )
 }
@@ -37,7 +35,7 @@ export function LogoLockup({ markSize = 20, wordmark = true }: { markSize?: numb
       <LogoMark size={markSize} />
       {wordmark && (
         <span className="brand-wordmark">
-          Form<span>Coach</span>
+          Sok<span>KyaMal</span>
         </span>
       )}
     </span>

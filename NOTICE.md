@@ -1,8 +1,8 @@
 # Notices
 
-## FormCoach sketches (original work, MIT)
+## SokKyaMal sketches (original work, MIT)
 
-Every exercise is illustrated by a FormCoach sketch: a figure animation generated
+Every exercise is illustrated by a SokKyaMal sketch: a figure animation generated
 in the browser from joint-angle key poses defined in `src/lib/sketch.ts`. The
 poses, renderer, muscle map (`src/components/MuscleMap.tsx`), and social image
 (`public/og.png`) were created for this project and are not traced from or
@@ -15,7 +15,7 @@ compressed copies (textures resized to 1024 px WebP) of the free Standard
 edition of [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html)
 by Quaternius, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 The original licence text is kept at `public/models/LICENSE-Quaternius-CC0.txt`.
-All exercise poses, motions, muscle highlighting and equipment are FormCoach's own.
+All exercise poses, motions, muscle highlighting and equipment are SokKyaMal's own.
 
 ## Commercial-use policy
 
@@ -39,17 +39,20 @@ not know the origin of the images and cannot grant a licence
 
 Start and end illustrations are from [everkinetic/data](https://github.com/everkinetic/data),
 licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-Credit: Everkinetic (Greg Priday). Files are loaded from jsDelivr, not vendored.
+Credit: Everkinetic (Greg Priday). Currently used for exercise text only; its illustrations are not shown.
 Changes: none. The app may crossfade the two official frames in the browser;
 no derivative image or video file is shipped. ShareAlike applies to adaptations
-of the artwork, not to the FormCoach application code.
+of the artwork, not to the SokKyaMal application code.
 
 ## Open Exercise Illustrations (CC0 1.0)
+
+The studio-render frames the catalog uses are self-hosted as resized WebP copies in `public/media/oi/` (CC0 permits copying and modification).
+
 
 Start/end WebP frames from
 [hitmanrepo/open-exercise-illustrations](https://github.com/hitmanrepo/open-exercise-illustrations)
 are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
-They are AI-generated and are not coaching or medical advice. Loaded from jsDelivr.
+They are AI-generated and are not coaching or medical advice.
 
 ## wger Workout Manager (Creative Commons, per item)
 

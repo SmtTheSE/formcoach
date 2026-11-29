@@ -164,7 +164,7 @@ export function Sketch({ exercise, character = 'male', animate = true, className
     })
   }, [animate, inView, template, period, offset, options, still])
 
-  const name = label ?? `${exercise.name.en}: FormCoach sketch (${template.label.toLowerCase()})`
+  const name = label ?? `${exercise.name.en}: SokKyaMal sketch (${template.label.toLowerCase()})`
 
   return (
     <svg

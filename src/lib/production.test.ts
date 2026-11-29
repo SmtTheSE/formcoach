@@ -1,0 +1,59 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import type { AppData } from './types'
+import { BRAND } from './brand'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = resolve(here, '../..')
+const data = JSON.parse(readFileSync(resolve(root, 'public/data/app-data.json'), 'utf8')) as AppData
+
+const NC = /\b(NC|ND)\b|non-?commercial|no-?deriv/i
+
+describe('production readiness: licensing', () => {
+  it('ships no non-commercial or no-derivatives content', () => {
+    for (const e of data.exercises) {
+      expect(e.media?.license ?? '', e.id).not.toMatch(NC)
+      for (const s of e.sources ?? []) expect(s.license, `${e.id}:${s.id}`).not.toMatch(NC)
+    }
+  })
+
+  it('credits every third-party media item', () => {
+    for (const e of data.exercises) {
+      if (!e.media) continue
+      expect(e.media.credit, e.id).toBeTruthy()
+      expect(e.media.license, e.id).toBeTruthy()
+      expect(e.media.licenseUrl, e.id).toMatch(/^https:\/\//)
+    }
+  })
+
+  it('keeps the CC0 model licence next to the 3D models', () => {
+    expect(existsSync(resolve(root, 'public/models/LICENSE-Quaternius-CC0.txt'))).toBe(true)
+    expect(readFileSync(resolve(root, 'public/models/LICENSE-Quaternius-CC0.txt'), 'utf8')).toMatch(/CC0/)
+  })
+})
+
+describe('production readiness: media', () => {
+  it('self-hosts every studio render it references', () => {
+    for (const e of data.exercises) {
+      if (e.media?.source !== 'open_illustrations') continue
+      for (const f of e.media.frames ?? []) {
+        expect(f.startsWith('http'), `${e.id} still hotlinks ${f}`).toBe(false)
+        expect(existsSync(resolve(root, 'public', f)), `${e.id}: missing ${f}`).toBe(true)
+      }
+    }
+  })
+})
+
+describe('production readiness: brand', () => {
+  it('uses the product name everywhere users see it', () => {
+    expect(BRAND.name).toBe('SokKyaMal')
+    const html = readFileSync(resolve(root, 'index.html'), 'utf8')
+    const manifest = readFileSync(resolve(root, 'public/manifest.webmanifest'), 'utf8')
+    for (const text of [html, manifest]) {
+      expect(text).toContain('SokKyaMal')
+      expect(text).not.toContain('FormCoach')
+    }
+  })
+})

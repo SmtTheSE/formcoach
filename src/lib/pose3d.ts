@@ -1,5 +1,5 @@
 /**
- * Maps a FormCoach 2D side-view pose onto the 3D humanoid rig.
+ * Maps a SokKyaMal 2D side-view pose onto the 3D humanoid rig.
  *
  * The rig (Quaternius Universal Base Characters, CC0) stands Y-up, faces +Z,
  * T-pose arms along X. The 2D templates live in a 200x200 side view where x is

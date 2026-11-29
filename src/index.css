@@ -1750,7 +1750,7 @@ img.is-loading {
 }
 
 /* -------------------------------------------------------------------------- */
-/* FormCoach Sketch: original procedural figure illustrations                 */
+/* SokKyaMal Sketch: original procedural figure illustrations                 */
 
 .sketch {
   --sk-bg: #e9eeec;
@@ -2284,7 +2284,7 @@ body.workout-open .app-shell { visibility: hidden; }
   table.data { min-width: 960px; }
 }
 
-/* FormCoach 3D figure ------------------------------------------------------ */
+/* SokKyaMal 3D figure ------------------------------------------------------ */
 .human3d {
   position: relative;
   display: block;
@@ -2312,3 +2312,17 @@ body.workout-open .app-shell { visibility: hidden; }
 .real-media img, .real-media video, .real-media .media-loop { width: 100% !important; height: 100% !important; object-fit: contain !important; background: #0e1011; }
 .table-thumb.real-media { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 6px; }
 .table-thumb.real-media img { object-fit: cover !important; object-position: 50% 30%; }
+
+/* Legal pages */
+.legal .panel ul { padding-left: 20px; }
+.legal .panel li { margin-bottom: 6px; }
+.legal .panel p, .legal .panel li { line-height: 1.6; max-width: 72ch; }
+
+.health-notice {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 60; display: flex; gap: 12px; align-items: center; max-width: min(640px, calc(100vw - 24px));
+  padding: 10px 12px 10px 16px; border-radius: 12px; border: 1px solid var(--line-2);
+  background: var(--bg-1); color: var(--text); box-shadow: var(--shadow); font-size: 13px;
+}
+.health-notice p { margin: 0; line-height: 1.45; }
+@media (max-width: 760px) { .health-notice { bottom: calc(84px + env(safe-area-inset-bottom)); } }

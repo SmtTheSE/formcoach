@@ -6,7 +6,7 @@ export function isFull(exercise: Exercise): boolean {
   return exercise.coverage === 'full'
 }
 
-/** Every exercise has an original FormCoach sketch. */
+/** Every exercise has an original SokKyaMal sketch. */
 export function hasShowcase(_exercise: Exercise): boolean {
   return true
 }
@@ -21,20 +21,26 @@ export function hasReferenceMedia(exercise: Exercise): boolean {
   return Boolean(exercise.media && (exercise.media.videoUrl || exercise.media.frames?.length || exercise.media.poster))
 }
 
+/** Self-hosted media is stored base-relative (e.g. "media/oi/x/start.webp"). */
+export function mediaUrl(url: string): string {
+  return /^(https?:|data:|blob:)/.test(url) ? url : `${BASE}${url.replace(/^\//, '')}`
+}
+
 export function mediaVideoUrl(exercise: Exercise): string | null {
   const media = exercise.media
-  if (!media || media.kind !== 'video') return null
-  return media.videoUrl ?? null
+  if (!media || media.kind !== 'video' || !media.videoUrl) return null
+  return mediaUrl(media.videoUrl)
 }
 
 export function mediaPoster(exercise: Exercise): string | null {
   const media = exercise.media
-  return media?.poster ?? media?.frames?.[0] ?? null
+  const u = media?.poster ?? media?.frames?.[0]
+  return u ? mediaUrl(u) : null
 }
 
 export function mediaFrames(exercise: Exercise): string[] {
   const media = exercise.media
-  if (media?.frames && media.frames.length > 0) return media.frames
+  if (media?.frames && media.frames.length > 0) return media.frames.map(mediaUrl)
   const poster = mediaPoster(exercise)
   return poster ? [poster] : []
 }

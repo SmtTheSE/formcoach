@@ -5,7 +5,7 @@ export function NotFoundPage() {
     <div className="content">
       <div className="page-head">
         <h1 className="page-title">Page not found</h1>
-        <p className="page-sub">That route is not part of FormCoach.</p>
+        <p className="page-sub">That route is not part of SokKyaMal.</p>
       </div>
       <p>
         <Link to="/" className="btn btn-primary">

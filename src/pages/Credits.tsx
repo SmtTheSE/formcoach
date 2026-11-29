@@ -8,7 +8,7 @@ export function CreditsPage({ data }: { data: AppData }) {
       <div className="page-head">
         <h1 className="page-title">Credits & licences</h1>
         <p className="page-sub">
-          FormCoach sketches and the muscle map are original work. Exercise text and optional reference media come only
+          SokKyaMal sketches and the muscle map are original work. Exercise text and optional reference media come only
           from openly licensed sources that allow commercial use. Each exercise row keeps its source and licence fields.
         </p>
       </div>
@@ -20,7 +20,7 @@ export function CreditsPage({ data }: { data: AppData }) {
             <div className="v">{cov.total}</div>
           </div>
           <div className="stat">
-            <div className="k">FormCoach sketches</div>
+            <div className="k">SokKyaMal sketches</div>
             <div className="v">{cov.total}</div>
           </div>
           <div className="stat">
@@ -50,11 +50,11 @@ export function CreditsPage({ data }: { data: AppData }) {
               <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">
                 CC0 1.0
               </a>
-              . Posed and animated by FormCoach.
+              . Posed and animated by SokKyaMal.
             </dd>
           </div>
           <div className="meta-row">
-            <dt>FormCoach</dt>
+            <dt>SokKyaMal</dt>
             <dd>
               Sketch animations, muscle map, and application code. Original work, generated in the browser from
               joint-angle key poses; not traced from any third-party footage.
@@ -85,7 +85,7 @@ export function CreditsPage({ data }: { data: AppData }) {
               </a>
             </dt>
             <dd>
-              Start and end illustrations, loaded from jsDelivr.{' '}
+              Exercise text and metadata (its illustrations are not currently shown).{' '}
               <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
                 CC BY-SA 4.0
               </a>
@@ -100,7 +100,7 @@ export function CreditsPage({ data }: { data: AppData }) {
               </a>
             </dt>
             <dd>
-              AI-generated start/end WebP frames, loaded from jsDelivr.{' '}
+              AI-generated start/end studio renders, self-hosted as resized WebP copies.{' '}
               <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">
                 CC0 1.0
               </a>
@@ -159,7 +159,7 @@ export function CreditsPage({ data }: { data: AppData }) {
         <p>
           The merged JSON in <span className="mono">public/data/app-data.json</span> combines the licences above, all of
           which permit commercial use. CC BY and CC BY-SA items must keep their attribution, and CC BY-SA items must be
-          shared alike if adapted. Generated {data.meta.generatedAt}. {ins.catalogCount} exercises, each with a FormCoach
+          shared alike if adapted. Generated {data.meta.generatedAt}. {ins.catalogCount} exercises, each with a SokKyaMal
           sketch.
         </p>
       </div>

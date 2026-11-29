@@ -1,4 +1,4 @@
-/* FormCoach app-shell service worker. Media from CDNs is not precached.
+/* SokKyaMal app-shell service worker. Media from CDNs is not precached.
  * HTML and catalog JSON are network-first so a new GitHub Pages deploy is not
  * pinned by an older cached index.html. Hashed assets may be reused, then revalidated.
  */

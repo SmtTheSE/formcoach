@@ -12,6 +12,7 @@ import { DatasetPage } from './pages/Dataset'
 import { LibraryPage } from './pages/Library'
 import { PlannerPage } from './pages/Planner'
 import { SketchesPage } from './pages/Sketches'
+import { DisclaimerPage, PrivacyPage, TermsPage } from './pages/Legal'
 
 const InsightsPage = lazy(async () => {
   const m = await import('./pages/Insights')
@@ -20,7 +21,7 @@ const InsightsPage = lazy(async () => {
 
 export function LibrarySkeleton() {
   return (
-    <div className="content library-skel" aria-busy="true" aria-label="Loading FormCoach">
+    <div className="content library-skel" aria-busy="true" aria-label="Loading SokKyaMal">
       <div className="ios-search skel-search" aria-hidden />
       <div className="ios-chips" aria-hidden>
         {Array.from({ length: 6 }, (_, i) => (
@@ -55,7 +56,7 @@ export default function App() {
   if (error) {
     return (
       <div className="content">
-        <h1 className="page-title">Could not load FormCoach</h1>
+        <h1 className="page-title">Could not load SokKyaMal</h1>
         <p className="muted">{error}</p>
       </div>
     )
@@ -84,6 +85,9 @@ export default function App() {
         <Route path="about" element={complete ? <AboutPage data={data!} /> : <LibrarySkeleton />} />
         <Route path="credits" element={complete ? <CreditsPage data={data!} /> : <LibrarySkeleton />} />
         <Route path="sketches" element={<SketchesPage />} />
+        <Route path="terms" element={<TermsPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="disclaimer" element={<DisclaimerPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

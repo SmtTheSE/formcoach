@@ -18,6 +18,14 @@ type Props = {
 export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: Props) {
   const [locale, setLocale] = useState<Locale>('en')
   useEffect(() => {
+    const prev = document.title
+    document.title = `${exercise.name.en}: how to do it · SokKyaMal`
+    return () => {
+      document.title = prev
+    }
+  }, [exercise.name.en])
+
+  useEffect(() => {
     document.body.classList.add('drawer-open')
     return () => document.body.classList.remove('drawer-open')
   }, [])
@@ -47,6 +55,13 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
     ? exercise.instructions[locale]
     : exercise.instructions?.en ?? []
   const tips = exercise.tips?.[locale]?.length ? exercise.tips[locale] : exercise.tips?.en ?? []
+  // Offer a language only when this exercise has real text in it (not an English fallback).
+  const locales = (['en', 'de', 'es', 'fr'] as const).filter(
+    (loc) =>
+      loc === 'en' ||
+      Boolean(exercise.instructions?.[loc]?.length) ||
+      Boolean(exercise.name[loc] && exercise.name[loc] !== exercise.name.en),
+  )
 
   return (
     <>
@@ -114,8 +129,9 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
             </div>
           )}
 
+          {locales.length > 1 && (
           <div className="seg no-print" style={{ marginBottom: 12 }} role="tablist" aria-label="Language">
-            {(['en', 'de', 'es', 'fr'] as const).map((loc) => (
+            {locales.map((loc) => (
               <button
                 key={loc}
                 type="button"
@@ -126,6 +142,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
               </button>
             ))}
           </div>
+          )}
 
           <dl className="desktop-only" style={{ margin: '0 0 16px' }}>
             <div className="meta-row">

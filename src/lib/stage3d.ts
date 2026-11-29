@@ -1,5 +1,5 @@
 /**
- * Shared three.js stage for FormCoach 3D figures.
+ * Shared three.js stage for SokKyaMal 3D figures.
  *
  * One WebGLRenderer renders every visible card in turn and copies the frame
  * into that card's 2D canvas, so the page never exceeds the browser's WebGL

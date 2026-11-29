@@ -1,6 +1,6 @@
 /**
  * Original front/back body map. Shapes are simple ellipses and rounded
- * rectangles drawn for FormCoach; primary muscles fill with the accent colour,
+ * rectangles drawn for SokKyaMal; primary muscles fill with the accent colour,
  * secondary muscles with a softer tint.
  */
 type Shape =

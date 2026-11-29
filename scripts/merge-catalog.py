@@ -1188,8 +1188,8 @@ def build():
         "source": "merged-open-catalog",
         "previewCount": local_video_n,
         "catalogCount": len(exercises),
-        "license": "Multiple, all commercial-use compatible; see Credits. FormCoach Sketch animations are original. Everkinetic and most wger media CC BY-SA.",
-        "credit": "free-exercise-db (text), Everkinetic, Open Exercise Illustrations, and wger contributors. Sketch animations by FormCoach.",
+        "license": "Multiple, all commercial-use compatible; see Credits. SokKyaMal Sketch animations are original. Everkinetic and most wger media CC BY-SA.",
+        "credit": "free-exercise-db (text), Everkinetic, Open Exercise Illustrations, and wger contributors. Sketch animations by SokKyaMal.",
         "sources": list(SOURCES.values()),
         "coverage": {
             "total": len(exercises),

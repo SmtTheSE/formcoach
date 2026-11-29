@@ -11,7 +11,9 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { HealthNotice } from './HealthNotice'
+import { ErrorBoundary } from './ErrorBoundary'
 import type { AppContext } from '../lib/context'
 import { MOTION_EVENT, MOTION_KEY, applyMotionAttr, persistMotionEnabled, readMotionEnabled } from '../lib/motion'
 import type { MotionChangeDetail } from '../lib/motion'
@@ -58,6 +60,10 @@ const CRUMBS: Record<string, string> = {
   '/dataset': 'Dataset',
   '/more': 'More',
   '/credits': 'Credits',
+  '/terms': 'Terms',
+  '/privacy': 'Privacy',
+  '/disclaimer': 'Health & safety',
+  '/sketches': 'Motion templates',
 }
 
 const TABS: NavItem[] = [
@@ -98,6 +104,9 @@ export function Shell({ data }: { data: AppData | null }) {
 
   const path = pathOf(location.pathname)
   const crumb = useMemo(() => CRUMBS[path] ?? 'Library', [path])
+  useEffect(() => {
+    document.title = `${crumb} · SokKyaMal`
+  }, [crumb])
   const showBack = path === '/about' || path === '/dataset' || path === '/credits'
 
   useEffect(() => {
@@ -213,15 +222,16 @@ export function Shell({ data }: { data: AppData | null }) {
           ))}
         </nav>
         <div className="sidebar-foot">
-          Sketch animations are original to FormCoach. Exercise text from open sources;{' '}
-          <a href="#/credits">credits</a>.
+          General fitness information, not medical advice.{' '}
+          <Link to="/disclaimer">Health &amp; safety</Link> · <Link to="/terms">Terms</Link> ·{' '}
+          <Link to="/privacy">Privacy</Link> · <Link to="/credits">Credits</Link>
         </div>
       </aside>
 
       <div className="main" id="app-main" ref={mainRef} onScroll={onMainScroll}>
         <header className="topbar">
           <nav className="crumbs" aria-label="Breadcrumb">
-            <span>FormCoach</span>
+            <span>SokKyaMal</span>
             <span className="crumbs-sep">/</span>
             <strong>{crumb}</strong>
           </nav>
@@ -298,7 +308,10 @@ export function Shell({ data }: { data: AppData | null }) {
         </div>
         <h1 className="ios-large-title">{crumb}</h1>
 
-        <Outlet context={{ character, setCharacter, motion, setMotion: (on) => { setMotionState(on); persistMotionEnabled(on) } } satisfies AppContext} />
+        <HealthNotice />
+        <ErrorBoundary>
+          <Outlet context={{ character, setCharacter, motion, setMotion: (on) => { setMotionState(on); persistMotionEnabled(on) } } satisfies AppContext} />
+        </ErrorBoundary>
       </div>
 
       <nav className="ios-tabbar" aria-label="Primary">

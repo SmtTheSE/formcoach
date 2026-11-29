@@ -3,17 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FormCoach</title>
+    <meta name="robots" content="noindex" />
+    <title>SokKyaMal</title>
     <script>
+      // Static-host SPA fallback: send /base/some/route?x to /base/?p=/some/route?x
       (function () {
-        var base = '/formcoach/'
-        var path = location.pathname
-        if (path.indexOf(base) === 0) path = path.slice(base.length - 1)
-        location.replace(base + '#' + (path || '/') + location.search)
+        var base = location.pathname.indexOf('/formcoach/') === 0 ? '/formcoach/' : '/'
+        var rest = location.pathname.slice(base.length) + location.search
+        location.replace(base + '?p=' + encodeURIComponent('/' + rest) + location.hash)
       })()
     </script>
   </head>
   <body>
-    <p><a href="/formcoach/">FormCoach</a></p>
+    <p><a href="/">SokKyaMal</a></p>
   </body>
 </html>

@@ -250,11 +250,11 @@ describe('exports', () => {
     const lookup = (id: string) => exercises.find((e) => e.id === id)
     const first = lookup(plan.week[0]!.exercises[0]!.exerciseId)!
     const text = planToText(plan, lookup)
-    expect(text).toContain('FormCoach 3-day Strength plan')
+    expect(text).toContain('SokKyaMal 3-day Strength plan')
     expect(text).toContain(first.name.en)
     const ics = planToIcs(plan, lookup, new Date(2026, 10, 30))
     expect(ics).toContain('BEGIN:VCALENDAR')
-    expect(ics).toContain('SUMMARY:FormCoach Day 1')
+    expect(ics).toContain('SUMMARY:SokKyaMal Day 1')
     expect(ics).toContain('DTSTART;VALUE=DATE:20261130')
   })
 })

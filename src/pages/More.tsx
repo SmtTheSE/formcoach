@@ -66,8 +66,8 @@ export function MorePage({ data }: { data: AppData }) {
         </div>
       </div>
       <p className="muted" style={{ fontSize: 13, padding: '0 4px' }}>
-        Sketch animations are original to FormCoach. Exercise text and reference media come from openly licensed
-        sources; see <a href="#/credits">Credits</a>.
+        General fitness information, not medical advice. <Link to="/disclaimer">Health &amp; safety</Link> ·{' '}
+        <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/credits">Credits</Link>
       </p>
     </div>
   )

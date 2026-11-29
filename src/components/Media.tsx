@@ -297,7 +297,7 @@ function AutoVideo({
   )
 }
 
-/** Primary visual: the FormCoach 3D figure (SVG sketch while loading or without WebGL). */
+/** Primary visual: the SokKyaMal 3D figure (SVG sketch while loading or without WebGL). */
 /** Licensed realistic photo / render / clip for this row, if any. */
 function RealMedia({ exercise, className, animate, detail, priority }: {
   exercise: Exercise
@@ -334,7 +334,7 @@ function RealMedia({ exercise, className, animate, detail, priority }: {
 
 /**
  * Primary visual: a realistic CC0 studio render where the catalog has one,
- * otherwise the FormCoach 3D figure styled to match it.
+ * otherwise the SokKyaMal 3D figure styled to match it.
  */
 export function ExerciseMedia({ exercise, character, className, forceStill, alt, detail = false, priority }: Props) {
   const { motion } = useAppContext()
@@ -371,7 +371,7 @@ export function LoopingClip({
 /** Credit line for the primary media (required for CC BY / CC BY-SA items). */
 export function MediaCredit({ exercise }: { exercise: Exercise }) {
   if (!hasStudioRender(exercise)) {
-    return <>FormCoach 3D figure. Red areas show the muscles doing the work.</>
+    return <>SokKyaMal 3D figure. Red areas show the muscles doing the work.</>
   }
   const media = exercise.media!
   return (
@@ -387,13 +387,15 @@ export function MediaCredit({ exercise }: { exercise: Exercise }) {
 /** Optional credited reference photo or clip (wger, CC BY / CC BY-SA), collapsed by default. */
 export function ReferenceMedia({ exercise }: { exercise: Exercise }) {
   const { motion } = useAppContext()
+  // Third-party servers are contacted only after the viewer opens the panel.
+  const [opened, setOpened] = useState(false)
   if (!hasReferenceMedia(exercise)) return null
   const media = exercise.media!
   return (
-    <details className="reference-media">
+    <details className="reference-media" onToggle={(e) => setOpened((e.currentTarget as HTMLDetailsElement).open)}>
       <summary>Reference {media.kind === 'video' ? 'clip' : 'photos'}</summary>
       <div className="reference-frame">
-        <RealMedia exercise={exercise} animate={motion} detail />
+        {opened && <RealMedia exercise={exercise} animate={motion} detail />}
       </div>
       <div className="reference-credit">
         {media.credit}{' '}

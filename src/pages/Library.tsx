@@ -250,7 +250,7 @@ export function LibraryPage({ data }: { data: AppData }) {
           Showing <span className="mono">{formatCount(rows.length)}</span>
           {show === 'visual' ? ' fully detailed' : show === 'none' ? ' name-only' : ''}
           {' · '}
-          every exercise has a FormCoach sketch
+          every exercise has a SokKyaMal sketch
           {' · '}
           <Link to="/dataset">Source counts</Link>
         </p>

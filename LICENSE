@@ -1,4 +1,4 @@
-The FormCoach source code, the FormCoach sketch animation engine and poses
+The SokKyaMal source code, the SokKyaMal sketch animation engine and poses
 (src/lib/sketch.ts, src/components/Sketch.tsx), and the muscle map
 (src/components/MuscleMap.tsx) are licensed under the MIT License below.
 

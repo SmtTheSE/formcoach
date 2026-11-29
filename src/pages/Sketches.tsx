@@ -62,7 +62,7 @@ export function SketchesPage() {
     <div className="content">
       <div className="page-head">
         <h1 className="page-title">Sketch templates</h1>
-        <p className="page-sub">All {Object.keys(TEMPLATES).length} FormCoach motion templates on the 3D figure.</p>
+        <p className="page-sub">All {Object.keys(TEMPLATES).length} SokKyaMal motion templates on the 3D figure.</p>
       </div>
       <div className="sketch-gallery">
         {Object.keys(TEMPLATES).map((id) => (
