@@ -4,7 +4,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { ExerciseMedia } from './Media'
 import { labelOf } from '../lib/format'
 import { isFull } from '../lib/assets'
-import { hasStudioRender } from '../lib/assets'
+import { hasDemoVideo, hasStudioRender } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import type { AppData, Character, Exercise } from '../lib/types'
 
@@ -109,7 +109,7 @@ export function VirtualTable({
                 <td>{isFull(e) ? labelOf(data, 'equipment', e.equipment) : '—'}</td>
                 <td>{isFull(e) ? labelOf(data, 'difficulty', e.difficulty) : '—'}</td>
                 <td>
-                  {hasStudioRender(e) ? 'Studio render' : e.primaryMuscles?.length ? 'Muscle map' : '—'}
+                  {hasStudioRender(e) ? 'Studio render' : hasDemoVideo(e) ? 'Video' : e.primaryMuscles?.length ? 'Muscle map' : '—'}
                 </td>
               </tr>
             )

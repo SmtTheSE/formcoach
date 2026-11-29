@@ -108,8 +108,9 @@ export function CreditsPage({ data }: { data: AppData }) {
               <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
                 CC BY-SA 4.0
               </a>
-              , also CC BY-SA 3.0, CC BY 4.0, or CC0). Media is hotlinked from wger.de, not copied into this repo. Author
-              and licence stay on each row. ShareAlike applies to adaptations of those items.
+              , also CC BY-SA 3.0, CC BY 4.0, or CC0). Exercise videos are self-hosted as adapted copies (re-encoded,
+              trimmed to 10 s, resized, audio removed) and remain under CC BY-SA 4.0; reference photos are linked from
+              wger.de. Author and licence stay on each row and are shown with the media.
             </dd>
           </div>
         </dl>

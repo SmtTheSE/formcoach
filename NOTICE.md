@@ -48,8 +48,12 @@ They are AI-generated and are not coaching or medical advice.
 Exercise text, images, and videos come from the public wger API
 (https://wger.de/api/v2/). Each item carries its own licence, most often
 CC BY-SA 4.0, and sometimes CC BY-SA 3.0, CC BY 4.0, or CC0 1.0.
-Author and licence are stored on the exercise row. Media is hotlinked from
-wger.de. Application code for wger itself is AGPL and is not used here.
+Author and licence are stored on the exercise row. Exercise **videos** are
+self-hosted in `public/media/video/` as adapted copies (re-encoded, trimmed to
+10 s, resized, audio removed); each keeps its author credit and original URL,
+and the adapted clips are shared under the same CC BY-SA 4.0 licence. Reference
+photos are linked from wger.de. Application code for wger itself is AGPL and is
+not used here.
 
 ## Not included
 

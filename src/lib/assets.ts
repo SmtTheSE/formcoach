@@ -16,6 +16,11 @@ export function hasStudioRender(exercise: Exercise): boolean {
   return exercise.media?.source === 'open_illustrations' && Boolean(exercise.media.frames?.length)
 }
 
+/** Real exercise video (self-hosted wger or approved Wikimedia clip), shown when there is no studio render. */
+export function hasDemoVideo(exercise: Exercise): boolean {
+  return exercise.media?.kind === 'video' && Boolean(exercise.media.videoUrl)
+}
+
 /** Licensed third-party reference media (linked, credited), if any. */
 export function hasReferenceMedia(exercise: Exercise): boolean {
   return Boolean(exercise.media && (exercise.media.videoUrl || exercise.media.frames?.length || exercise.media.poster))

@@ -12,7 +12,7 @@ import { ClipboardList, Image, LayoutGrid, PencilLine, Percent, PersonStanding }
 import { useMemo } from 'react'
 import { isFull } from '../lib/assets'
 import { labelOf, pct } from '../lib/format'
-import { hasStudioRender } from '../lib/assets'
+import { hasDemoVideo, hasStudioRender } from '../lib/assets'
 import type { AppData } from '../lib/types'
 
 const tooltipStyle = {
@@ -33,16 +33,19 @@ export function InsightsPage({ data }: { data: AppData }) {
   }, [data.exercises])
   const demos = useMemo(() => {
     let studio = 0
+    let video = 0
     let map = 0
     let none = 0
     for (const e of data.exercises) {
       if (!isFull(e)) continue
       if (hasStudioRender(e)) studio += 1
+      else if (hasDemoVideo(e)) video += 1
       else if (e.primaryMuscles?.length) map += 1
       else none += 1
     }
     return [
       { name: 'Studio render', n: studio },
+      { name: 'Video', n: video },
       { name: 'Muscle map', n: map },
       { name: 'None yet', n: none },
     ]
@@ -159,7 +162,7 @@ export function InsightsPage({ data }: { data: AppData }) {
 
       <div className="panel">
         <h2>Demonstrations (planner-ready exercises)</h2>
-        <p className="muted">Realistic CC0 studio renders where available; otherwise a muscle map of the working muscles.</p>
+        <p className="muted">Realistic CC0 studio renders first, then real exercise videos, otherwise a muscle map of the working muscles.</p>
         <div style={{ height: 180 }}>
           <ResponsiveContainer>
             <BarChart data={demos} layout="vertical" margin={{ left: 16 }}>

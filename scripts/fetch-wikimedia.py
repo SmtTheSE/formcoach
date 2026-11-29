@@ -99,11 +99,14 @@ def get(params: dict) -> dict:
     return {}
 
 
+FILETYPE = "bitmap"  # set to "video" by --videos
+
+
 def search(name: str) -> list[dict]:
-    pages = search_query(f'"{name}" filetype:bitmap')
+    pages = search_query(f'"{name}" filetype:{FILETYPE}')
     if not pages:
         time.sleep(DELAY)
-        pages = search_query(f"{name} exercise filetype:bitmap")
+        pages = search_query(f"{name} exercise filetype:{FILETYPE}")
     return pages
 
 
@@ -151,7 +154,13 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0, help="stop after N exercises (0 = all)")
     ap.add_argument("--all-detailed", action="store_true", help="also search rows that only have wger reference media")
     ap.add_argument("--min-score", type=float, default=0.75, help="share of name words that must appear in the file title")
+    ap.add_argument("--videos", action="store_true", help="search for videos (WebM/Ogg) instead of images")
     args = ap.parse_args()
+    global FILETYPE, OUT, REVIEW
+    if args.videos:
+        FILETYPE = "video"
+        OUT = ROOT / "scripts/cache/wikimedia-video-candidates.json"
+        REVIEW = ROOT / "scripts/cache/wikimedia-video-review.html"
 
     data = json.loads(DATA.read_text())
     rows = []
@@ -181,7 +190,9 @@ def main() -> None:
             lic_url = (meta.get("LicenseUrl") or {}).get("value", "")
             if not allowed_license(lic, lic_url):
                 continue
-            if (info.get("width") or 0) < 400 or not str(info.get("mime", "")).startswith("image/"):
+            want_mime = "video/" if args.videos else "image/"
+            mime = str(info.get("mime", ""))
+            if (info.get("width") or 0) < (320 if args.videos else 400) or not (mime.startswith(want_mime) or (args.videos and mime == "application/ogg")):
                 continue
             sc = score(name, page)
             if sc < args.min_score or not fitness_context(page):
@@ -191,6 +202,7 @@ def main() -> None:
                 "page": info.get("descriptionurl"),
                 "url": info.get("url"),
                 "thumb": info.get("thumburl"),
+                "kind": "video" if args.videos else "image",
                 "width": info.get("width"),
                 "height": info.get("height"),
                 "license": lic,

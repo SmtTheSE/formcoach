@@ -1,0 +1,102 @@
+{
+ "1-leg-box-squat": {
+  "name": "1 Leg Box Squat",
+  "candidates": []
+ },
+ "1-arm-half-kneeling-lat-pulldown": {
+  "name": "1-Arm Half-Kneeling Lat Pulldown",
+  "candidates": []
+ },
+ "2-handed-kettlebell-swing": {
+  "name": "2 Handed Kettlebell Swing",
+  "candidates": []
+ },
+ "3008-abdominal-crunch": {
+  "name": "3008 Abdominal Crunch",
+  "candidates": []
+ },
+ "90-90-hip-switches": {
+  "name": "90/90 Hip Switches",
+  "candidates": []
+ },
+ "abdominal-crunch": {
+  "name": "Abdominal Crunch",
+  "candidates": []
+ },
+ "abdominal-draw-in": {
+  "name": "Abdominal Draw-In",
+  "candidates": []
+ },
+ "abdominal-stabilization": {
+  "name": "Abdominal Stabilization",
+  "candidates": []
+ },
+ "active-hang": {
+  "name": "Active Hang",
+  "candidates": []
+ },
+ "alternate-back-lunges": {
+  "name": "Alternate back lunges",
+  "candidates": []
+ },
+ "alternate-walking": {
+  "name": "Alternate Walking",
+  "candidates": []
+ },
+ "alternating-high-cable-row": {
+  "name": "Alternating High Cable Row",
+  "candidates": []
+ },
+ "alternative-db-gorilla-rows": {
+  "name": "Alternative DB Gorilla rows",
+  "candidates": []
+ },
+ "approach-jump": {
+  "name": "Approach Jump",
+  "candidates": []
+ },
+ "arm-and-neck-stretch": {
+  "name": "Arm and neck stretch",
+  "candidates": []
+ },
+ "arm-raises-t-y-i": {
+  "name": "Arm Raises (T/Y/I)",
+  "candidates": []
+ },
+ "arnold-shoulder-press": {
+  "name": "Arnold Shoulder Press",
+  "candidates": []
+ },
+ "australian-pull-ups": {
+  "name": "Australian pull-ups",
+  "candidates": []
+ },
+ "bag-training": {
+  "name": "Bag training",
+  "candidates": []
+ },
+ "balance-board": {
+  "name": "Balance Board",
+  "candidates": []
+ },
+ "band-pull-apart-with-external-rotation": {
+  "name": "Band pull-apart with external rotation",
+  "candidates": []
+ },
+ "banded-clamshell": {
+  "name": "Banded Clamshell",
+  "candidates": []
+ },
+ "banded-front-raise": {
+  "name": "Banded Front Raise",
+  "candidates": []
+ },
+ "banded-scapular-retraction": {
+  "name": "Banded Scapular Retraction",
+  "candidates": []
+ },
+ "banded-shoulder-drills": {
+  "name": "Banded Shoulder Drills",
+  "candidates": []
+ }
+}

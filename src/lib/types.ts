@@ -33,6 +33,11 @@ export type ShowcaseMedia = {
   videoUrl?: string
   frames?: string[]
   poster?: string
+  /** Original file this self-hosted copy was made from. */
+  sourceUrl?: string
+  /** What was changed when adapting the original (CC BY-SA requires noting it). */
+  changes?: string
+  page?: string
 }
 
 export type Localized<T> = Record<Locale, T>

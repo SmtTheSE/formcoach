@@ -7,7 +7,7 @@ import { VirtualMobileGrid, VirtualTable, type Col } from '../components/Virtual
 import { useAppContext } from '../lib/context'
 import { searchExercises } from '../lib/data'
 import { labelOf } from '../lib/format'
-import { hasStudioRender, isFull } from '../lib/assets'
+import { hasDemoVideo, hasStudioRender, isFull } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import { DESKTOP_MIN, useMinWidth } from '../lib/hooks'
 import {
@@ -49,7 +49,8 @@ export function LibraryPage({ data }: { data: AppData }) {
   const rows = useMemo(() => {
     const copy = [...filtered]
     // Realistic media first, then fully detailed rows.
-    const rank = (e: Exercise) => (hasStudioRender(e) ? 2 : 0) + (isFull(e) ? 1 : 0)
+    // Studio renders first, then real videos, then the rest; detailed rows before name-only.
+    const rank = (e: Exercise) => (hasStudioRender(e) ? 4 : hasDemoVideo(e) ? 2 : 0) + (isFull(e) ? 1 : 0)
     if (!wide || sort.col === 'name') {
       copy.sort((a, b) => {
         const cov = rank(b) - rank(a)

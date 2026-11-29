@@ -1,7 +1,7 @@
 import { createElement, useEffect, useState } from 'react'
 import { Flame, Gauge, X } from 'lucide-react'
 import { listMuscles, labelOf } from '../lib/format'
-import { hasStudioRender, isFull } from '../lib/assets'
+import { hasDemoVideo, hasStudioRender, isFull } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import type { AppData, Character, Exercise, Locale } from '../lib/types'
 import { LoopingClip, MediaCredit, ReferenceMedia } from './Media'
@@ -84,7 +84,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
           <p className="muted" style={{ margin: '-4px 16px 12px', fontSize: 12 }}>
             <MediaCredit exercise={exercise} />
           </p>
-          {!hasStudioRender(exercise) && (
+          {!hasStudioRender(exercise) && !hasDemoVideo(exercise) && (
             <div style={{ margin: '-4px 16px 12px' }}>
               <ReferenceMedia exercise={exercise} />
             </div>

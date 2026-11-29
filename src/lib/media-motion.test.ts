@@ -12,7 +12,8 @@ const preview = JSON.parse(
 ) as AppData
 
 function rank(e: Exercise): number {
-  return (e.media?.source === 'open_illustrations' ? 2 : 0) + (e.coverage === 'full' ? 1 : 0)
+  const m = e.media
+  return (m?.source === 'open_illustrations' ? 4 : m?.kind === 'video' && m.videoUrl ? 2 : 0) + (e.coverage === 'full' ? 1 : 0)
 }
 
 describe('loopCanAnimate', () => {

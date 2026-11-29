@@ -510,6 +510,10 @@ def load_wikimedia() -> dict:
         return {}
     approved = json.loads(approved_path.read_text())
     cache = json.loads(cache_path.read_text())
+    video_cache_path = ROOT / "scripts/cache/wikimedia-video-candidates.json"
+    if video_cache_path.exists():
+        for eid, v in json.loads(video_cache_path.read_text()).items():
+            cache.setdefault(eid, {"candidates": []})["candidates"] = (cache.get(eid) or {}).get("candidates", []) + v.get("candidates", [])
     out = {}
     for eid, title in approved.items():
         for c in (cache.get(eid) or {}).get("candidates") or []:
@@ -988,26 +992,31 @@ def build():
         if clean_syn:
             row["synonyms"] = clean_syn[:12]
         wm = wikimedia.get(eid)
-        if wm and not media:
+        wm_video = bool(wm) and wm.get("kind") == "video"
+        # An approved Commons video may replace a wger photo, never a studio render or a video.
+        if wm and (not media or (wm_video and media.get("source") != "open_illustrations" and media.get("kind") != "video")):
+            sources = [x for x in sources if x.get("id") != "wikimedia"]
             sources.append(source_entry("wikimedia", "media", {
                 "license": wm["license"],
                 "licenseUrl": wm["licenseUrl"],
                 "author": wm.get("author") or "",
             }))
             media = {
-                "kind": "image",
+                "kind": "video" if wm_video else "image",
                 "source": "wikimedia",
                 "license": wm["license"],
                 "licenseUrl": wm["licenseUrl"],
                 "credit": f"{wm.get('author') or 'Unknown author'} / Wikimedia Commons, {wm['license']}",
                 "author": wm.get("author") or "",
-                "frames": [wm.get("thumb") or wm["url"]],
+                "frames": [] if wm_video else [wm.get("thumb") or wm["url"]],
                 "poster": wm.get("thumb") or wm["url"],
                 "page": wm.get("page"),
                 "local": False,
             }
+            if wm_video:
+                media["videoUrl"] = wm["url"]
             row["hasShowcase"] = True
-            row["mediaKind"] = "image"
+            row["mediaKind"] = media["kind"]
         row["sources"] = sources
         if media:
             row["media"] = media

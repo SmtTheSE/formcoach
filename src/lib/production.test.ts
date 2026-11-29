@@ -45,6 +45,19 @@ describe('production readiness: media', () => {
   })
 })
 
+describe('production readiness: videos', () => {
+  it('self-hosts every demo video, with poster, credit and a note of changes', () => {
+    for (const e of data.exercises) {
+      const m = e.media
+      if (m?.kind !== 'video') continue
+      expect(m.videoUrl?.startsWith('http'), `${e.id} still hotlinks ${m.videoUrl}`).toBe(false)
+      expect(existsSync(resolve(root, 'public', m.videoUrl!)), `${e.id}: missing ${m.videoUrl}`).toBe(true)
+      expect(existsSync(resolve(root, 'public', m.poster!)), `${e.id}: missing ${m.poster}`).toBe(true)
+      expect(m.credit, e.id).toMatch(/adapted:/)
+    }
+  })
+})
+
 describe('production readiness: brand', () => {
   it('uses the product name everywhere users see it', () => {
     expect(BRAND.name).toBe('SokKyaMal')

@@ -67,7 +67,7 @@ export function PrivacyPage() {
         <p>Loading the app means your browser contacts:</p>
         <ul>
           <li>the hosting provider that serves this site (it may keep standard server logs, such as IP address and time);</li>
-          <li><strong>wger.de</strong> or <strong>upload.wikimedia.org</strong>, only when you open a credited reference photo or clip.</li>
+          <li><strong>wger.de</strong> or <strong>upload.wikimedia.org</strong>, only when you open a credited reference photo.</li>
         </ul>
         <p>Those services handle requests under their own privacy policies.</p>
       </div>

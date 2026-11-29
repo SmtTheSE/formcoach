@@ -15,7 +15,8 @@ PREVIEW_N = 32
 def rank(exercise: dict) -> tuple[int, str]:
     # Lead with realistic media, then fully detailed rows (matches the Library order).
     full = 1 if exercise.get("coverage") == "full" else 0
-    media = 2 if (exercise.get("media") or {}).get("source") == "open_illustrations" else 0
+    m = exercise.get("media") or {}
+    media = 4 if m.get("source") == "open_illustrations" else 2 if m.get("kind") == "video" and m.get("videoUrl") else 0
     return (-(media + full), (exercise.get("name", {}).get("en") or exercise["id"]).lower())
 
 
