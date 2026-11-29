@@ -1,0 +1,26 @@
+{
+  "before": {
+    "checked": 1761,
+    "ok": 1761,
+    "fail": 0,
+    "byStatus": {},
+    "thumbnailPosters": 278,
+    "failures": []
+  },
+  "after": {
+    "checked": 1533,
+    "ok": 1533,
+    "fail": 0,
+    "failures": [],
+    "repairedPosters": 278,
+    "droppedUrls": 0,
+    "showcaseBefore": 917,
+    "showcaseAfter": 917,
+    "byKindAfter": {
+      "video": 120,
+      "image_loop": 575,
+      "image": 222,
+      "none": 1741
+    }
+  }
+}

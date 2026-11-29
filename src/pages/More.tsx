@@ -1,11 +1,21 @@
-import { ChevronRight, Info, Scale, TableProperties } from 'lucide-react'
+import { Activity, ChevronRight, Info, Scale, TableProperties } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAppContext } from '../lib/context'
 import type { AppData } from '../lib/types'
 
 export function MorePage({ data }: { data: AppData }) {
   const { inventory } = data
+  const { motion, setMotion } = useAppContext()
   return (
     <div className="content">
+      <p className="ios-section-label">Preferences</p>
+      <div className="ios-group">
+        <button type="button" className="ios-row" onClick={() => setMotion(!motion)} aria-pressed={motion}>
+          <Activity size={22} strokeWidth={1.75} aria-hidden />
+          Motion
+          <span className="ios-row-meta">{motion ? 'On' : 'Off'}</span>
+        </button>
+      </div>
       <p className="ios-section-label">Catalog</p>
       <div className="ios-group">
         <Link to="/dataset" className="ios-row">

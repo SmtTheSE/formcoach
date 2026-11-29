@@ -10,9 +10,11 @@
     "lint": "oxlint src",
     "preview": "vite preview --base /formcoach/",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check-media": "python3 scripts/check-media.py"
   },
   "dependencies": {
+    "@tanstack/react-virtual": "^3.14.28",
     "clsx": "^2.1.1",
     "lucide-react": "^1.84.0",
     "react": "^19.3.1",

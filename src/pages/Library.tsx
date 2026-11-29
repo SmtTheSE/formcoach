@@ -1,17 +1,26 @@
-import { ArrowDown, ArrowUp, LayoutGrid, Play, Search, SlidersHorizontal, Table2, X } from 'lucide-react'
+import { LayoutGrid, Play, Search, SlidersHorizontal, Table2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ExerciseDrawer } from '../components/Drawer'
 import { ExerciseMedia } from '../components/Media'
+import { VirtualMobileGrid, VirtualTable, type Col } from '../components/VirtualLibrary'
 import { useAppContext } from '../lib/context'
 import { searchExercises } from '../lib/data'
 import { labelOf } from '../lib/format'
 import { hasShowcase, isFull } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import { DESKTOP_MIN, useMinWidth } from '../lib/hooks'
-import type { AnimationFilter, AppData, Exercise, LibraryView } from '../lib/types'
+import {
+  animationFromShow,
+  applyShowParam,
+  showFromSearchParams,
+  type ShowFilter,
+} from '../lib/library'
+import type { AppData, Exercise, LibraryView } from '../lib/types'
 
-type Col = 'name' | 'category' | 'bodyPart' | 'equipment' | 'difficulty' | 'met' | 'coverage'
+function formatCount(n: number): string {
+  return n.toLocaleString('en-US')
+}
 
 export function LibraryPage({ data }: { data: AppData }) {
   const { character } = useAppContext()
@@ -24,8 +33,12 @@ export function LibraryPage({ data }: { data: AppData }) {
   const [equipment, setEquipment] = useState('')
   const [category, setCategory] = useState('')
   const [difficulty, setDifficulty] = useState('')
-  const [animation, setAnimation] = useState<AnimationFilter>('all')
-  const [sort, setSort] = useState<{ col: Col; dir: 'asc' | 'desc' }> ({ col: 'name', dir: 'asc' })
+  const [sort, setSort] = useState<{ col: Col; dir: 'asc' | 'desc' }>({ col: 'name', dir: 'asc' })
+
+  const show = showFromSearchParams(params)
+  const animation = animationFromShow(show)
+  const visualCount = data.insights.showcaseCount ?? data.exercises.filter(hasShowcase).length
+  const totalCount = data.exercises.length
 
   const filtered = useMemo(
     () => searchExercises(data, query, { muscle, equipment, category, difficulty, animation }),
@@ -52,6 +65,9 @@ export function LibraryPage({ data }: { data: AppData }) {
   const openId = params.get('e')
   const open = data.exercises.find((e) => e.id === openId)
 
+  function setShow(next: ShowFilter) {
+    setParams(applyShowParam(params, next), { replace: true })
+  }
   function openExercise(id: string) {
     const next = new URLSearchParams(params)
     next.set('e', id)
@@ -97,12 +113,12 @@ export function LibraryPage({ data }: { data: AppData }) {
       <div className="ios-chips" role="toolbar" aria-label="Quick filters">
         <button
           type="button"
-          className={`ios-chip${animation === 'yes' ? ' active' : ''}`}
-          aria-label="Has showcase"
-          aria-pressed={animation === 'yes'}
-          onClick={() => setAnimation((v) => (v === 'yes' ? 'all' : 'yes'))}
+          className={`ios-chip${show === 'visual' ? ' active' : ''}`}
+          aria-label="Visuals only"
+          aria-pressed={show === 'visual'}
+          onClick={() => setShow(show === 'visual' ? 'all' : 'visual')}
         >
-          <Play size={20} strokeWidth={1.75} fill={animation === 'yes' ? 'currentColor' : 'none'} />
+          <Play size={20} strokeWidth={1.75} fill={show === 'visual' ? 'currentColor' : 'none'} />
         </button>
         {([
           ['pectoralis_major', 'Chest', 'chest'],
@@ -145,33 +161,10 @@ export function LibraryPage({ data }: { data: AppData }) {
         </button>
       </div>
 
+      <ShowAllBar show={show} shown={rows.length} visualCount={visualCount} totalCount={totalCount} onChange={setShow} mobile />
+
       {!wide && rows.length > 0 && (
-        <div className="ios-grid">
-          {rows.map((e) => {
-            const Body = bodyIcon(e.bodyPart)
-            const Equip = equipmentIcon(e.equipment)
-            return (
-              <button key={e.id} type="button" className="ios-card" onClick={() => openExercise(e.id)}>
-                <div className="ios-card-media">
-                  {hasShowcase(e) ? (
-                    <ExerciseMedia exercise={e} character={character} sizes="50vw" />
-                  ) : (
-                    <span className="media-placeholder" style={{ width: '100%', height: '100%', flex: 'auto', border: 0, borderRadius: 0 }} aria-label="No showcase" />
-                  )}
-                </div>
-                <div className="ios-card-name">{e.name.en}</div>
-                {isFull(e) ? (
-                  <div className="ios-card-icons">
-                    <Body size={14} strokeWidth={1.75} aria-label={labelOf(data, 'body_part', e.bodyPart)} />
-                    <Equip size={14} strokeWidth={1.75} aria-label={labelOf(data, 'equipment', e.equipment)} />
-                  </div>
-                ) : (
-                  <div className="ios-card-note">No showcase</div>
-                )}
-              </button>
-            )
-          })}
-        </div>
+        <VirtualMobileGrid rows={rows} data={data} character={character} onOpen={openExercise} />
       )}
 
       {filtersOpen && (
@@ -182,10 +175,14 @@ export function LibraryPage({ data }: { data: AppData }) {
             <h2>Filters</h2>
             <p className="ios-section-label">Footage</p>
             <div className="ios-group">
-              {([['all', 'All'], ['yes', 'Has showcase'], ['no', 'Name only']] as const).map(([id, label]) => (
-                <button key={id} type="button" className="ios-row" onClick={() => setAnimation(id)}>
+              {([
+                ['visual', 'Visuals only'],
+                ['all', `Show all (${formatCount(totalCount)})`],
+                ['none', 'Name only'],
+              ] as const).map(([id, label]) => (
+                <button key={id} type="button" className="ios-row" onClick={() => setShow(id)}>
                   {label}
-                  {animation === id && <span className="ios-row-meta">Selected</span>}
+                  {show === id && <span className="ios-row-meta">Selected</span>}
                 </button>
               ))}
             </div>
@@ -239,9 +236,10 @@ export function LibraryPage({ data }: { data: AppData }) {
       <div className="page-head desktop-only">
         <h1 className="page-title">Library</h1>
         <p className="page-sub">
-          <span className="mono">{rows.length}</span> of <span className="mono">{data.exercises.length}</span>
+          Showing <span className="mono">{formatCount(rows.length)}</span>
+          {show === 'visual' ? ' with a visual' : show === 'none' ? ' without a visual' : ''}
           {' · '}
-          {data.insights.showcaseCount ?? 0} with a showcase · {data.insights.fullCount ?? 0} planner-ready
+          {formatCount(visualCount)} of {formatCount(totalCount)} have media
           {' · '}
           <Link to="/dataset">Source counts</Link>
         </p>
@@ -288,17 +286,17 @@ export function LibraryPage({ data }: { data: AppData }) {
             </option>
           ))}
         </select>
-        <div className="seg" role="group" aria-label="Has animation">
+        <div className="seg" role="group" aria-label="Visual filter">
           {([
-            ['all', 'All'],
-            ['yes', 'Has showcase'],
-            ['no', 'Name only'],
+            ['visual', 'Visuals only'],
+            ['all', `Show all (${formatCount(totalCount)})`],
+            ['none', 'Name only'],
           ] as const).map(([id, label]) => (
             <button
               key={id}
               type="button"
-              className={animation === id ? 'active' : undefined}
-              onClick={() => setAnimation(id)}
+              className={show === id ? 'active' : undefined}
+              onClick={() => setShow(id)}
             >
               {label}
             </button>
@@ -314,6 +312,10 @@ export function LibraryPage({ data }: { data: AppData }) {
         </div>
       </div>
 
+      <div className="desktop-only">
+        <ShowAllBar show={show} shown={rows.length} visualCount={visualCount} totalCount={totalCount} onChange={setShow} />
+      </div>
+
       {rows.length === 0 && (
         <div className="empty">
           <strong>No exercises match these filters.</strong>
@@ -322,67 +324,15 @@ export function LibraryPage({ data }: { data: AppData }) {
       )}
 
       {wide && view === 'table' && rows.length > 0 && (
-        <div className="table-wrap desktop-only">
-          <table className="data">
-            <thead>
-              <tr>
-                {([
-                  ['name', 'Exercise'],
-                  ['category', 'Category'],
-                  ['bodyPart', 'Body part'],
-                  ['equipment', 'Equipment'],
-                  ['difficulty', 'Level'],
-                  ['met', 'MET'],
-                  ['coverage', 'Footage'],
-                ] as const).map(([col, label]) => (
-                  <th key={col} className="sortable" onClick={() => toggleSort(col)} aria-sort={sort.col === col ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                    {label}
-                    {sort.col === col ? (sort.dir === 'asc' ? <ArrowUp size={12} style={{ marginLeft: 4 }} /> : <ArrowDown size={12} style={{ marginLeft: 4 }} />) : null}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((e) => (
-                <tr
-                  key={e.id}
-                  className="clickable"
-                  tabIndex={0}
-                  onClick={() => openExercise(e.id)}
-                  onKeyDown={(ev) => {
-                    if (ev.key === 'Enter' || ev.key === ' ') {
-                      ev.preventDefault()
-                      openExercise(e.id)
-                    }
-                  }}
-                >
-                  <td>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <ExerciseMedia
-                        exercise={e}
-                        character={character}
-                        playOnHover={false}
-                        forceStill
-                        className="table-thumb"
-                        sizes="44px"
-                      />
-                      <div>
-                        <div style={{ fontWeight: 600 }}>{e.name.en}</div>
-                        <div className="mono muted">{e.id}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>{labelOf(data, 'category', e.category)}</td>
-                  <td>{isFull(e) ? labelOf(data, 'body_part', e.bodyPart) : '—'}</td>
-                  <td>{isFull(e) ? labelOf(data, 'equipment', e.equipment) : '—'}</td>
-                  <td>{isFull(e) ? labelOf(data, 'difficulty', e.difficulty) : '—'}</td>
-                  <td className="mono">{e.met != null ? e.met.toFixed(1) : '—'}</td>
-                  <td>{e.mediaKind === 'video' ? 'Video' : e.mediaKind === 'image_loop' ? 'Loop' : e.hasShowcase ? 'Image' : '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <VirtualTable
+          rows={rows}
+          data={data}
+          character={character}
+          sortCol={sort.col}
+          sortDir={sort.dir}
+          onSort={toggleSort}
+          onOpen={openExercise}
+        />
       )}
 
       {wide && view === 'grid' && rows.length > 0 && (
@@ -428,6 +378,43 @@ export function LibraryPage({ data }: { data: AppData }) {
   )
 }
 
+function ShowAllBar({
+  show,
+  shown,
+  visualCount,
+  totalCount,
+  onChange,
+  mobile,
+}: {
+  show: ShowFilter
+  shown: number
+  visualCount: number
+  totalCount: number
+  onChange: (show: ShowFilter) => void
+  mobile?: boolean
+}) {
+  return (
+    <p className={`show-all-bar${mobile ? ' ios-only' : ''}`}>
+      <span>
+        {show === 'visual'
+          ? `${formatCount(shown)} with a visual`
+          : show === 'none'
+            ? `${formatCount(shown)} without a visual`
+            : `${formatCount(shown)} exercises`}
+      </span>
+      {show === 'visual' ? (
+        <button type="button" onClick={() => onChange('all')}>
+          Show all ({formatCount(totalCount)})
+        </button>
+      ) : (
+        <button type="button" onClick={() => onChange('visual')}>
+          Visuals only ({formatCount(visualCount)})
+        </button>
+      )}
+    </p>
+  )
+}
+
 function compare(a: Exercise, b: Exercise, col: Col): number {
   const av = value(a, col)
   const bv = value(b, col)
@@ -443,5 +430,5 @@ function value(e: Exercise, col: Col): string | number {
   if (col === 'equipment') return e.equipment ?? '￿'
   if (col === 'difficulty') return e.difficulty ?? '￿'
   if (col === 'met') return e.met ?? -1
-  return e.animation ? '0' : '1'
+  return e.hasShowcase ? '0' : '1'
 }

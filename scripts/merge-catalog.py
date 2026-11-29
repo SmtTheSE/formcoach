@@ -834,8 +834,9 @@ def build():
                 poster = None
                 if images:
                     im = next((x for x in images if x.get("is_main")), images[0])
-                    thumbs = im.get("thumbnails") or {}
-                    poster = thumbs.get("medium") or thumbs.get("small") or im.get("image")
+                    # Use the original image. wger easy-thumbnail URLs
+                    # (*.png.400x400_q85.jpg) are unreliable.
+                    poster = im.get("image")
                 media = {
                     "kind": "video",
                     "source": "wger",
@@ -865,7 +866,7 @@ def build():
                     "credit": f"{author} / wger, {lic[0]}",
                     "author": author,
                     "frames": frames[:4],
-                    "poster": (images_sorted[0].get("thumbnails") or {}).get("medium") or frames[0],
+                    "poster": frames[0],
                     "local": False,
                 }
         if media is None and oic:

@@ -8,11 +8,13 @@ import {
   Search,
   Sun,
   UserRound,
+  Activity,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import type { AppContext } from '../lib/context'
+import { applyMotionAttr, persistMotionEnabled, readMotionEnabled } from '../lib/motion'
 import type { AppData, Character, Theme } from '../lib/types'
 import { CommandPalette } from './CommandPalette'
 import { LogoLockup } from './Logo'
@@ -84,12 +86,17 @@ export function Shell({ data }: { data: AppData }) {
     if (typeof window === 'undefined') return 'male'
     return localStorage.getItem('formcoach-character') === 'female' ? 'female' : 'male'
   })
+  const [motion, setMotionState] = useState<boolean>(() => readMotionEnabled())
   const [searchOpen, setSearchOpen] = useState(false)
   const [compact, setCompact] = useState(false)
 
   const path = pathOf(location.pathname)
   const crumb = useMemo(() => CRUMBS[path] ?? 'Library', [path])
   const showBack = path === '/about' || path === '/dataset' || path === '/credits'
+
+  useEffect(() => {
+    applyMotionAttr(motion)
+  }, [motion])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -119,6 +126,12 @@ export function Shell({ data }: { data: AppData }) {
     setTheme(next)
     document.documentElement.dataset.theme = next
     localStorage.setItem('formcoach-theme', next)
+  }
+
+  function toggleMotion() {
+    const next = !motion
+    setMotionState(next)
+    persistMotionEnabled(next)
   }
 
   function toggleCharacter() {
@@ -171,7 +184,7 @@ export function Shell({ data }: { data: AppData }) {
         </div>
       </aside>
 
-      <div className="main" ref={mainRef} onScroll={onMainScroll}>
+      <div className="main" id="app-main" ref={mainRef} onScroll={onMainScroll}>
         <header className="topbar">
           <nav className="crumbs" aria-label="Breadcrumb">
             <span>FormCoach</span>
@@ -208,6 +221,16 @@ export function Shell({ data }: { data: AppData }) {
             </div>
             <button
               type="button"
+              className={`btn${motion ? '' : ' btn-icon'}`}
+              onClick={toggleMotion}
+              aria-pressed={motion}
+              aria-label={`Motion: ${motion ? 'on' : 'off'}. ${motion ? 'Turn off' : 'Turn on'} animations.`}
+            >
+              <Activity size={16} strokeWidth={1.75} />
+              Motion {motion ? 'On' : 'Off'}
+            </button>
+            <button
+              type="button"
               className="btn btn-icon"
               onClick={toggleTheme}
               aria-label={`Theme: ${theme}. Switch to ${theme === 'dark' ? 'light' : 'dark'} mode.`}
@@ -239,6 +262,15 @@ export function Shell({ data }: { data: AppData }) {
             </button>
             <button
               type="button"
+              className={`ios-icon-btn${motion ? ' active' : ''}`}
+              onClick={toggleMotion}
+              aria-pressed={motion}
+              aria-label={`Motion: ${motion ? 'on' : 'off'}. ${motion ? 'Turn off' : 'Turn on'} animations.`}
+            >
+              <Activity size={22} strokeWidth={1.75} />
+            </button>
+            <button
+              type="button"
               className="ios-icon-btn"
               onClick={toggleTheme}
               aria-label={`Theme: ${theme}. Switch to ${theme === 'dark' ? 'light' : 'dark'} mode.`}
@@ -249,7 +281,7 @@ export function Shell({ data }: { data: AppData }) {
         </div>
         <h1 className="ios-large-title">{crumb}</h1>
 
-        <Outlet context={{ character, setCharacter } satisfies AppContext} />
+        <Outlet context={{ character, setCharacter, motion, setMotion: (on) => { setMotionState(on); persistMotionEnabled(on) } } satisfies AppContext} />
       </div>
 
       <nav className="ios-tabbar" aria-label="Primary">
