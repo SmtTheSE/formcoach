@@ -102,7 +102,9 @@ function scoreExercise(
   if (goal === 'fat_loss' && row.category === 'cardio') score += 2
   if (goal === 'mobility' && row.category === 'stretching') score += 3
   if (row.mechanic === 'compound') score += 0.6
-  if (row.hasShowcase) score += 0.4
+  if (row.hasShowcase) score += 2
+  if (row.mediaKind === 'video') score += 0.8
+  else if (row.mediaKind === 'image_loop') score += 0.4
   if ((row.primaryMuscles ?? []).some((m) => prevPrimaries.has(m))) score -= 2.5
   return score
 }
