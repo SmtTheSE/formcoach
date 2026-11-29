@@ -1,4 +1,4 @@
-import { LayoutGrid, Play, Search, SlidersHorizontal, Table2, X } from 'lucide-react'
+import { ClipboardList, LayoutGrid, Search, SlidersHorizontal, Table2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ExerciseDrawer } from '../components/Drawer'
@@ -7,7 +7,7 @@ import { VirtualMobileGrid, VirtualTable, type Col } from '../components/Virtual
 import { useAppContext } from '../lib/context'
 import { searchExercises } from '../lib/data'
 import { labelOf } from '../lib/format'
-import { hasShowcase, isFull } from '../lib/assets'
+import { isFull } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import { DESKTOP_MIN, useMinWidth } from '../lib/hooks'
 import {
@@ -38,7 +38,7 @@ export function LibraryPage({ data }: { data: AppData }) {
 
   const show = showFromSearchParams(params)
   const animation = animationFromShow(show)
-  const visualCount = data.insights.showcaseCount ?? data.exercises.filter(hasShowcase).length
+  const visualCount = data.insights.fullCount ?? data.exercises.filter(isFull).length
   const totalCount = data.exercises.length
 
   const filtered = useMemo(
@@ -48,7 +48,7 @@ export function LibraryPage({ data }: { data: AppData }) {
 
   const rows = useMemo(() => {
     const copy = [...filtered]
-    const rank = (e: Exercise) => (e.mediaKind === 'video' ? 3 : e.mediaKind === 'image_loop' ? 2 : e.hasShowcase ? 1 : 0)
+    const rank = (e: Exercise) => (isFull(e) ? 1 : 0)
     if (!wide || sort.col === 'name') {
       copy.sort((a, b) => {
         const cov = rank(b) - rank(a)
@@ -89,6 +89,7 @@ export function LibraryPage({ data }: { data: AppData }) {
   const equipmentOptions = [
     { id: 'bodyweight', name: 'Bodyweight' },
     ...Object.entries(data.equipment)
+      .filter(([id]) => id !== 'bodyweight')
       .map(([id, e]) => ({ id, name: e.name_en }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   ]
@@ -115,11 +116,11 @@ export function LibraryPage({ data }: { data: AppData }) {
         <button
           type="button"
           className={`ios-chip${show === 'visual' ? ' active' : ''}`}
-          aria-label="Visuals only"
+          aria-label="Detailed only"
           aria-pressed={show === 'visual'}
           onClick={() => setShow(show === 'visual' ? 'all' : 'visual')}
         >
-          <Play size={20} strokeWidth={1.75} fill={show === 'visual' ? 'currentColor' : 'none'} />
+          <ClipboardList size={20} strokeWidth={show === 'visual' ? 2.25 : 1.75} />
         </button>
         {([
           ['pectoralis_major', 'Chest', 'chest'],
@@ -182,10 +183,10 @@ export function LibraryPage({ data }: { data: AppData }) {
           <div className="ios-sheet" role="dialog" aria-modal="true" aria-label="Filters">
             <div className="ios-sheet-handle" />
             <h2>Filters</h2>
-            <p className="ios-section-label">Footage</p>
+            <p className="ios-section-label">Detail</p>
             <div className="ios-group">
               {([
-                ['visual', 'Visuals only'],
+                ['visual', 'Detailed only'],
                 ['all', `Show all (${formatCount(totalCount)})`],
                 ['none', 'Name only'],
               ] as const).map(([id, label]) => (
@@ -246,9 +247,9 @@ export function LibraryPage({ data }: { data: AppData }) {
         <h1 className="page-title">Library</h1>
         <p className="page-sub">
           Showing <span className="mono">{formatCount(rows.length)}</span>
-          {show === 'visual' ? ' with a visual' : show === 'none' ? ' without a visual' : ''}
+          {show === 'visual' ? ' fully detailed' : show === 'none' ? ' name-only' : ''}
           {' · '}
-          {formatCount(visualCount)} of {formatCount(totalCount)} have media
+          every exercise has a FormCoach sketch
           {' · '}
           <Link to="/dataset">Source counts</Link>
         </p>
@@ -295,9 +296,9 @@ export function LibraryPage({ data }: { data: AppData }) {
             </option>
           ))}
         </select>
-        <div className="seg" role="group" aria-label="Visual filter">
+        <div className="seg" role="group" aria-label="Detail filter">
           {([
-            ['visual', 'Visuals only'],
+            ['visual', 'Detailed only'],
             ['all', `Show all (${formatCount(totalCount)})`],
             ['none', 'Name only'],
           ] as const).map(([id, label]) => (
@@ -328,7 +329,7 @@ export function LibraryPage({ data }: { data: AppData }) {
       {rows.length === 0 && (
         <div className="empty">
           <strong>No exercises match these filters.</strong>
-          Try clearing muscle, equipment, or showcase filters. Some catalog rows still have no licensed media.
+          Try clearing muscle, equipment, or detail filters.
         </div>
       )}
 
@@ -349,13 +350,7 @@ export function LibraryPage({ data }: { data: AppData }) {
           {rows.map((e) => (
             <button key={e.id} type="button" className="card" onClick={() => openExercise(e.id)}>
               <div className="card-media">
-                {hasShowcase(e) ? (
-                  <ExerciseMedia exercise={e} character={character} sizes="(max-width: 600px) 50vw, 220px" />
-                ) : (
-                  <span className="media-placeholder" style={{ width: '100%', height: '100%', flex: 'auto', border: 0, borderRadius: 0 }}>
-                    No showcase
-                  </span>
-                )}
+                <ExerciseMedia exercise={e} character={character} sizes="(max-width: 600px) 50vw, 220px" />
               </div>
               <div className="card-body">
                 <h3>{e.name.en}</h3>
@@ -410,20 +405,20 @@ function ShowAllBar({
         {partial
           ? 'Loading the full catalog…'
           : show === 'visual'
-            ? `${formatCount(shown)} with a visual`
+            ? `${formatCount(shown)} fully detailed`
             : show === 'none'
-              ? `${formatCount(shown)} without a visual`
+              ? `${formatCount(shown)} name-only`
               : `${formatCount(shown)} exercises`}
       </span>
       {partial ? (
-        <span className="catalog-loading-hint">First visuals</span>
+        <span className="catalog-loading-hint">First exercises</span>
       ) : show === 'visual' ? (
         <button type="button" onClick={() => onChange('all')}>
           Show all ({formatCount(totalCount)})
         </button>
       ) : (
         <button type="button" onClick={() => onChange('visual')}>
-          Visuals only ({formatCount(visualCount)})
+          Detailed only ({formatCount(visualCount)})
         </button>
       )}
     </p>
@@ -445,5 +440,5 @@ function value(e: Exercise, col: Col): string | number {
   if (col === 'equipment') return e.equipment ?? '￿'
   if (col === 'difficulty') return e.difficulty ?? '￿'
   if (col === 'met') return e.met ?? -1
-  return e.hasShowcase ? '0' : '1'
+  return isFull(e) ? '0' : '1'
 }

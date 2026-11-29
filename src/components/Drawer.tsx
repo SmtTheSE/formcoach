@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { createElement, useEffect, useState } from 'react'
 import { Flame, Gauge, X } from 'lucide-react'
-import { listMuscles, labelOf, muscleName } from '../lib/format'
-import { equipmentSrc, hasShowcase, isFull, muscleSrc } from '../lib/assets'
+import { listMuscles, labelOf } from '../lib/format'
+import { isFull } from '../lib/assets'
+import { sketchFor } from '../lib/sketch'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import type { AppData, Character, Exercise, Locale } from '../lib/types'
-import { LoopingClip } from './Media'
+import { LoopingClip, ReferenceMedia } from './Media'
+import { MuscleMap } from './MuscleMap'
 
 type Props = {
   data: AppData
@@ -41,6 +43,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
   const equip = full && exercise.equipment && exercise.equipment !== 'bodyweight'
     ? data.equipment[exercise.equipment]
     : null
+  const EquipIcon = equip ? equipmentIcon(exercise.equipment) : null
   const instructions = exercise.instructions?.[locale]?.length
     ? exercise.instructions[locale]
     : exercise.instructions?.en ?? []
@@ -61,29 +64,16 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
             <X size={22} strokeWidth={1.75} />
           </button>
 
-          {hasShowcase(exercise) ? (
-            <div className="drawer-media">
-              <LoopingClip exercise={exercise} character={character} />
-              {exercise.media?.credit && (
-                <p className="muted" style={{ margin: '8px 16px 0', fontSize: 12 }}>
-                  {exercise.media.credit}
-                  {exercise.media.licenseUrl && (
-                    <>
-                      {' '}
-                      <a href={exercise.media.licenseUrl} target="_blank" rel="noreferrer">
-                        Licence
-                      </a>
-                    </>
-                  )}
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="empty" style={{ marginBottom: 12 }}>
-              <strong>No licensed showcase</strong>
-              No openly licensed photo, illustration, or clip is linked for this row yet.
-            </div>
-          )}
+          <div className="drawer-media">
+            <LoopingClip exercise={exercise} character={character} />
+          </div>
+          <p className="muted" style={{ margin: '-4px 16px 0', fontSize: 12 }}>
+            FormCoach sketch · {sketchFor(exercise).template.label}. Red areas show the muscles doing the work; the faint
+            figure is the end position.
+          </p>
+          <div style={{ margin: '0 16px 12px' }}>
+            <ReferenceMedia exercise={exercise} />
+          </div>
 
           <h2 id="drawer-title" style={{ margin: '0 16px 6px', fontSize: 18, letterSpacing: '-0.02em' }}>
             {exercise.name[locale] || exercise.name.en}
@@ -108,10 +98,12 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
                       <Equip size={22} strokeWidth={1.75} aria-hidden />
                       <span>{labelOf(data, 'equipment', exercise.equipment)}</span>
                     </div>
-                    <div className="ios-fact">
-                      <Flame size={22} strokeWidth={1.75} aria-hidden />
-                      <span>MET {exercise.met}</span>
-                    </div>
+                    {exercise.met != null && (
+                      <div className="ios-fact">
+                        <Flame size={22} strokeWidth={1.75} aria-hidden />
+                        <span>MET {exercise.met}</span>
+                      </div>
+                    )}
                     <div className="ios-fact">
                       <Gauge size={22} strokeWidth={1.75} aria-hidden />
                       <span>{labelOf(data, 'difficulty', exercise.difficulty)}</span>
@@ -162,10 +154,12 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
                   <dt>Force</dt>
                   <dd>{labelOf(data, 'force_type', exercise.forceType)}</dd>
                 </div>
-                <div className="meta-row">
-                  <dt>MET</dt>
-                  <dd className="mono">{exercise.met}</dd>
-                </div>
+                {exercise.met != null && (
+                  <div className="meta-row">
+                    <dt>MET</dt>
+                    <dd className="mono">{exercise.met}</dd>
+                  </div>
+                )}
                 {exercise.isUnilateral && (
                   <div className="meta-row">
                     <dt>Laterality</dt>
@@ -176,7 +170,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
             )}
             <div className="meta-row">
               <dt>Coverage</dt>
-              <dd>{full ? 'Full preview (footage + instructions)' : 'Manifest only'}</dd>
+              <dd>{full ? 'Fully detailed (muscles, equipment, instructions)' : 'Name and text only'}</dd>
             </div>
           </dl>
 
@@ -192,35 +186,15 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
                   {listMuscles(data, exercise.secondaryMuscles ?? [])}
                 </p>
               )}
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-                {(exercise.primaryMuscles ?? []).map((id) => {
-                  const img = data.muscles[id]?.image
-                  return (
-                    <figure key={id} style={{ margin: 0, width: 64, textAlign: 'center' }}>
-                      {img && (
-                        <img
-                          src={muscleSrc(img)}
-                          alt={muscleName(data, id)}
-                          width={64}
-                          height={64}
-                          style={{ width: 64, height: 64, objectFit: 'contain' }}
-                        />
-                      )}
-                      <figcaption className="muted" style={{ fontSize: 10 }}>
-                        {muscleName(data, id)}
-                      </figcaption>
-                    </figure>
-                  )
-                })}
-                {equip?.image && (
-                  <figure style={{ margin: 0, width: 64, textAlign: 'center' }}>
-                    <img
-                      src={equipmentSrc(equip.image)}
-                      alt={equip.name_en}
-                      width={64}
-                      height={64}
-                      style={{ width: 64, height: 64, objectFit: 'contain' }}
-                    />
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
+                <MuscleMap
+                  primary={exercise.primaryMuscles ?? []}
+                  secondary={exercise.secondaryMuscles ?? []}
+                  label={`Muscles worked: ${listMuscles(data, exercise.primaryMuscles ?? [])}`}
+                />
+                {equip && EquipIcon && (
+                  <figure style={{ margin: 0, width: 72, textAlign: 'center' }}>
+                    {createElement(EquipIcon, { size: 36, strokeWidth: 1.5, 'aria-hidden': true })}
                     <figcaption className="muted" style={{ fontSize: 10 }}>
                       {equip.name_en}
                     </figcaption>
@@ -292,7 +266,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
                       ) : (
                         <>
                           <span>{typeof data.relationTargets?.[rel.to] === 'string' ? String(data.relationTargets[rel.to]) : (data.relationTargets?.[rel.to] as { name_en?: string } | undefined)?.name_en ?? rel.to}</span>
-                          {!inside && <span className="muted"> (in catalog, no footage here)</span>}
+                          {!inside && <span className="muted"> (not in this catalog)</span>}
                         </>
                       )}
                     </li>

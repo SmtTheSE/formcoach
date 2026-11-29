@@ -1,5 +1,5 @@
 /* FormCoach app-shell service worker. Media from CDNs is not precached. */
-const CACHE = 'formcoach-shell-v5'
+const CACHE = 'formcoach-shell-v6'
 const SHELL = ['./', './index.html', './manifest.webmanifest']
 
 self.addEventListener('install', (event) => {
@@ -29,8 +29,7 @@ self.addEventListener('fetch', (event) => {
   // iOS Safari breaks if a SW intercepts media or HTTP range requests.
   const isVideo =
     req.headers.has('Range') ||
-    /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url.pathname) ||
-    url.pathname.includes('/assets/video/')
+    /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url.pathname)
   if (isVideo) return
 
   const isData = /app-data(?:-preview)?\.json$/.test(url.pathname)

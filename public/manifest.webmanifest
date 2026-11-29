@@ -1,7 +1,7 @@
 {
   "name": "FormCoach",
   "short_name": "FormCoach",
-  "description": "Exercise library and rule-based planner over the RepDB catalog.",
+  "description": "Exercise library and rule-based planner with original animated sketches.",
   "start_url": "/formcoach/",
   "scope": "/formcoach/",
   "display": "standalone",

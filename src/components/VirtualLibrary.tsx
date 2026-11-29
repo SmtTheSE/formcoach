@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { ExerciseMedia } from './Media'
 import { labelOf } from '../lib/format'
-import { hasShowcase, isFull } from '../lib/assets'
+import { isFull } from '../lib/assets'
+import { sketchFor } from '../lib/sketch'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
 import type { AppData, Character, Exercise } from '../lib/types'
 
@@ -15,8 +16,7 @@ const COLS: [Col, string][] = [
   ['bodyPart', 'Body part'],
   ['equipment', 'Equipment'],
   ['difficulty', 'Level'],
-  ['met', 'MET'],
-  ['coverage', 'Footage'],
+  ['coverage', 'Motion'],
 ]
 
 export function VirtualTable({
@@ -108,9 +108,8 @@ export function VirtualTable({
                 <td>{isFull(e) ? labelOf(data, 'body_part', e.bodyPart) : '—'}</td>
                 <td>{isFull(e) ? labelOf(data, 'equipment', e.equipment) : '—'}</td>
                 <td>{isFull(e) ? labelOf(data, 'difficulty', e.difficulty) : '—'}</td>
-                <td className="mono">{e.met != null ? e.met.toFixed(1) : '—'}</td>
                 <td>
-                  {e.mediaKind === 'video' ? 'Video' : e.mediaKind === 'image_loop' ? 'Loop' : e.hasShowcase ? 'Image' : '—'}
+                  {templateLabel(e)}
                 </td>
               </tr>
             )
@@ -201,15 +200,7 @@ function MobileCard({
   return (
     <button type="button" className="ios-card" onClick={() => onOpen(e.id)}>
       <div className="ios-card-media">
-        {hasShowcase(e) ? (
-          <ExerciseMedia exercise={e} character={character} sizes="50vw" priority={priority} />
-        ) : (
-          <span
-            className="media-placeholder"
-            style={{ width: '100%', height: '100%', flex: 'auto', border: 0, borderRadius: 0 }}
-            aria-label="No showcase"
-          />
-        )}
+        <ExerciseMedia exercise={e} character={character} sizes="50vw" priority={priority} />
       </div>
       <div className="ios-card-name">{e.name.en}</div>
       {isFull(e) ? (
@@ -225,3 +216,7 @@ function MobileCard({
 }
 
 export type { Col }
+
+function templateLabel(e: Exercise): string {
+  return sketchFor(e).template.label
+}

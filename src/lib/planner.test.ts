@@ -157,9 +157,9 @@ describe('visual preference', () => {
 
 describe('swapOptions', () => {
   it('prefers same-pattern, shared-primary alternatives', () => {
-    const options = swapOptions(exercises, 'bicep-curl', 'full_gym', data.similar['bicep-curl'], 4)
+    const options = swapOptions(exercises, 'dumbbell-bicep-curl', 'full_gym', data.similar['dumbbell-bicep-curl'], 4)
     expect(options.length).toBeGreaterThan(0)
-    expect(options.every((e) => e.id !== 'bicep-curl')).toBe(true)
+    expect(options.every((e) => e.id !== 'dumbbell-bicep-curl')).toBe(true)
     expect(options.some((e) => e.pattern === 'pull' || e.primaryMuscles.includes('biceps_brachii'))).toBe(true)
   })
 })

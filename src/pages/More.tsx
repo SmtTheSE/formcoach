@@ -64,11 +64,8 @@ export function MorePage({ data }: { data: AppData }) {
         </div>
       </div>
       <p className="muted" style={{ fontSize: 13, padding: '0 4px' }}>
-        Exercise data &amp; images:{' '}
-        <a href="https://repdb.co" target="_blank" rel="noreferrer">
-          RepDB
-        </a>
-        . CC BY-NC 4.0, non-commercial.
+        Sketch animations are original to FormCoach. Exercise text and reference media come from openly licensed
+        sources; see <a href="#/credits">Credits</a>.
       </p>
     </div>
   )

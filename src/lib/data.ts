@@ -1,6 +1,6 @@
 import type { AnimationFilter, AppData, Exercise } from './types'
 import { BASE } from './assets'
-import { hasShowcase, isFull } from './assets'
+import { isFull } from './assets'
 import { isPartialData } from './media-motion'
 
 let cache: AppData | null = null
@@ -79,8 +79,8 @@ export function searchExercises(
   const q = query.trim().toLowerCase()
   const hits = data.exercises.filter((e) => {
     if (filters.category && e.category !== filters.category) return false
-    if (filters.animation === 'yes' && !hasShowcase(e)) return false
-    if (filters.animation === 'no' && hasShowcase(e)) return false
+    if (filters.animation === 'yes' && !isFull(e)) return false
+    if (filters.animation === 'no' && isFull(e)) return false
     if (filters.difficulty) {
       if (!isFull(e) || e.difficulty !== filters.difficulty) return false
     }
@@ -129,7 +129,7 @@ export function searchExercises(
 
 export function rankExercise(e: Exercise, raw: string): number {
   const q = raw.trim().toLowerCase()
-  if (!q) return hasShowcase(e) ? 1 : 0
+  if (!q) return isFull(e) ? 1 : 0
   const name = e.name.en.toLowerCase()
   const id = e.id.toLowerCase()
   let s = 0
@@ -138,9 +138,6 @@ export function rankExercise(e: Exercise, raw: string): number {
   else if (name.includes(q)) s += 50
   else if ((e.synonyms ?? []).some((x) => x.toLowerCase().includes(q))) s += 30
   else s += 10
-  if (hasShowcase(e)) s += 4
-  if (e.mediaKind === 'video') s += 3
-  else if (e.mediaKind === 'image_loop') s += 2
-  if (e.coverage === 'full') s += 1
+  if (e.coverage === 'full') s += 4
   return s
 }
