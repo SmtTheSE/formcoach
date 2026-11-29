@@ -15,7 +15,7 @@
     "preview-data": "python3 scripts/build-preview.py",
     "fetch-sources": "python3 scripts/fetch-sources.py",
     "wikimedia": "python3 scripts/fetch-wikimedia.py",
-    "catalog": "python3 scripts/merge-catalog.py && python3 scripts/vendor-media.py && python3 scripts/build-preview.py"
+    "catalog": "python3 scripts/merge-catalog.py && python3 scripts/vendor-media.py && python3 scripts/vendor-videos.py && python3 scripts/link-demos.py && python3 scripts/build-preview.py"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.28",

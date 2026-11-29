@@ -50,7 +50,7 @@ export function LibraryPage({ data }: { data: AppData }) {
     const copy = [...filtered]
     // Realistic media first, then fully detailed rows.
     // Studio renders first, then real videos, then the rest; detailed rows before name-only.
-    const rank = (e: Exercise) => (hasStudioRender(e) ? 4 : hasDemoVideo(e) ? 2 : 0) + (isFull(e) ? 1 : 0)
+    const rank = (e: Exercise) => (hasStudioRender(e) ? 6 : hasDemoVideo(e) ? 4 : e.demo ? 2 : 0) + (isFull(e) ? 1 : 0)
     if (!wide || sort.col === 'name') {
       copy.sort((a, b) => {
         const cov = rank(b) - rank(a)

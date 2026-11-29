@@ -2269,3 +2269,16 @@ body.workout-open .app-shell { visibility: hidden; }
 }
 .icon-hint span { flex: 1 1 auto; }
 .icon-hint button { border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 14px; cursor: pointer; padding: 4px 6px; }
+
+/* Borrowed demo from a similar exercise, clearly labelled */
+.similar-demo { position: relative; display: block; width: 100%; height: 100%; }
+.similar-badge {
+  position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.3;
+  color: #fff; background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.table-thumb.similar-demo, .similar-demo.table-thumb { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 6px; overflow: hidden; }
+.card-media > .similar-demo, .ios-card-media > .similar-demo, .drawer-media > .similar-demo, .workout-media > .similar-demo {
+  width: 100%; height: 100%; aspect-ratio: 1; overflow: hidden; align-self: stretch; justify-self: stretch;
+}
+.similar-demo > .real-media { position: absolute; inset: 0; width: 100%; height: 100%; }

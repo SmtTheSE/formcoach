@@ -1,6 +1,6 @@
 import { Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { hasDemoVideo, hasReferenceMedia, hasStudioRender, mediaFrames, mediaPoster, mediaVideoUrl } from '../lib/assets'
+import { demoSource, hasReferenceMedia, mediaFrames, mediaPoster, mediaVideoUrl } from '../lib/assets'
 import { useAppContext } from '../lib/context'
 import { loopCanAnimate } from '../lib/media-motion'
 import type { Character, Exercise } from '../lib/types'
@@ -364,8 +364,16 @@ export function ExerciseMedia({ exercise, className, forceStill, alt, detail = f
   const { motion } = useAppContext()
   const thumb = Boolean(className?.includes('table-thumb'))
   const animate = motion && !forceStill && !thumb
-  if (hasStudioRender(exercise) || hasDemoVideo(exercise)) {
-    return <RealMedia exercise={exercise} className={className} animate={animate} detail={detail} priority={priority} />
+  const src = demoSource(exercise)
+  if (src) {
+    const media = <RealMedia exercise={src.exercise} className={src.similarTo ? undefined : className} animate={animate} detail={detail} priority={priority} />
+    if (!src.similarTo) return media
+    return (
+      <span className={`similar-demo ${className ?? ''}`}>
+        {media}
+        {!thumb && <span className="similar-badge">Similar: {src.similarTo}</span>}
+      </span>
+    )
   }
   return <MuscleCard exercise={exercise} className={className} detail={detail} label={alt} />
 }
@@ -384,12 +392,17 @@ export function LoopingClip({
 
 /** Credit line for the primary media (required for CC BY / CC BY-SA items). */
 export function MediaCredit({ exercise }: { exercise: Exercise }) {
-  if (!hasStudioRender(exercise) && !hasDemoVideo(exercise)) {
+  const src = demoSource(exercise)
+  if (!src) {
     return <>No demonstration yet. The map shows the muscles this exercise works (strong red: primary).</>
   }
-  const media = exercise.media!
+  const media = src.exercise.media!
+  const lead = src.similarTo ? (
+    <strong>No demo for this exact exercise. Showing the similar {src.similarTo}. </strong>
+  ) : null
   return (
     <>
+      {lead}
       {media.credit}{' '}
       <a href={media.licenseUrl} target="_blank" rel="noreferrer">
         {media.license}

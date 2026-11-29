@@ -58,6 +58,21 @@ describe('production readiness: videos', () => {
   })
 })
 
+describe('production readiness: similar demos', () => {
+  it('only borrows real, self-hosted demos from exercises that exist', () => {
+    const ids = new Set(data.exercises.map((e) => e.id))
+    for (const e of data.exercises) {
+      if (!e.demo) continue
+      expect(ids.has(e.demo.id), `${e.id} -> ${e.demo.id}`).toBe(true)
+      expect(e.demo.id).not.toBe(e.id)
+      const m = e.demo.media
+      const url = m.kind === 'video' ? m.videoUrl : m.frames?.[0]
+      expect(url && !url.startsWith('http'), `${e.id}: demo not self-hosted`).toBe(true)
+      expect(m.credit && m.license, e.id).toBeTruthy()
+    }
+  })
+})
+
 describe('production readiness: brand', () => {
   it('uses the product name everywhere users see it', () => {
     expect(BRAND.name).toBe('SokKyaMal')

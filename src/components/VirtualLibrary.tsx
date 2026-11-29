@@ -109,7 +109,7 @@ export function VirtualTable({
                 <td>{isFull(e) ? labelOf(data, 'equipment', e.equipment) : '—'}</td>
                 <td>{isFull(e) ? labelOf(data, 'difficulty', e.difficulty) : '—'}</td>
                 <td>
-                  {hasStudioRender(e) ? 'Studio render' : hasDemoVideo(e) ? 'Video' : e.primaryMuscles?.length ? 'Muscle map' : '—'}
+                  {hasStudioRender(e) ? 'Studio render' : hasDemoVideo(e) ? 'Video' : e.demo ? 'Similar demo' : e.primaryMuscles?.length ? 'Muscle map' : '—'}
                 </td>
               </tr>
             )

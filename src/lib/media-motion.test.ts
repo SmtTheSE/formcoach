@@ -13,7 +13,7 @@ const preview = JSON.parse(
 
 function rank(e: Exercise): number {
   const m = e.media
-  return (m?.source === 'open_illustrations' ? 4 : m?.kind === 'video' && m.videoUrl ? 2 : 0) + (e.coverage === 'full' ? 1 : 0)
+  return (m?.source === 'open_illustrations' ? 6 : m?.kind === 'video' && m.videoUrl ? 4 : e.demo ? 2 : 0) + (e.coverage === 'full' ? 1 : 0)
 }
 
 describe('loopCanAnimate', () => {

@@ -80,6 +80,8 @@ export type Exercise = {
   classicVariants?: string[]
   pattern?: Pattern
   synonyms?: string[]
+  /** Closest demonstrated exercise, shown (labelled) when this one has no demo of its own. */
+  demo?: { id: string; name: string; reason: 'name' | 'close'; media: ShowcaseMedia }
 }
 
 export type Muscle = {
