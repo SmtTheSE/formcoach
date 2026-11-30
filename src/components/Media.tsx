@@ -358,7 +358,8 @@ function MuscleCard({ exercise, className, detail, label }: { exercise: Exercise
 
 /**
  * Primary visual, best first: realistic CC0 studio render, then a real exercise
- * video (self-hosted, credited), then a studio-style muscle map.
+ * video (self-hosted, credited), then a labelled similar or same-muscles demo,
+ * then a studio-style muscle map.
  */
 export function ExerciseMedia({ exercise, className, forceStill, alt, detail = false, priority }: Props) {
   const { motion } = useAppContext()
@@ -371,7 +372,11 @@ export function ExerciseMedia({ exercise, className, forceStill, alt, detail = f
     return (
       <span className={`similar-demo ${className ?? ''}`}>
         {media}
-        {!thumb && <span className="similar-badge">Similar: {src.similarTo}</span>}
+        {!thumb && (
+          <span className="similar-badge">
+            {src.sameMuscles ? 'Same muscles' : 'Similar'}: {src.similarTo}
+          </span>
+        )}
       </span>
     )
   }
@@ -398,7 +403,11 @@ export function MediaCredit({ exercise }: { exercise: Exercise }) {
   }
   const media = src.exercise.media!
   const lead = src.similarTo ? (
-    <strong>No demo for this exact exercise. Showing the similar {src.similarTo}. </strong>
+    src.sameMuscles ? (
+      <strong>No demo for this exercise yet. Showing {src.similarTo}, which trains the same muscles. </strong>
+    ) : (
+      <strong>No demo for this exact exercise. Showing the similar {src.similarTo}. </strong>
+    )
   ) : null
   return (
     <>

@@ -307,11 +307,13 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
                       <button
                         type="button"
                         className="btn"
-                        style={{ width: '100%', justifyContent: 'space-between' }}
+                        style={{ width: '100%', justifyContent: 'space-between', gap: 8, minWidth: 0 }}
                         onClick={() => onOpen(item.id)}
                       >
-                        <span>{item.name.en}</span>
-                        <span className="mono muted" title="How closely it matches muscles, movement and equipment">{hit ? `${Math.round(hit.score * 100)}% match` : ''}</span>
+                        <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {item.name.en}
+                        </span>
+                        <span className="mono muted" style={{ flex: '0 0 auto' }} title="How closely it matches muscles, movement and equipment">{hit ? `${Math.round(hit.score * 100)}% match` : ''}</span>
                       </button>
                     </li>
                   )

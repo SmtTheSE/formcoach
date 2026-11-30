@@ -22,11 +22,15 @@ export function hasDemoVideo(exercise: Exercise): boolean {
 }
 
 /** The exercise to borrow a demo from: itself if it has one, else its labelled similar exercise. */
-export function demoSource(exercise: Exercise): { exercise: Exercise; similarTo: string | null } | null {
+export function demoSource(
+  exercise: Exercise,
+): { exercise: Exercise; similarTo: string | null; sameMuscles?: boolean } | null {
   if (hasStudioRender(exercise) || hasDemoVideo(exercise)) return { exercise, similarTo: null }
   if (exercise.demo) {
     const borrowed = { ...exercise, media: exercise.demo.media }
-    if (hasStudioRender(borrowed) || hasDemoVideo(borrowed)) return { exercise: borrowed, similarTo: exercise.demo.name }
+    if (hasStudioRender(borrowed) || hasDemoVideo(borrowed)) {
+      return { exercise: borrowed, similarTo: exercise.demo.name, sameMuscles: exercise.demo.reason === 'muscle' }
+    }
   }
   return null
 }

@@ -35,12 +35,14 @@ export function InsightsPage({ data }: { data: AppData }) {
     let studio = 0
     let video = 0
     let similar = 0
+    let same = 0
     let map = 0
     let none = 0
     for (const e of data.exercises) {
       if (!isFull(e)) continue
       if (hasStudioRender(e)) studio += 1
       else if (hasDemoVideo(e)) video += 1
+      else if (e.demo?.reason === 'muscle') same += 1
       else if (e.demo) similar += 1
       else if (e.primaryMuscles?.length) map += 1
       else none += 1
@@ -49,6 +51,7 @@ export function InsightsPage({ data }: { data: AppData }) {
       { name: 'Studio render', n: studio },
       { name: 'Video', n: video },
       { name: 'Similar demo', n: similar },
+      { name: 'Same-muscles demo', n: same },
       { name: 'Muscle map', n: map },
       { name: 'None yet', n: none },
     ]

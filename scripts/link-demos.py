@@ -10,7 +10,9 @@ Matching, strictest first:
                      "weighted", equipment words...) are removed;
   2. close match   - shares the primary muscles, movement pattern and either the
                      equipment or most name words.
-Rows with no good match keep the muscle map.
+  3. same muscles  - no demo of the movement exists: a real demo that trains the
+                     same primary muscles, body part and movement pattern.
+Rows with no muscle or body-part data keep the muscle map.
 
 Usage: python3 scripts/link-demos.py   (after vendor-media.py / vendor-videos.py)
 """
@@ -55,7 +57,39 @@ BENIGN = {
     "heavy", "high", "low", "bench", "box", "pec", "chest", "glute", "hip", "lat", "triceps", "tricep", "biceps", "bicep",
 }
 
-STEM = {"situp": "sit up", "sit-up": "sit up", "pushup": "push up", "push-up": "push up", "pullup": "pull up",
+# Movement families: a same-muscles demo must share the family when the name has one.
+FAMILY_WORDS = {
+    "pull": {"pulldown", "pull", "chin", "pullup", "row", "rowing", "lever", "jalon", "remo", "pullback", "traction"},
+    "pullover": {"pullover"},
+    "kickback": {"kickback", "patada", "patadas", "trasera", "traseras"},
+    "abduct": {"abductor", "abduction", "adductor", "adduction"},
+    "curl": {"curl"},
+    "press": {"press", "push", "pushup", "dip", "bench", "ohp", "lento", "avanti"},
+    "raise": {"raise", "rise", "fly", "flye", "crossover", "crosses", "crossess", "butterfly"},
+    "squat": {"squat", "lunge", "step", "split", "pistol"},
+    "hinge": {"deadlift", "rdl", "swing", "hyperextension", "good", "thrust", "bridge"},
+    "core": {"crunch", "plank", "situp", "sit", "twist", "rotation", "rollout", "hollow", "tuck"},
+    "stretch": {"stretch", "mobility", "roll", "foam", "yoga", "pose", "release", "reach", "pancake", "sphinx"},
+    "cardio": {"run", "running", "jog", "cycling", "bike", "treadmill", "elliptical", "rower", "skip", "rope", "sprint", "walk"},
+    "jump": {"jump", "hop", "bound", "plyo", "burpee", "jack"},
+    "superman": {"superman"},
+    "carry": {"carry", "walk", "farmer"},
+    "shrug": {"shrug"},
+    "calf": {"calf", "heel"},
+    "wrist": {"wrist", "grip", "forearm"},
+}
+
+
+# Families narrow enough that sharing one is evidence on its own (muscle tags often disagree).
+SPECIFIC = {"abduct", "pullover", "kickback", "superman", "shrug", "calf", "wrist", "curl"}
+
+
+def families(name: str) -> set[str]:
+    ws = set(words(name))
+    return {f for f, keys in FAMILY_WORDS.items() if ws & keys}
+
+
+STEM = {"cross-over": "crossover", "cross over": "crossover", "situp": "sit up", "sit-up": "sit up", "pushup": "push up", "push-up": "push up", "pullup": "pull up",
         "pull-up": "pull up", "chinup": "chin up", "chin-up": "chin up", "flye": "fly", "flyes": "fly", "flies": "fly"}
 
 
@@ -112,7 +146,7 @@ def main() -> None:
             ),
         )[0]
 
-    linked = {"name": 0, "close": 0}
+    linked = {"name": 0, "close": 0, "muscle": 0}
     for e in rows:
         e.pop("demo", None)
         if has_demo(e):
@@ -160,13 +194,51 @@ def main() -> None:
                     best, best_score = d, score
             if best and best_score >= 0.6:
                 match, reason = best, "close"
+        # Same muscles: no demo of this movement exists, so show a real demo that trains the same primary
+        # muscles in the same body region and movement pattern. Labelled "Same muscles", never "similar".
+        if not match and (prim or e.get("bodyPart")):
+            ew = set(words(e["name"]["en"])) - MODIFIERS
+            ef = families(e["name"]["en"])
+            best, best_score = None, 0.0
+            for d in demos:
+                dp = set(d.get("primaryMuscles") or [])
+                # Community body-part/pattern tags are unreliable; a shared movement keyword outranks them.
+                same_family = bool(ef & families(d["name"]["en"]))
+                if not same_family and e.get("bodyPart") and d.get("bodyPart") and e["bodyPart"] != d["bodyPart"]:
+                    continue
+                if not same_family and e.get("pattern") and d.get("pattern") and e["pattern"] != d["pattern"]:
+                    continue
+                shared_fam = ef & families(d["name"]["en"])
+                dw = set(words(d["name"]["en"])) - MODIFIERS
+                if prim and not (prim & dp) and not (shared_fam and (shared_fam & SPECIFIC or ew & dw)):
+                    continue
+                if not prim and not (e.get("bodyPart") and e.get("bodyPart") == d.get("bodyPart")):
+                    continue
+                if ef and not (ef & families(d["name"]["en"])):
+                    continue
+                muscle = len(prim & dp) / len(prim | dp) if prim and dp else 0.3
+                name = len(ew & dw) / len(ew | dw) if ew and dw else 0.0
+                fw, dfw = set(words(e["name"]["en"])), set(words(d["name"]["en"]))
+                name = 0.7 * name + 0.3 * (len(fw & dfw) / len(fw | dfw))
+                equip = 1.0 if d.get("equipment") and d.get("equipment") == e.get("equipment") else 0.0
+                render = 0.05 if (d.get("media") or {}).get("source") == "open_illustrations" else 0.0
+                # Names without a movement keyword need a shared word, so odd muscle tags cannot pick the demo.
+                if not ef and name == 0:
+                    continue
+                if not ef and not prim:
+                    continue
+                score = 0.45 * muscle + 0.45 * name + 0.1 * equip + render
+                if score > best_score:
+                    best, best_score = d, score
+            if best:
+                match, reason = best, "muscle"
         if match:
             e["demo"] = {"id": match["id"], "name": match["name"]["en"], "reason": reason, "media": match["media"]}
             linked[reason] += 1
 
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     left = sum(1 for e in rows if e.get("coverage") == "full" and not has_demo(e) and "demo" not in e)
-    print(f"similar demos: {linked['name']} by name variant, {linked['close']} close matches; {left} detailed rows keep the muscle map")
+    print(f"similar demos: {linked['name']} by name variant, {linked['close']} close matches, {linked['muscle']} same-muscle; {left} detailed rows keep the muscle map")
 
 
 if __name__ == "__main__":
