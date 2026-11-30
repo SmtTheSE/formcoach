@@ -123,8 +123,10 @@ export function CreditsPage({ data }: { data: AppData }) {
           <a href="https://commons.wikimedia.org" target="_blank" rel="noreferrer">
             Wikimedia Commons
           </a>{' '}
-          for exercise photos licensed CC0, public domain, CC BY or CC BY-SA, and drops anything non-commercial or
-          no-derivatives. Only files approved by hand are added; each keeps its author and licence, shown with the image.
+          for exercise photos and videos licensed CC0, public domain, CC BY or CC BY-SA, and drops anything
+          non-commercial or no-derivatives. Only files approved by hand are added, never ones under a pending deletion or
+          licence review; each keeps its author and licence, shown with the media. This includes short exercise
+          demonstration videos by FitnessScape (CC BY 3.0), self-hosted as re-encoded copies.
         </p>
       </div>
 

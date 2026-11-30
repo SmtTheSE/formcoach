@@ -55,6 +55,17 @@ and the adapted clips are shared under the same CC BY-SA 4.0 licence. Reference
 photos are linked from wger.de. Application code for wger itself is AGPL and is
 not used here.
 
+## Wikimedia Commons (hand-approved, per file)
+
+Hand-approved files are listed in `scripts/wikimedia-approved.json` with their
+title, page, author and licence. These currently include short exercise
+demonstration videos by **FitnessScape**, licensed **CC BY 3.0**
+(https://creativecommons.org/licenses/by/3.0/), from Wikimedia Commons. They are
+self-hosted in `public/media/video/` as adapted copies (re-encoded, resized,
+audio removed); each row credits the author, links the Commons file page and
+notes the changes. Files with a pending deletion or licence review on Commons
+are not used.
+
 ## Not included
 
 No non-commercial (CC BY-NC) dataset, image, or video is included.
