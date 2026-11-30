@@ -72,9 +72,12 @@ describe('production readiness: similar demos', () => {
     }
   })
 
-  it('gives every fully detailed exercise a real demonstration, its own or a labelled stand-in', () => {
+  it('gives every exercise a real demonstration, its own or a labelled stand-in', () => {
+    // Rows with nothing comparable in the library (breathing, meditation, swimming...) are listed by hand.
+    const overrides = JSON.parse(readFileSync(resolve(root, 'scripts/demo-overrides.json'), 'utf8')) as { _none: string[] }
+    const allowed = new Set(overrides._none)
     const bare = data.exercises.filter((e) => {
-      if (e.coverage !== 'full') return false
+      if (allowed.has(e.id)) return false
       const m = e.media
       const own = m?.source === 'open_illustrations' || (m?.kind === 'video' && Boolean(m.videoUrl))
       return !own && !e.demo

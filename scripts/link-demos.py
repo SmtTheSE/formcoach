@@ -65,6 +65,10 @@ FAMILY_WORDS = {
     "kickback": {"kickback", "patada", "patadas", "trasera", "traseras"},
     "abduct": {"abductor", "abduction", "adductor", "adduction"},
     "curl": {"curl"},
+    "olympic": {"clean", "snatch", "jerk"},
+    "backext": {"hyperextension", "superman"},
+    "reardelt": {"rear", "reverse"},
+    "neck": {"neck", "head"},
     "press": {"press", "push", "pushup", "dip", "bench", "ohp", "lento", "avanti"},
     "raise": {"raise", "rise", "fly", "flye", "crossover", "crosses", "crossess", "butterfly"},
     "squat": {"squat", "lunge", "step", "split", "pistol"},
@@ -82,7 +86,7 @@ FAMILY_WORDS = {
 
 
 # Families narrow enough that sharing one is evidence on its own (muscle tags often disagree).
-SPECIFIC = {"abduct", "pullover", "kickback", "superman", "shrug", "calf", "wrist", "curl"}
+SPECIFIC = {"abduct", "pullover", "kickback", "superman", "shrug", "calf", "wrist", "curl", "olympic", "backext", "reardelt", "neck"}
 
 
 def families(name: str) -> set[str]:
@@ -90,7 +94,7 @@ def families(name: str) -> set[str]:
     return {f for f, keys in FAMILY_WORDS.items() if ws & keys}
 
 
-STEM = {"cross-over": "crossover", "cross over": "crossover", "situp": "sit up", "sit-up": "sit up", "pushup": "push up", "push-up": "push up", "pullup": "pull up",
+STEM = {"dead lift": "deadlift", "deadbug": "dead bug", "step ups": "step up", "step-up": "step up", "smr": "foam roll", "blackroll": "foam roll", "foam roller": "foam roll", "skipping": "jump rope", "fly's": "fly", "flys": "fly", "bicycling": "cycling", "pushup": "push up", "push-ups": "push up", "cross-over": "crossover", "cross over": "crossover", "situp": "sit up", "sit-up": "sit up", "pushup": "push up", "push-up": "push up", "pullup": "pull up",
         "pull-up": "pull up", "chinup": "chin up", "chin-up": "chin up", "flye": "fly", "flyes": "fly", "flies": "fly"}
 
 
@@ -217,6 +221,8 @@ def main() -> None:
                     continue
                 if ef and not (ef & families(d["name"]["en"])):
                     continue
+                if not (ef & SPECIFIC) <= families(d["name"]["en"]):
+                    continue
                 muscle = len(prim & dp) / len(prim | dp) if prim and dp else 0.3
                 name = len(ew & dw) / len(ew | dw) if ew and dw else 0.0
                 fw, dfw = set(words(e["name"]["en"])), set(words(d["name"]["en"]))
@@ -233,6 +239,31 @@ def main() -> None:
                     best, best_score = d, score
             if best:
                 match, reason = best, "muscle"
+        # Name words: rows without muscle data (name-only) are placed by what their name says, with the same
+        # movement-family guard. Only clear overlaps count, and they are labelled "Similar".
+        if not match:
+            ew = set(words(e["name"]["en"])) - MODIFIERS
+            ef = families(e["name"]["en"])
+            best, best_score = None, 0.0
+            for d in demos:
+                dw = set(words(d["name"]["en"])) - MODIFIERS
+                if not ew or not dw or not ((ew & dw) - BENIGN):
+                    continue
+                df = families(d["name"]["en"])
+                if ef and not (ef & df):
+                    continue
+                if not (ef & SPECIFIC) <= df:
+                    continue
+                if not ef and df and not (ew & dw & set().union(*(FAMILY_WORDS[f] for f in df))):
+                    continue
+                jac = len(ew & dw) / len(ew | dw)
+                cover = len(ew & dw) / len(dw)  # how much of the demo's name is in this one
+                equip = 0.1 if d.get("equipment") and d.get("equipment") == e.get("equipment") else 0.0
+                score = 0.5 * jac + 0.4 * cover + equip
+                if (jac >= 0.34 or cover == 1.0) and score > best_score:
+                    best, best_score = d, score
+            if best:
+                match, reason = best, "close"
         if match:
             e["demo"] = {"id": match["id"], "name": match["name"]["en"], "reason": reason, "media": match["media"]}
             linked[reason] += 1
