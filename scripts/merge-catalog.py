@@ -506,16 +506,27 @@ def load_wikimedia() -> dict:
     """Approved Wikimedia Commons images: exercise id -> candidate (from the review cache)."""
     approved_path = ROOT / "scripts/wikimedia-approved.json"
     cache_path = ROOT / "scripts/cache/wikimedia-candidates.json"
-    if not approved_path.exists() or not cache_path.exists():
+    if not approved_path.exists():
         return {}
     approved = json.loads(approved_path.read_text())
+    out = {}
+    # Self-contained entries (title, url, page, license, author, kind) need no review cache.
+    for eid, entry in approved.items():
+        if isinstance(entry, dict):
+            lic = entry.get("license", "")
+            if re.search(r"\b(NC|ND)\b", lic):
+                sys.exit(f"wikimedia-approved.json: {eid} has a non-commercial or no-derivatives licence ({lic})")
+            out[eid] = entry
+    if not cache_path.exists():
+        return out
     cache = json.loads(cache_path.read_text())
     video_cache_path = ROOT / "scripts/cache/wikimedia-video-candidates.json"
     if video_cache_path.exists():
         for eid, v in json.loads(video_cache_path.read_text()).items():
             cache.setdefault(eid, {"candidates": []})["candidates"] = (cache.get(eid) or {}).get("candidates", []) + v.get("candidates", [])
-    out = {}
     for eid, title in approved.items():
+        if isinstance(title, dict):
+            continue
         for c in (cache.get(eid) or {}).get("candidates") or []:
             if c.get("title") == title:
                 out[eid] = c

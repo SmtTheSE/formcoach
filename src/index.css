@@ -1578,10 +1578,15 @@ img.is-loading {
     background: var(--ios-group);
   }
   .drawer-ios-close {
-    position: absolute;
+    /* Fixed, not absolute: inside the scrolling sheet it scrolled away and was cut off at the top edge. */
+    position: fixed;
     top: calc(8px + env(safe-area-inset-top));
     left: 8px;
-    z-index: 2;
+    z-index: 90;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
     background: var(--ios-group);
     color: var(--ios-label);
   }
@@ -2191,6 +2196,10 @@ body.workout-open .app-shell { visibility: hidden; }
 .real-media img, .real-media video, .real-media .media-loop { width: 100% !important; height: 100% !important; object-fit: contain !important; background: #0e1011; }
 .table-thumb.real-media { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 6px; }
 .table-thumb.real-media img { object-fit: cover !important; object-position: 50% 30%; }
+/* Stack loop frames in the box itself: grid rows sized to the image let tall (3:4) renders overflow and lose heads/feet. */
+.real-media .media-loop { position: absolute; inset: 0; display: block; }
+.real-media .media-loop img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.real-media > img { position: absolute; inset: 0; }
 
 /* Legal pages */
 .legal .panel ul { padding-left: 20px; }
