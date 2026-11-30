@@ -81,7 +81,8 @@ export type Exercise = {
   pattern?: Pattern
   synonyms?: string[]
   /** Closest demonstrated exercise, shown (labelled) when this one has no demo of its own. */
-  demo?: { id: string; name: string; reason: 'name' | 'close' | 'muscle'; media: ShowcaseMedia }
+  /** Stand-in demo. `media` is filled in from the referenced exercise when the catalog loads. */
+  demo?: { id: string; name: string; reason: 'name' | 'close' | 'muscle'; media?: ShowcaseMedia }
 }
 
 export type Muscle = {

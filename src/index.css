@@ -446,6 +446,7 @@ table.data tbody tr:focus-visible { outline: 2px solid var(--accent); outline-of
 .card-body h3 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
 .card-meta { color: var(--muted); font-size: 11px; display: flex; gap: 6px; flex-wrap: wrap; }
 
+.stat .k, .stat .v { overflow-wrap: anywhere; }
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -1527,7 +1528,8 @@ img.is-loading {
   .table-wrap { max-height: none; border: 0; background: var(--ios-group); border-radius: 12px; }
 
   .stat-grid, .ios-stats {
-    grid-template-columns: 1fr 1fr;
+    /* minmax(0, 1fr): a long label must wrap, not widen its column past the screen. */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
   .ios-stats {
@@ -2336,3 +2338,4 @@ body.workout-open .app-shell { visibility: hidden; }
 }
 .drawer-media .similar-demo:has(.media-video) { aspect-ratio: auto; height: auto; }
 .drawer-media .similar-demo:has(.media-video) > .real-media { position: relative; inset: auto; height: auto; }
+.drawer:focus { outline: none; }

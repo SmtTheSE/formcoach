@@ -26,7 +26,7 @@ export function demoSource(
   exercise: Exercise,
 ): { exercise: Exercise; similarTo: string | null; sameMuscles?: boolean } | null {
   if (hasStudioRender(exercise) || hasDemoVideo(exercise)) return { exercise, similarTo: null }
-  if (exercise.demo) {
+  if (exercise.demo?.media) {
     const borrowed = { ...exercise, media: exercise.demo.media }
     if (hasStudioRender(borrowed) || hasDemoVideo(borrowed)) {
       return { exercise: borrowed, similarTo: exercise.demo.name, sameMuscles: exercise.demo.reason === 'muscle' }

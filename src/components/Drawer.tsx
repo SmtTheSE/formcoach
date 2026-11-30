@@ -1,4 +1,4 @@
-import { createElement, useEffect, useState } from 'react'
+import { createElement, useEffect, useRef, useState } from 'react'
 import { Flame, Gauge, X } from 'lucide-react'
 import { listMuscles, labelOf } from '../lib/format'
 import { hasDemoVideo, hasStudioRender, isFull } from '../lib/assets'
@@ -30,9 +30,36 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
     return () => document.body.classList.remove('drawer-open')
   }, [])
 
+  // Dialog focus: move into the sheet on open, keep Tab inside it, and return focus on close.
+  const panel = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    panel.current?.focus({ preventScroll: true })
+    return () => opener?.focus?.({ preventScroll: true })
+  }, [])
+  useEffect(() => {
+    panel.current?.querySelector('.drawer-body')?.scrollTo({ top: 0 })
+  }, [exercise.id])
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') onClose()
+      if (e.key === 'Tab' && panel.current) {
+        const items = [...panel.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input, select, textarea, summary, [tabindex]:not([tabindex="-1"])',
+        )].filter((el) => el.getClientRects().length > 0)
+        if (!items.length) return
+        const first = items[0]!
+        const last = items[items.length - 1]!
+        const inside = panel.current.contains(document.activeElement)
+        if (e.shiftKey && (document.activeElement === first || !inside)) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
@@ -66,7 +93,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
   return (
     <>
       <button type="button" className="drawer-backdrop" aria-label="Close details" onClick={onClose} />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <aside ref={panel} tabIndex={-1} className="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <div className="drawer-body">
           <div className="drawer-close-row desktop-only" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
             <p className="mono muted" style={{ margin: 0 }}>{exercise.id}</p>

@@ -14,7 +14,19 @@ export function resetAppDataCache(): void {
 async function fetchJson(url: string): Promise<AppData> {
   const res = await fetch(url, { priority: 'high' } as RequestInit & { priority: 'high' })
   if (!res.ok) throw new Error(`Failed to load app data (${res.status})`)
-  return (await res.json()) as AppData
+  return hydrateDemos((await res.json()) as AppData)
+}
+
+/** The catalog stores only a stand-in demo's id; copy that exercise's media onto it. */
+export function hydrateDemos(data: AppData): AppData {
+  const media = new Map(data.exercises.map((e) => [e.id, e.media]))
+  for (const e of data.exercises) {
+    if (!e.demo || e.demo.media) continue
+    const m = media.get(e.demo.id)
+    if (m) e.demo.media = m
+    else delete e.demo
+  }
+  return data
 }
 
 export async function loadAppData(): Promise<AppData> {

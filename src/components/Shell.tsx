@@ -101,7 +101,7 @@ export function Shell({ data }: { data: AppData | null }) {
   const [toast, setToast] = useState<string | null>(null)
 
   const path = pathOf(location.pathname)
-  const crumb = useMemo(() => CRUMBS[path] ?? 'Library', [path])
+  const crumb = useMemo(() => CRUMBS[path] ?? (path === '/library' ? 'Library' : 'Page not found'), [path])
   useEffect(() => {
     document.title = `${crumb} · SokKyaMal`
   }, [crumb])

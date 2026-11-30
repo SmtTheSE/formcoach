@@ -24,7 +24,7 @@ export function CreditsPage({ data }: { data: AppData }) {
             <div className="v">{cov.total}</div>
           </div>
           <div className="stat">
-            <div className="k">Reference video / loop / still</div>
+            <div className="k">Videos / loops / stills</div>
             <div className="v">
               {cov.video} / {cov.imageLoop} / {cov.image}
             </div>

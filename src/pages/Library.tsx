@@ -330,8 +330,28 @@ export function LibraryPage({ data }: { data: AppData }) {
 
       {rows.length === 0 && (
         <div className="empty">
-          <strong>No exercises match these filters.</strong>
-          Try clearing muscle, equipment, or detail filters.
+          <strong>{query.trim() ? `No exercises match “${query.trim()}”.` : 'No exercises match these filters.'}</strong>
+          {show !== 'all' ? ' Name-only exercises are hidden; showing all may help.' : ' Try a shorter search or fewer filters.'}
+          <p style={{ marginTop: 12, display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setQuery('')
+                setMuscle('')
+                setEquipment('')
+                setCategory('')
+                setDifficulty('')
+              }}
+            >
+              Clear search and filters
+            </button>
+            {show !== 'all' && (
+              <button type="button" className="btn" onClick={() => setShow('all')}>
+                Show all {totalCount.toLocaleString()}
+              </button>
+            )}
+          </p>
         </div>
       )}
 

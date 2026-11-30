@@ -2,7 +2,7 @@
  * HTML and catalog JSON are network-first so a new GitHub Pages deploy is not
  * pinned by an older cached index.html. Hashed assets may be reused, then revalidated.
  */
-const CACHE = 'formcoach-shell-v7'
+const CACHE = 'formcoach-shell-v8'
 const SHELL = ['./', './index.html', './manifest.webmanifest']
 
 function isVideoRequest(req, url) {

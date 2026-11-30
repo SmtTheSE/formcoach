@@ -4,6 +4,7 @@
 For each fully detailed row that has no studio render and no video, pick the
 most similar row that does, and store it as `demo` ({id, name, reason, media}).
 The app shows it with a clear "Similar: <name>" label, never as the exact move.
+Only the id is stored; the app fills in the demo's media when the catalog loads.
 
 Matching, strictest first:
   1. name variant  - same core movement name once modifiers ("3/4", "decline",
@@ -265,7 +266,7 @@ def main() -> None:
             if best:
                 match, reason = best, "close"
         if match:
-            e["demo"] = {"id": match["id"], "name": match["name"]["en"], "reason": reason, "media": match["media"]}
+            e["demo"] = {"id": match["id"], "name": match["name"]["en"], "reason": reason}
             linked[reason] += 1
 
     # Hand-picked demos for rows the matcher cannot place (scripts/demo-overrides.json).
@@ -279,7 +280,7 @@ def main() -> None:
             continue
         if "demo" not in e:
             linked[o["reason"]] += 1
-        e["demo"] = {"id": d["id"], "name": d["name"]["en"], "reason": o["reason"], "media": d["media"]}
+        e["demo"] = {"id": d["id"], "name": d["name"]["en"], "reason": o["reason"]}
 
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     left = sum(1 for e in rows if e.get("coverage") == "full" and not has_demo(e) and "demo" not in e)

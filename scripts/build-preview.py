@@ -23,8 +23,12 @@ def rank(exercise: dict) -> tuple[int, str]:
 def main() -> None:
     data = json.loads(SRC.read_text())
     visuals = list(data["exercises"])
+    by_id = {e["id"]: e for e in data["exercises"]}
     visuals.sort(key=rank)
     slice_ = visuals[:PREVIEW_N]
+    for e in slice_:
+        if e.get("demo") and e["demo"]["id"] in by_id:
+            e["demo"] = {**e["demo"], "media": by_id[e["demo"]["id"]].get("media")}
     preview = {
         "meta": {**data["meta"], "partial": True, "partialCount": len(slice_)},
         "enumLabels": data.get("enumLabels", {}),

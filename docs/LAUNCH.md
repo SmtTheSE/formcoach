@@ -13,7 +13,7 @@ What is production-ready in the code today, and what only the owner can do befor
 | Security | Content-Security-Policy with hashed inline scripts (meta tag, works on GitHub Pages). `dist/_headers` adds HSTS, nosniff, frame-deny, referrer and permissions policies, and cache rules on Cloudflare Pages / Netlify. |
 | URLs & SEO | Clean URLs (`/planner`, `/credits`, `/?e=exercise-id`); old `#/` links redirect. Canonical URL, Open Graph/Twitter cards, JSON-LD, per-page titles, generated `sitemap.xml` (925 URLs) and `robots.txt`. |
 | Reliability | Error boundaries around the app and each page, auto-recovery after a new deploy, offline app shell. |
-| Quality gates | CI runs lint, 77 unit tests (incl. licensing, media and brand checks) and the production build on every push. |
+| Quality gates | CI runs lint, the unit tests (incl. licensing, media and brand checks) and the production build on every push. |
 
 ## Owner to-do before selling
 
@@ -29,7 +29,7 @@ What is production-ready in the code today, and what only the owner can do befor
 7. **Payments (when ready).** Use a merchant of record (Paddle or Lemon Squeezy) so global sales tax is handled for you. Typical split: free library; paid planner, saved plans and printable programmes. Adding accounts or payments means updating the Privacy page and CSP first.
 8. **Analytics (optional).** If you add any (e.g. Cloudflare Web Analytics or Plausible — both cookie-free), add the host to the CSP in `scripts/postbuild.mjs` and describe it on the Privacy page.
 9. **Device testing.** Test on a real iPhone (Safari) and Android phone (Chrome): install-to-home-screen, offline mode, planner on small screens.
-10. **Content gaps to consider.** 1,327 rows are name-only (hidden by default); 168 detailed rows have no instructions; instructions are English only (the language switch appears only where translations exist). Optional: approve Wikimedia images (`scripts/fetch-wikimedia.py`).
+10. **Content gaps to consider.** Every exercise shows a demonstration, but most are labelled stand-ins ("Similar" or "Same muscles"), not the exact move: own render or video on 390 detailed and 126 name-only rows. Real per-exercise video needs a paid library or your own filming (hand-picked stand-ins live in `scripts/demo-overrides.json`). Name-only rows are hidden by default; instructions are English only.
 
 ## Release routine
 

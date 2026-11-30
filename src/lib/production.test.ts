@@ -65,7 +65,7 @@ describe('production readiness: similar demos', () => {
       if (!e.demo) continue
       expect(ids.has(e.demo.id), `${e.id} -> ${e.demo.id}`).toBe(true)
       expect(e.demo.id).not.toBe(e.id)
-      const m = e.demo.media
+      const m = data.exercises.find((x) => x.id === e.demo!.id)!.media!
       const url = m.kind === 'video' ? m.videoUrl : m.frames?.[0]
       expect(url && !url.startsWith('http'), `${e.id}: demo not self-hosted`).toBe(true)
       expect(m.credit && m.license, e.id).toBeTruthy()
