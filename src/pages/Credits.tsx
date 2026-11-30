@@ -75,8 +75,7 @@ export function CreditsPage({ data }: { data: AppData }) {
               <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
                 CC BY-SA 4.0
               </a>
-              . Credit: Everkinetic (Greg Priday). ShareAlike applies to adaptations of the artwork. This app displays
-              the originals and may crossfade the two frames in the browser (no derived file is shipped).
+              . Credit: Everkinetic (Greg Priday).
             </dd>
           </div>
           <div className="meta-row">

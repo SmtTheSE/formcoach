@@ -24,14 +24,11 @@ are dedicated to the public domain under the [Unlicense](https://unlicense.org/)
 not know the origin of the images and cannot grant a licence
 (https://github.com/yuhonas/free-exercise-db/issues/2).
 
-## Everkinetic illustrations (CC BY-SA 4.0)
+## Everkinetic (CC BY-SA 4.0)
 
-Start and end illustrations are from [everkinetic/data](https://github.com/everkinetic/data),
+Exercise text and metadata from [everkinetic/data](https://github.com/everkinetic/data),
 licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-Credit: Everkinetic (Greg Priday). Currently used for exercise text only; its illustrations are not shown.
-Changes: none. The app may crossfade the two official frames in the browser;
-no derivative image or video file is shipped. ShareAlike applies to adaptations
-of the artwork, not to the SokKyaMal application code.
+Credit: Everkinetic (Greg Priday). Its illustrations are not shown or shipped.
 
 ## Open Exercise Illustrations (CC0 1.0)
 

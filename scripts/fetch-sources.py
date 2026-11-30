@@ -19,7 +19,7 @@ from pathlib import Path
 EK_SHA = "446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6"
 OI_SHA = "2786aefa4b36a08faeca8114e0d1eb0af3ef6732"
 FEDB_SHA = "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
-UA = {"User-Agent": "formcoach-catalog-build/1.0"}
+UA = {"User-Agent": "sokkyamal-catalog-build/1.0"}
 
 
 def get_json(url: str):

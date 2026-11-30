@@ -6,7 +6,7 @@ import { labelOf } from '../lib/format'
 import { isFull } from '../lib/assets'
 import { hasDemoVideo, hasStudioRender } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
-import type { AppData, Character, Exercise } from '../lib/types'
+import type { AppData, Exercise } from '../lib/types'
 
 type Col = 'name' | 'category' | 'bodyPart' | 'equipment' | 'difficulty' | 'met' | 'coverage'
 
@@ -22,7 +22,6 @@ const COLS: [Col, string][] = [
 export function VirtualTable({
   rows,
   data,
-  character,
   sortCol,
   sortDir,
   onSort,
@@ -30,7 +29,6 @@ export function VirtualTable({
 }: {
   rows: Exercise[]
   data: AppData
-  character: Character
   sortCol: Col
   sortDir: 'asc' | 'desc'
   onSort: (col: Col) => void
@@ -92,7 +90,6 @@ export function VirtualTable({
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <ExerciseMedia
                       exercise={e}
-                      character={character}
                       playOnHover={false}
                       className="table-thumb"
                       sizes="44px"
@@ -128,12 +125,10 @@ export function VirtualTable({
 export function VirtualMobileGrid({
   rows,
   data,
-  character,
   onOpen,
 }: {
   rows: Exercise[]
   data: AppData
-  character: Character
   onOpen: (id: string) => void
 }) {
   const [scroller, setScroller] = useState<HTMLElement | null>(null)
@@ -173,8 +168,8 @@ export function VirtualMobileGrid({
             className="ios-grid-row"
             style={{ transform: `translateY(${v.start}px)` }}
           >
-            {left && <MobileCard e={left} data={data} character={character} onOpen={onOpen} priority={i < 8} />}
-            {right && <MobileCard e={right} data={data} character={character} onOpen={onOpen} priority={i + 1 < 8} />}
+            {left && <MobileCard e={left} data={data} onOpen={onOpen} priority={i < 8} />}
+            {right && <MobileCard e={right} data={data} onOpen={onOpen} priority={i + 1 < 8} />}
           </div>
         )
       })}
@@ -185,13 +180,11 @@ export function VirtualMobileGrid({
 function MobileCard({
   e,
   data,
-  character,
   onOpen,
   priority = false,
 }: {
   e: Exercise
   data: AppData
-  character: Character
   onOpen: (id: string) => void
   priority?: boolean
 }) {
@@ -200,7 +193,7 @@ function MobileCard({
   return (
     <button type="button" className="ios-card" onClick={() => onOpen(e.id)}>
       <div className="ios-card-media">
-        <ExerciseMedia exercise={e} character={character} sizes="50vw" priority={priority} />
+        <ExerciseMedia exercise={e} sizes="50vw" priority={priority} />
       </div>
       <div className="ios-card-name">{e.name.en}</div>
       {isFull(e) ? (

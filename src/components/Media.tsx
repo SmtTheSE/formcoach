@@ -3,13 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import { demoSource, hasReferenceMedia, mediaFrames, mediaPoster, mediaVideoUrl } from '../lib/assets'
 import { useAppContext } from '../lib/context'
 import { loopCanAnimate } from '../lib/media-motion'
-import type { Character, Exercise } from '../lib/types'
+import type { Exercise } from '../lib/types'
 import { ImageOff } from 'lucide-react'
 import { MuscleMap } from './MuscleMap'
 
 type Props = {
   exercise: Exercise
-  character: Character
   className?: string
   playOnHover?: boolean
   forceStill?: boolean
@@ -385,14 +384,12 @@ export function ExerciseMedia({ exercise, className, forceStill, alt, detail = f
 
 export function LoopingClip({
   exercise,
-  character,
   className,
 }: {
   exercise: Exercise
-  character: Character
   className?: string
 }) {
-  return <ExerciseMedia exercise={exercise} character={character} className={className} detail priority />
+  return <ExerciseMedia exercise={exercise} className={className} detail priority />
 }
 
 /** Credit line for the primary media (required for CC BY / CC BY-SA items). */

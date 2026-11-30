@@ -52,7 +52,7 @@ SOURCES = {
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "note": "Official start/end illustrations. Attribution required; adaptations must be CC BY-SA 4.0.",
         "commit": EK_SHA,
-        "attribution": "Exercise illustrations from Everkinetic (https://github.com/everkinetic/data), CC BY-SA 4.0. Changes: none; displayed via CDN and optional CSS crossfade.",
+        "attribution": "Exercise text from Everkinetic (https://github.com/everkinetic/data), CC BY-SA 4.0. Illustrations are not shown.",
     },
     "open_illustrations": {
         "id": "open_illustrations",
@@ -1209,8 +1209,8 @@ def build():
         "source": "merged-open-catalog",
         "previewCount": local_video_n,
         "catalogCount": len(exercises),
-        "license": "Multiple, all commercial-use compatible; see Credits. SokKyaMal Sketch animations are original. Everkinetic and most wger media CC BY-SA.",
-        "credit": "free-exercise-db (text), Everkinetic, Open Exercise Illustrations, and wger contributors. Sketch animations by SokKyaMal.",
+        "license": "Multiple, all commercial-use compatible; see Credits. The muscle map is original. Everkinetic and most wger media CC BY-SA.",
+        "credit": "free-exercise-db (text), Everkinetic, Open Exercise Illustrations, wger and Wikimedia Commons contributors.",
         "sources": list(SOURCES.values()),
         "coverage": {
             "total": len(exercises),

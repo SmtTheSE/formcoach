@@ -39,7 +39,7 @@ DATA = ROOT / "public/data/app-data.json"
 OUT = ROOT / "scripts/cache/wikimedia-candidates.json"
 REVIEW = ROOT / "scripts/cache/wikimedia-review.html"
 API = "https://commons.wikimedia.org/w/api.php"
-UA = "formcoach-catalog-build/1.0 (open exercise catalog)" + (
+UA = "sokkyamal-catalog-build/1.0 (open exercise catalog)" + (
     f" {os.environ['WIKIMEDIA_CONTACT']}" if os.environ.get("WIKIMEDIA_CONTACT") else ""
 )
 

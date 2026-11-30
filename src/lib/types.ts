@@ -1,5 +1,4 @@
 export type Locale = 'en' | 'de' | 'es' | 'fr'
-export type Character = 'male' | 'female'
 export type Theme = 'dark' | 'light'
 export type LibraryView = 'table' | 'grid'
 export type Goal = 'strength' | 'hypertrophy' | 'fat_loss' | 'mobility'

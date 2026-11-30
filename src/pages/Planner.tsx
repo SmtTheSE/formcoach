@@ -24,7 +24,6 @@ import { useSearchParams } from 'react-router-dom'
 import { ExerciseDrawer } from '../components/Drawer'
 import { ExerciseMedia } from '../components/Media'
 import { Tip } from '../components/Tip'
-import { useAppContext } from '../lib/context'
 import { fullExercises } from '../lib/data'
 import { labelOf, listMuscles } from '../lib/format'
 import { deleteSavedPlan, loadSavedPlans, savePlan } from '../lib/planner-store'
@@ -218,7 +217,6 @@ function useLockBody(lock: boolean, className: string) {
 }
 
 export function PlannerPage({ data }: { data: AppData }) {
-  const { character } = useAppContext()
   const desktop = useDesktopPlanner()
   const [params, setParams] = useSearchParams()
   // Planner options live in local state (instant), mirrored to the URL for sharing.
@@ -565,7 +563,7 @@ export function PlannerPage({ data }: { data: AppData }) {
                     return (
                       <div key={`${day.day}-${slot.slot}`} className="ios-plan-item">
                         <button type="button" className="ios-plan-item-main" onClick={() => setOpenId(ex.id)}>
-                          <ExerciseMedia exercise={ex} character={character} forceStill playOnHover={false} className="table-thumb" sizes="56px" />
+                          <ExerciseMedia exercise={ex} forceStill playOnHover={false} className="table-thumb" sizes="56px" />
                           <span className="ios-plan-item-text">
                             <span className="ios-plan-item-name">{ex.name.en}</span>
                             <span className="muted">{slot.sets} × {slot.reps}</span>
@@ -699,7 +697,7 @@ export function PlannerPage({ data }: { data: AppData }) {
                         }
                         return (
                           <div key={`${day.day}-${slot.slot}`} className="plan-slot">
-                            <ExerciseMedia exercise={ex} character={character} forceStill playOnHover={false} className="table-thumb" sizes="44px" />
+                            <ExerciseMedia exercise={ex} forceStill playOnHover={false} className="table-thumb" sizes="44px" />
                             <button type="button" className="plan-slot-main" onClick={() => setOpenId(ex.id)}>
                               <span className="plan-slot-name">{ex.name.en}</span>
                               <span className="muted plan-slot-meta">
@@ -783,7 +781,6 @@ export function PlannerPage({ data }: { data: AppData }) {
           day={workoutDay}
           exercise={workoutEx}
           slot={workoutSlot}
-          character={character}
           find={find}
           onComplete={completeSet}
           onSkipRest={skipRest}
@@ -795,7 +792,6 @@ export function PlannerPage({ data }: { data: AppData }) {
         <ExerciseDrawer
           data={data}
           exercise={open}
-          character={character}
           onClose={() => setOpenId(null)}
           onOpen={setOpenId}
         />
@@ -921,7 +917,6 @@ function WorkoutScreen({
   day,
   exercise,
   slot,
-  character,
   find,
   onComplete,
   onSkipRest,
@@ -932,7 +927,6 @@ function WorkoutScreen({
   day: WorkoutPlan['week'][number]
   exercise?: Exercise
   slot?: WorkoutPlan['week'][number]['exercises'][number]
-  character: 'male' | 'female'
   find: (id: string) => Exercise | undefined
   onComplete: () => void
   onSkipRest: () => void
@@ -958,7 +952,7 @@ function WorkoutScreen({
             Exercise {workout.exerciseIndex + 1} of {day.exercises.length} · set {Math.min(workout.setIndex + 1, slot.sets)} of {slot.sets}
           </p>
           <div className="workout-media">
-            <ExerciseMedia exercise={exercise} character={character} playOnHover={false} sizes="420px" />
+            <ExerciseMedia exercise={exercise} playOnHover={false} sizes="420px" />
           </div>
           <div className="workout-copy">
             <h3>{exercise.name.en}</h3>

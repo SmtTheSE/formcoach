@@ -29,13 +29,6 @@ export function hydrateDemos(data: AppData): AppData {
   return data
 }
 
-export async function loadAppData(): Promise<AppData> {
-  if (cache && !isPartialData(cache)) return cache
-  const data = await fetchJson(`${BASE}data/app-data.json`)
-  cache = data
-  return data
-}
-
 /** Yield the first-paint slice as soon as it arrives, then the full catalog. */
 export async function loadAppDataProgressive(
   onData: (data: AppData, phase: DataPhase) => void,
@@ -67,10 +60,6 @@ export async function loadAppDataProgressive(
   })
   await previewP
   return full
-}
-
-export function byId(data: AppData, id: string): Exercise | undefined {
-  return data.exercises.find((e) => e.id === id)
 }
 
 export function fullExercises(data: AppData): Exercise[] {

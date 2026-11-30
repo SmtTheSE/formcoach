@@ -3,19 +3,18 @@ import { Flame, Gauge, X } from 'lucide-react'
 import { listMuscles, labelOf } from '../lib/format'
 import { hasDemoVideo, hasStudioRender, isFull } from '../lib/assets'
 import { bodyIcon, equipmentIcon } from '../lib/icons'
-import type { AppData, Character, Exercise, Locale } from '../lib/types'
+import type { AppData, Exercise, Locale } from '../lib/types'
 import { LoopingClip, MediaCredit, ReferenceMedia } from './Media'
 import { MuscleMap } from './MuscleMap'
 
 type Props = {
   data: AppData
   exercise: Exercise
-  character: Character
   onClose: () => void
   onOpen: (id: string) => void
 }
 
-export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: Props) {
+export function ExerciseDrawer({ data, exercise, onClose, onOpen }: Props) {
   const [locale, setLocale] = useState<Locale>('en')
   useEffect(() => {
     const prev = document.title
@@ -106,7 +105,7 @@ export function ExerciseDrawer({ data, exercise, character, onClose, onOpen }: P
           </button>
 
           <div className="drawer-media">
-            <LoopingClip exercise={exercise} character={character} />
+            <LoopingClip exercise={exercise} />
           </div>
           <p className="muted" style={{ margin: '-4px 16px 12px', fontSize: 12 }}>
             <MediaCredit exercise={exercise} />

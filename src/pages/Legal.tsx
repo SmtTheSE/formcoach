@@ -57,7 +57,7 @@ export function PrivacyPage() {
       <div className="panel">
         <h2>What stays on your device</h2>
         <p>
-          Your preferences (theme, motion setting, figure, library view) and any workout plans you save are kept in your
+          Your preferences (theme, motion setting, library view) and any workout plans you save are kept in your
           browser&rsquo;s local storage on your device only. They are never sent to us. Clearing your browser data removes
           them. An offline cache stores the app itself so it loads faster.
         </p>
@@ -107,8 +107,8 @@ export function TermsPage() {
       <div className="panel">
         <h2>3. Content and licences</h2>
         <p>
-          The app&rsquo;s code, poses, animation and design belong to {operator()} unless stated otherwise. Exercise text,
-          studio renders and reference photos come from third parties under open licences (CC0, the
+          The app&rsquo;s code, muscle map and design belong to {operator()} unless stated otherwise. Exercise text,
+          studio renders, videos and reference photos come from third parties under open licences (CC0, the
           Unlicense, CC BY and CC BY-SA); they remain under those licences and are credited on the{' '}
           <Link to="/credits">Credits</Link> page and next to each item. Nothing in these terms restricts rights those
           licences give you.

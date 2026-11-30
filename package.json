@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "FormCoach — exercise library and rule-based workout planner with original sketch animations.",
+  "description": "SokKyaMal — exercise library and rule-based workout planner.",
   "scripts": {
     "dev": "vite",
     "build": "python3 scripts/build-preview.py && tsc -b && vite build && node scripts/postbuild.mjs",

@@ -4,7 +4,6 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ExerciseDrawer } from '../components/Drawer'
 import { ExerciseMedia } from '../components/Media'
 import { VirtualMobileGrid, VirtualTable, type Col } from '../components/VirtualLibrary'
-import { useAppContext } from '../lib/context'
 import { searchExercises } from '../lib/data'
 import { labelOf } from '../lib/format'
 import { hasDemoVideo, hasStudioRender, isFull } from '../lib/assets'
@@ -24,7 +23,6 @@ function formatCount(n: number): string {
 }
 
 export function LibraryPage({ data }: { data: AppData }) {
-  const { character } = useAppContext()
   const [params, setParams] = useSearchParams()
   const wide = useMinWidth(DESKTOP_MIN)
   const [view, setView] = useState<LibraryView>('table')
@@ -176,7 +174,7 @@ export function LibraryPage({ data }: { data: AppData }) {
       />
 
       {!wide && rows.length > 0 && (
-        <VirtualMobileGrid rows={rows} data={data} character={character} onOpen={openExercise} />
+        <VirtualMobileGrid rows={rows} data={data} onOpen={openExercise} />
       )}
 
       {filtersOpen && (
@@ -359,7 +357,6 @@ export function LibraryPage({ data }: { data: AppData }) {
         <VirtualTable
           rows={rows}
           data={data}
-          character={character}
           sortCol={sort.col}
           sortDir={sort.dir}
           onSort={toggleSort}
@@ -372,7 +369,7 @@ export function LibraryPage({ data }: { data: AppData }) {
           {rows.map((e) => (
             <button key={e.id} type="button" className="card" onClick={() => openExercise(e.id)}>
               <div className="card-media">
-                <ExerciseMedia exercise={e} character={character} sizes="(max-width: 600px) 50vw, 220px" />
+                <ExerciseMedia exercise={e} sizes="(max-width: 600px) 50vw, 220px" />
               </div>
               <div className="card-body">
                 <h3>{e.name.en}</h3>
@@ -395,7 +392,6 @@ export function LibraryPage({ data }: { data: AppData }) {
         <ExerciseDrawer
           data={data}
           exercise={open}
-          character={character}
           onClose={close}
           onOpen={openExercise}
         />

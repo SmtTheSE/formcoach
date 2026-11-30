@@ -81,8 +81,8 @@ export function InsightsPage({ data }: { data: AppData }) {
       <div className="page-head">
         <h1 className="page-title">Insights</h1>
         <p className="page-sub">
-          Figures are computed from the merged open catalog. Exercises show a studio render or a muscle map; reference media is
-          optional extra.
+          Figures are computed from the merged open catalog. Every exercise shows a studio render, a video, or a labelled
+          similar or same-muscles demo; reference media is an optional extra.
         </p>
       </div>
 

@@ -32,3 +32,6 @@ __pycache__/
 # Generated Wikimedia review page
 scripts/cache/wikimedia-review.html
 scripts/cache/wikimedia-video-review.html
+
+# Local editor/agent config
+.claude/

@@ -16,7 +16,7 @@ import { ErrorBoundary } from './ErrorBoundary'
 import type { AppContext } from '../lib/context'
 import { MOTION_EVENT, MOTION_KEY, applyMotionAttr, persistMotionEnabled, readMotionEnabled } from '../lib/motion'
 import type { MotionChangeDetail } from '../lib/motion'
-import type { AppData, Character, Theme } from '../lib/types'
+import type { AppData, Theme } from '../lib/types'
 import { CommandPalette } from './CommandPalette'
 import { LogoLockup } from './Logo'
 import { MotionToast, MotionToggle } from './MotionToggle'
@@ -87,10 +87,6 @@ export function Shell({ data }: { data: AppData | null }) {
   const navigate = useNavigate()
   const mainRef = useRef<HTMLDivElement>(null)
   const [theme, setTheme] = useState<Theme>(() => readTheme())
-  const [character, setCharacter] = useState<Character>(() => {
-    if (typeof window === 'undefined') return 'male'
-    return localStorage.getItem('formcoach-character') === 'female' ? 'female' : 'male'
-  })
   const [motion, setMotionState] = useState<boolean>(() => {
     const on = readMotionEnabled()
     applyMotionAttr(on)
@@ -272,7 +268,7 @@ export function Shell({ data }: { data: AppData | null }) {
 
         <HealthNotice />
         <ErrorBoundary>
-          <Outlet context={{ character, setCharacter, motion, setMotion: (on) => { setMotionState(on); persistMotionEnabled(on) } } satisfies AppContext} />
+          <Outlet context={{ motion, setMotion: (on) => { setMotionState(on); persistMotionEnabled(on) } } satisfies AppContext} />
         </ErrorBoundary>
       </div>
 
