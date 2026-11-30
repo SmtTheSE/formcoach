@@ -25,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public/data/app-data.json"
+OVERRIDES = ROOT / "scripts/demo-overrides.json"
 
 MODIFIERS = {
     "3", "4", "34", "half", "quarter", "partial", "full", "single", "one", "two", "arm", "arms", "leg", "legs",
@@ -235,6 +236,19 @@ def main() -> None:
         if match:
             e["demo"] = {"id": match["id"], "name": match["name"]["en"], "reason": reason, "media": match["media"]}
             linked[reason] += 1
+
+    # Hand-picked demos for rows the matcher cannot place (scripts/demo-overrides.json).
+    by_id = {e["id"]: e for e in rows}
+    overrides = {k: v for k, v in json.loads(OVERRIDES.read_text()).items() if not k.startswith("_")} if OVERRIDES.exists() else {}
+    for eid, o in overrides.items():
+        e, d = by_id.get(eid), by_id.get(o["demo"])
+        if not e or not d or not has_demo(d) or o.get("reason") not in ("close", "muscle"):
+            raise SystemExit(f"demo-overrides.json: bad entry {eid} -> {o}")
+        if has_demo(e):
+            continue
+        if "demo" not in e:
+            linked[o["reason"]] += 1
+        e["demo"] = {"id": d["id"], "name": d["name"]["en"], "reason": o["reason"], "media": d["media"]}
 
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     left = sum(1 for e in rows if e.get("coverage") == "full" and not has_demo(e) and "demo" not in e)

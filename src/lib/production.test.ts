@@ -71,6 +71,16 @@ describe('production readiness: similar demos', () => {
       expect(m.credit && m.license, e.id).toBeTruthy()
     }
   })
+
+  it('gives every fully detailed exercise a real demonstration, its own or a labelled stand-in', () => {
+    const bare = data.exercises.filter((e) => {
+      if (e.coverage !== 'full') return false
+      const m = e.media
+      const own = m?.source === 'open_illustrations' || (m?.kind === 'video' && Boolean(m.videoUrl))
+      return !own && !e.demo
+    })
+    expect(bare.map((e) => e.id)).toEqual([])
+  })
 })
 
 describe('production readiness: brand', () => {
