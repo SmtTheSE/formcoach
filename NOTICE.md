@@ -59,8 +59,12 @@ not used here.
 
 Hand-approved files are listed in `scripts/wikimedia-approved.json` with their
 title, page, author and licence. These currently include short exercise
-demonstration videos by **FitnessScape**, licensed **CC BY 3.0**
-(https://creativecommons.org/licenses/by/3.0/), from Wikimedia Commons. They are
+demonstration videos by **FitnessScape** (CC BY 3.0,
+https://creativecommons.org/licenses/by/3.0/), front-crawl swimming clips by
+**It is a wonderful world** (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/; the adapted copies stay
+CC BY-SA 4.0) and a diaphragmatic-breathing animation by **Girabbit85** (CC0),
+all from Wikimedia Commons. They are
 self-hosted in `public/media/video/` as adapted copies (re-encoded, resized,
 audio removed); each row credits the author, links the Commons file page and
 notes the changes. Files with a pending deletion or licence review on Commons

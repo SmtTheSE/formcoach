@@ -516,7 +516,7 @@ def load_wikimedia() -> dict:
             lic = entry.get("license", "")
             if re.search(r"\b(NC|ND)\b", lic):
                 sys.exit(f"wikimedia-approved.json: {eid} has a non-commercial or no-derivatives licence ({lic})")
-            out[eid] = entry
+            out[eid] = {**entry, "licenseUrl": entry.get("licenseUrl", "").replace("http://", "https://", 1)}
     if not cache_path.exists():
         return out
     cache = json.loads(cache_path.read_text())

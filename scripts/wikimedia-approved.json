@@ -80,6 +80,42 @@
   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
   "author": "FitnessScape"
  },
+ "controlled-brisk-swim": {
+  "title": "File:Front Crawl Above Water.webm",
+  "kind": "video",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Front_Crawl_Above_Water.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Front_Crawl_Above_Water.webm",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "It is a wonderful world"
+ },
+ "cool-down-swim": {
+  "title": "File:Front Crawl Above Water.webm",
+  "kind": "video",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Front_Crawl_Above_Water.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Front_Crawl_Above_Water.webm",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "It is a wonderful world"
+ },
+ "diaphragmatic-breathing": {
+  "title": "File:Diaphragmatic breathing 1.ogv",
+  "kind": "video",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Diaphragmatic_breathing_1.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Diaphragmatic_breathing_1.ogv",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "author": "Girabbit85"
+ },
+ "easy-continuous-swim-freestyle": {
+  "title": "File:Front Crawl Above Water.webm",
+  "kind": "video",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Front_Crawl_Above_Water.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Front_Crawl_Above_Water.webm",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "It is a wonderful world"
+ },
  "hanging-leg-raises": {
   "title": "File:Leg raises - exercise demonstration video.webm",
   "kind": "video",
@@ -134,6 +170,15 @@
   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
   "author": "FitnessScape"
  },
+ "schwimmen": {
+  "title": "File:Front Crawl Above Water.webm",
+  "kind": "video",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Front_Crawl_Above_Water.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Front_Crawl_Above_Water.webm",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "It is a wonderful world"
+ },
  "standing-military-press": {
   "title": "File:Shoulder press - exercise demonstration video.webm",
   "kind": "video",
@@ -142,5 +187,14 @@
   "license": "CC BY 3.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
   "author": "FitnessScape"
+ },
+ "swimming-50m-sprints": {
+  "title": "File:Front Crawl Underwater.webm",
+  "kind": "video",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Front_Crawl_Underwater.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Front_Crawl_Underwater.webm",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "It is a wonderful world"
  }
 }

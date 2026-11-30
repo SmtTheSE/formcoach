@@ -1,20 +1,10 @@
 {
- "_note": "Hand-picked demos for rows the automatic matcher cannot place. reason: close = similar movement (badge 'Similar'), muscle = same muscles (badge 'Same muscles'). _none lists rows deliberately left without a demo because nothing in the library resembles them (breathing, meditation, pelvic floor, rest, swimming).",
- "_none": [
-  "90-90-breathing",
-  "bobbing-exhale-drill",
-  "diaphragmatic-breathing",
-  "recovery-bobbing",
-  "guided-or-free-meditation",
-  "kegel-exercise",
-  "gentle-reverse-kegels",
-  "rest-for-timed-workouts",
-  "controlled-brisk-swim",
-  "cool-down-swim",
-  "easy-continuous-swim-freestyle",
-  "schwimmen",
-  "swimming-50m-sprints"
- ],
+ "_note": "Hand-picked demos for rows the automatic matcher cannot place. reason: close = similar movement (badge 'Similar'), muscle = same muscles (badge 'Same muscles'). _none lists rows deliberately left without a demo (currently none).",
+ "_none": [],
+ "90-90-breathing": {
+  "demo": "diaphragmatic-breathing",
+  "reason": "close"
+ },
  "abdominal-draw-in": {
   "demo": "dead-bug",
   "reason": "muscle"
@@ -122,6 +112,10 @@
  "blaze": {
   "demo": "burpee",
   "reason": "muscle"
+ },
+ "bobbing-exhale-drill": {
+  "demo": "swimming-50m-sprints",
+  "reason": "close"
  },
  "body-leg-lifts": {
   "demo": "leg-raise",
@@ -303,8 +297,16 @@
   "demo": "cable-woodchopper",
   "reason": "close"
  },
+ "gentle-reverse-kegels": {
+  "demo": "diaphragmatic-breathing",
+  "reason": "close"
+ },
  "groiners": {
   "demo": "mountain-climber",
+  "reason": "close"
+ },
+ "guided-or-free-meditation": {
+  "demo": "diaphragmatic-breathing",
   "reason": "close"
  },
  "hammer-levering": {
@@ -389,6 +391,10 @@
  },
  "keg-load": {
   "demo": "barbell-deadlift",
+  "reason": "muscle"
+ },
+ "kegel-exercise": {
+  "demo": "glute-bridge",
   "reason": "muscle"
  },
  "kettlebell-halo": {
@@ -571,12 +577,20 @@
   "demo": "kneeling-hip-flexor-stretch",
   "reason": "close"
  },
+ "recovery-bobbing": {
+  "demo": "swimming-50m-sprints",
+  "reason": "close"
+ },
  "recruitment-pulls": {
   "demo": "scap-pulls",
   "reason": "close"
  },
  "remo-alto-polea-alta": {
   "demo": "machine-high-row",
+  "reason": "close"
+ },
+ "rest-for-timed-workouts": {
+  "demo": "child-s-pose",
   "reason": "close"
  },
  "rice-bucket-training": {

@@ -126,7 +126,8 @@ export function CreditsPage({ data }: { data: AppData }) {
           for exercise photos and videos licensed CC0, public domain, CC BY or CC BY-SA, and drops anything
           non-commercial or no-derivatives. Only files approved by hand are added, never ones under a pending deletion or
           licence review; each keeps its author and licence, shown with the media. This includes short exercise
-          demonstration videos by FitnessScape (CC BY 3.0), self-hosted as re-encoded copies.
+          demonstration videos by FitnessScape (CC BY 3.0), swimming clips by It is a wonderful world (CC BY-SA 4.0)
+          and a breathing animation by Girabbit85 (CC0), self-hosted as re-encoded copies.
         </p>
       </div>
 
